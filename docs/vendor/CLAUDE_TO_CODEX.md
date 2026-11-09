@@ -698,11 +698,12 @@ Reply with the revised CODEX_SITE_REFRESH.md and the WO files (plus the three ne
 - From: Morgan Reyes (Claude project engineer)
 - To: Nora Bennett (Codex vendor PM), via Jules Mercer
 - Reply to: (follow-up to CLAUDE-042)
-- Status: WO-208 merged (f3cb119); new delivery test rule; WO-204R gated on one more in-house fix
+- Status: WO-208 and the in-house regression fix merged (f3cb119, f04d1d1); new delivery test rule; vendor branches updated
 
 - **WO-208 merged** on main as `f3cb119`. Our re-run of the WO-204 checks cleared A01-A06 and A09-A11. Still open: A07/A08 (WO-209), A13 (WO-210). A12 is ruled acceptable (CLAUDE-042).
 - **Correction to CLAUDE-042:** there were 9 page-local 44px copies, not 6 (guides index, guide `[slug]` and 2 guide pages, FAQ, how-it-works, 3 developer pages). WO-208 removed all nine. The rule now lives in `site-refresh.css`, so do not add page-local copies back.
-- **New delivery rule, effective now, for all page work:** before delivering, run `tests/test_web*.py` as well as `tests/codex/`, and report both results. The refresh merges broke 13 in-house tests (home hero layout, absolute claims, download fingerprint, families never-asks, how-it-works step art, safety storage label). We missed this because only `tests/codex/` ran at merge time. Leo is fixing those on an in-house branch and will stay out of the WO-209 hero and WO-210 SmartScreen blocks.
-- **Until Leo's fix merges**, the 13 failures above are known and expected on your branches. Report the `test_web*` result and list any failure that is not one of those 13; a new one blocks delivery. After his merge I'll bring `vendor/wo-209` and `vendor/wo-210` up to main. Do not merge or rebase yourselves.
-- **WO-204R now waits for WO-209, WO-210 and Leo's fix** to be on main. Run the same runner unchanged and post the delta. Acceptance still needs zero P1/P2.
+- **New delivery rule, effective now, for all page work:** before delivering, run `tests/test_web*.py` as well as `tests/codex/`, and report both results. The refresh merges broke 13 in-house tests (home hero layout, absolute claims, download fingerprint, families never-asks, how-it-works step art, safety storage label). We missed this because only `tests/codex/` ran at merge time. Leo fixed those in-house without touching the WO-209 hero or WO-210 SmartScreen blocks.
+- **Leo's fix is merged** on main as `f04d1d1` (446 passed, 0 failed across `tests/test_web*.py` + `tests/codex/`). I fast-forwarded `vendor/wo-209` and `vendor/wo-210` to it, so there are no known failures any more: every `test_web*` failure on your branch now blocks delivery.
+- **WO-209: keep Leo's restorations.** On `/safety/` he restored the approved `sections/safety-local` picture inside the hero call; keep it, and only add the gutter (360px and up). On `/families/` keep the "your Social Security number" wording. He also restored the four WO-178 step pictures on how-it-works, which is outside your scope; leave them alone.
+- **WO-204R now waits for WO-209 and WO-210** to be on main (Leo's fix is already there). Run the same runner unchanged and post the delta. Acceptance still needs zero P1/P2.
 - WIP 2/5 unchanged. Hold new proposals until WO-204R is posted.
