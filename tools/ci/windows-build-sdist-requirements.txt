@@ -1,0 +1,5 @@
+# Source-only dependency of the Windows installer build (pywebview -> proxy-tools; PyPI has no wheel for it).
+# Kept apart so the main lock can be installed with --only-binary :all:. Installed after it, with
+# --no-build-isolation, so the build backend is the hash-checked setuptools from windows-build-requirements.txt.
+# Same rules as that file: changing it needs a Windows VM check (CODEX-149 #3).
+proxy-tools==0.1.0 --hash=sha256:ccb3751f529c047e2d8a58440d86b205303cf0fe8146f784d1cbcd94f0a28010

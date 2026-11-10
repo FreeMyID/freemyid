@@ -52,8 +52,7 @@ Python packages, not an exact inventory.
 
 We do not claim byte-identical installers. Reasons, none of them fixed yet:
 
-- Dependencies are not locked. `pip install ".[package,dev]"` resolves the newest allowed `pyinstaller`, `pywebview`
-  and every transitive dependency at build time, so a rebuild next week can differ.
+- Python dependencies ARE locked now (CODEX-149 #3, see below), but the rest of the toolchain is not.
 - PyInstaller is not told to be deterministic. Its archive and bootloader embed build-time data, and PE headers get
   timestamps. We do not set `SOURCE_DATE_EPOCH` for this job and have not tested whether it is enough.
 - Inno Setup is installed from Chocolatey at whatever version is current (or the runner's preinstalled one), and its
@@ -66,7 +65,33 @@ We do not claim byte-identical installers. Reasons, none of them fixed yet:
 What you can rely on today: the published `SHA256SUMS.txt` matches the file we uploaded (CI computes it, the website
 step re-checks it), and the source for the exe is the tagged commit. Nobody else can rebuild the same bytes.
 
-Possible next steps, none started: a hash-locked requirements file for the packaging job, a pinned Inno Setup
-version, a double-build comparison of the PyInstaller `dist/FreeMyID` tree, and checking what differs between two
+Possible next steps, none started: a pinned Inno Setup version, a double-build comparison of the PyInstaller `dist/FreeMyID` tree, and checking what differs between two
 builds before deciding if byte-identical is realistic. Windows installers are rarely bit-for-bit reproducible, so
 the realistic goal may be "same file contents, differing only in timestamps and signature".
+
+## Windows installer dependencies (hash-locked, CODEX-149 #3)
+
+The `windows-installer` job no longer resolves `.[package,dev]`. It installs exactly the set the VM-tested v0.3.1
+tag build used (run 42724858636): 83 packages, one sha256 per package for its win_amd64 / CPython 3.12 wheel, in
+`tools/ci/windows-build-requirements.txt` (installed with `--require-hashes --no-deps --only-binary :all:`), plus
+`proxy-tools`, which has no wheel, in `tools/ci/windows-build-sdist-requirements.txt` (built with
+`--no-build-isolation`, so its build backend is the locked setuptools). Then `pip install --no-deps
+--no-build-isolation .` and `pip check`, which fails if `pyproject.toml` and the lock disagree.
+`tests/test_windows_installer_lock.py` checks the job wiring and that the lock satisfies `pyproject.toml`.
+
+**Changing either file changes what ships in the installer, so it needs a Windows VM check (fresh install, upgrade
+over the last release, single instance) before the next tag.** That includes Dependabot PRs for `tools/ci/`.
+
+To bump: edit the pins, check the set still resolves on Windows, then refresh the hashes:
+
+```
+uv pip compile pyproject.toml --extra package --extra dev -c pins.txt \
+  --python-platform windows --python-version 3.12 -o /dev/null      # must resolve to exactly the pins
+pip download --no-deps --only-binary=:all: --platform win_amd64 --python-version 3.12 \
+  --implementation cp --abi cp312 -d whl -r pins.txt                # in an empty folder
+pip hash whl/*                                                       # one --hash per line in the lock
+```
+
+A late upstream release can no longer change the installer on a tag build; the first CI run of a changed lock is
+what proves it installs on `windows-latest`.
+
