@@ -19,6 +19,7 @@ import os
 import socket
 import sys
 import threading
+import time
 import urllib.request
 import webbrowser
 from collections.abc import Callable
@@ -123,8 +124,12 @@ def _primary_screen_size(webview: Any) -> tuple[int | None, int | None]:
     return None, None
 
 
-def _show_window(url: str, on_ready: Callable[[Any], None]) -> bool:
-    """Open a pywebview window and block until it closes. False if pywebview is unusable."""
+def _show_window(url: str, on_ready: Callable[[Any], Callable[[], None] | None]) -> bool:
+    """Open a pywebview window and block until it closes. False if pywebview is unusable.
+
+    `on_ready(win)` may return a callable to run once the GUI loop has started
+    (`webview.start(func=...)`, in a worker thread, so the window exists by then).
+    """
     try:
         import webview
     except ImportError:
@@ -138,8 +143,11 @@ def _show_window(url: str, on_ready: Callable[[Any], None]) -> bool:
         mins = (min(760, w), min(560, h))
         extra: dict[str, Any] = {} if x is None else {"x": x, "y": y}
         win = webview.create_window(TITLE, url, width=w, height=h, min_size=mins, **extra)
-        on_ready(win)
-        webview.start()
+        after_start = on_ready(win)
+        if after_start is None:
+            webview.start()
+        else:
+            webview.start(func=after_start)
         return True
     except Exception as e:  # noqa: BLE001  no WebView2 / no GUI toolkit
         log.warning("native window unavailable (%s); using the web browser", type(e).__name__)
@@ -198,11 +206,16 @@ def main(window: bool = True, on_started: Callable[[], None] | None = None) -> i
     try:
         shown = False
         if window and os.environ.get("FREEMYID_NO_WINDOW") != "1":
-            def on_ready(win: Any) -> None:
+            def on_ready(win: Any) -> Callable[[], None] | None:
                 # Keep the splash up until the page has actually loaded: on a fresh install
                 # the window can sit blank for 20+ s before the wizard draws.
+                after_start: Callable[[], None] | None = None
                 if not when_page_loaded(win, done):
-                    done()
+                    # Old pywebview, no loaded event: never close before webview.start()
+                    # creates the window; close shortly after the GUI loop is running.
+                    def after_start() -> None:
+                        time.sleep(1.0)
+                        done()
 
                 def focus() -> None:
                     for fn in ("restore", "show"):
@@ -212,6 +225,7 @@ def main(window: bool = True, on_started: Callable[[], None] | None = None) -> i
                         win.on_top = True
                         win.on_top = False
                 running.app.state.on_focus = focus
+                return after_start
             shown = _show_window(running.url, on_ready)
         if not shown:
             # Browser fallback: the program keeps running until "Close Free My ID" in Settings.

@@ -100,17 +100,34 @@ def test_splash_stays_until_page_loaded(home, monkeypatch):
     assert calls[0] == 1
 
 
-def test_splash_closes_on_window_ready_with_old_pywebview(home, monkeypatch):
-    """No loaded event (old pywebview): fall back to closing when the window is created."""
-    calls = []
+def test_splash_not_closed_before_start_with_old_pywebview(home, monkeypatch):
+    """CODEX-149 #1: pywebview without a loaded event must not close the splash before
+    webview.start() runs; it closes after the GUI loop is up (start(func=...))."""
+    import sys
+    import types
+    calls: list = []
+    order: list = []
 
-    def fake_window(url, cb):
-        cb(object())
-        assert calls == [1]
-        return True
+    class OldWin:
+        events = object()        # no `loaded` event
 
-    monkeypatch.setattr(desktop, "_show_window", fake_window)
+    fake = types.ModuleType("webview")
+    fake.settings = {}
+    fake.windows = []
+    fake.create_window = lambda *a, **k: OldWin()
+
+    def start(func=None, *a, **k):
+        order.append("start")
+        assert calls == []       # splash still up when the loop starts
+        assert func is not None
+        func()
+        assert calls == [1]      # closed only after start
+    fake.start = start
+    monkeypatch.setitem(sys.modules, "webview", fake)
+    monkeypatch.setattr(desktop.time, "sleep", lambda s: None)
     assert desktop.main(on_started=lambda: calls.append(1)) == 0
+    assert order == ["start"]
+    assert calls[0] == 1
 
 
 def test_splash_closes_if_window_never_loads(home, monkeypatch):
