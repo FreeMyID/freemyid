@@ -1222,3 +1222,15 @@ All five strict xfails in `tests/test_sec_wo612_review.py` now pass; their marke
 - `BrowserManager.retarget` now returns the escapes it dropped. `BrowserManager.kill()` is the fallback for a hung close.
 - Wizard (Nina): the "Look for me now" button is unchanged. A `SessionUnavailable("no_display")` now also means "background not supported on this platform", which the attended path never hits.
 - New tests: `tests/test_search_page_crc.py` (CR-C raise) and session tests for budgets, temp folder, cookie jar, sweep, leave/retarget, session_only outcomes and the Windows-only gate. `tests/conftest.py` makes `persistent_context` refuse unless `test_headless` is set.
+
+## 2026-11-11 WO-623 evidence bundle (Theo Park, branch integrate/wo623, not pushed)
+New `src/freemyid/evidence_bundle.py` and `tests/test_evidence_bundle.py`. Built on the tightened contracts at 2475a6d (merged in): `models.BUNDLE_GENESIS`, unique evidence ids, the app_version pattern.
+- `build_bundle(store, obstruction, evidence, *, timestamper=None)` takes exactly `obstruction.evidence_ids` (SEC-EE-4). The request evidence (the sent email or letter) therefore has to be listed in `evidence_ids` by whoever creates the record (WO-621/622). A row that only shares the `request_id` is rejected.
+- `verify_bundle(path, *, passphrase=None)` uses only the standard library on the raw JSON. It also works on manifests the pydantic model would reject (for example reordered ones). `first_broken` / `first_broken_position` name the first broken entry.
+- `export_zip(store, manifest, dest, *, evidence=None, passphrase=None)` runs only from the person's send action, and no caller is wired yet. The zip is built in memory, written O_EXCL with 0600, and a partial file is removed on failure. The encrypted variant has its own magic `FMB1` and AAD, so it can never be imported as a profile file.
+- `python -m freemyid.evidence_bundle verify <zip|folder>` and `... decrypt <enc> <out.zip>`.
+
+CHANGE REQUESTS (Morgan):
+- CR-623-1 `storage/db.py`: add `Store.get_evidence(eid) -> Evidence | None`. Without `evidence=`, `export_zip` currently scans `list_profiles()` × `list_evidence()` to find rows by id.
+- CR-623-2 `storage/db.py`: add a table for built `BundleManifest`s (or `save_bundle`/`get_bundle`). The complaint keeps the exact manifest it was sent with, and today nothing persists it.
+- CR-623-3 (WO-624, Theo): quote `manifest_sha256` in the complaint text the person sends. Until E2 that is the only outside anchor against someone rebuilding or truncating a whole chain (the hashes are unkeyed).

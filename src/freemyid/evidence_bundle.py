@@ -630,7 +630,8 @@ def export_zip(store: Store, manifest: BundleManifest, dest: str | os.PathLike[s
     BundleError is raised and nothing is written. `dest` must not exist yet; the file is
     created with owner-only permissions (0600) where the OS supports them. `evidence` may
     pass the Evidence rows directly; otherwise they are looked up in the store by id.
-    There is no default destination: the caller passes the place the person chose.
+    There is no default destination: the caller passes the place the person chose, and
+    the caller's screen tells the person plainly that the file holds their personal data.
 
     Plaintext or encrypted (SEC-EE-4):
     - `passphrase=None` (plaintext zip) is the form a regulator portal or attorney can open
