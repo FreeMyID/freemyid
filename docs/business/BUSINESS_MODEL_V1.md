@@ -117,3 +117,165 @@ Method: each vendor's own pricing page, fetched 2026-11-11. Where the vendor pag
 3. **Free tiers exist, but they stop short of broker removals.** Optery Free is a report plus self-service tools. Permission Slip's free tier files opt-out and deletion requests to companies; its automatic broker opt-outs are on PLUS. Our Free sends real removal requests to the core set of about 60 people-search and broker sites. Before we say anything like this publicly, re-check both free tiers.
 4. **One-person yearly prices cluster at about $96 to $129** (Incogni, OneRep, DeleteMe), with Optery Core ($39) and EasyOptOuts ($19.99) below. **Families of 5 or 6 pay about $180 to $384** (OneRep, Incogni, DeleteMe, Aura).
 5. **Kanary already lists attorney-general escalation.** So we cannot say "nobody escalates." What we can say, once it ships, is the specific thing: a dated, tamper-evident evidence bundle the person controls, made on their own computer.
+
+---
+
+## 3. Price points
+
+### 3.1 Recommended v1 prices (PROPOSED; the 2026-11-07 decisions stand until the owner chooses, D5)
+
+| Edition | Founding price: buy before 1.0, kept while subscribed | Standard price from 1.0 (proposed) | 2026-11-07 decision |
+|---|---|---|---|
+| **Free** | $0 | $0 | $0 |
+| **Plus**, yearly (the default) | **$39 a year** | **$49 a year** | $39 a year |
+| **Plus**, monthly | **$4.99 a month** | **$5.99 a month** | $4.99 a month |
+| **Family**, up to 6 people, yearly | **$69 a year** | **$89 a year** | $69 a year |
+| **Pro** | included in Plus or Family | included | included |
+| **Two-year prepaid key**, never renews | Plus $75, Family $129 | Plus $89, Family $159 | not decided |
+| **Gift key** | same as the two-year prepaid key, or one year at the yearly price | same | not decided |
+| **Letter top-up** | 10 letters for $12 (at cost) | at cost | not decided |
+| **Bulk key packs** | 15 / 25 / 35% off at 10 / 25 / 100 keys | same | "quoted per seat" |
+| **Business / partner** | quoted | quoted | quoted |
+
+**In one sentence:** the 11-07 prices stay, as the founding price, for everyone who joins before 1.0; from 1.0, new buyers pay about $10 a year more for Plus and $20 more for Family, because by then the plan includes mailed letters with postage, the evidence engine and zero-touch removals.
+
+### 3.2 Why these numbers
+
+**The anchor.** Our buyer compares us with what a friend uses or what a review site lists. One-person plans that remove you from brokers mostly cost $96 to $129 a year (Incogni $95.88, OneRep $99.96 SECONDARY, DeleteMe $129 SECONDARY). Families of 5 or 6 pay $180 to $384 (section 2). At $49 we are about half of the cheapest of those; at $89, Family is under half of OneRep's 6-person plan. Optery Core ($39) and EasyOptOuts ($19.99) are cheaper for one person, and we should not pretend otherwise. We are not the cheapest; we are the one that runs on your computer, needs no account, includes postage, and keeps a legal record.
+
+**The value metric: people × brokers × automation.** We charge for the three things that cost us money or save the buyer effort:
+- **People.** One person (Plus) or a household of up to 6 (Family). Each extra person adds postage and feed use, so Family costs more than Plus but much less per head.
+- **Brokers.** Free gets the core set (about 60); paid gets the full feed (400+, updated daily). The registry has 428 brokers today (`brokers/registry.yaml`, 2026-11-11).
+- **Automation.** Free gets email and assisted removals plus automatic browser removals for about the top 10; paid gets every verified automatic route, mailed letters and the full escalation ladder.
+
+We do **not** meter per broker, per removal or per re-check. Older, non-technical buyers want one plain number, not a bill that moves.
+
+**Why raise the standard price at 1.0, and why not now.**
+- The 11-07 prices were set before bar 9 (no staff), before the evidence engine, and before the plan included postage. Postage alone is about $2 a person a year in a typical case and up to $10.59 at the allowance [estimate, 4.3].
+- Raising prices on people who already trust us breaks that trust. Raising them for **new** buyers at a real milestone (1.0: signed on every desktop, audited, hands-off) is normal and honest, and the price lock means nobody who joined earlier ever pays more.
+- The founding price is a real, dated offer: "the price for people who join before version 1.0." **No countdown timer, no "only 3 left", no fake deadline.** The end date is the 1.0 release, announced in plain words when we know it (POSITIONING rule 3).
+- If the owner prefers one price forever, keeping $39 / $4.99 / $69 still works: the base projection reaches break-even either way (section 8 shows the difference, about 17% less yearly revenue by month 24).
+
+**Monthly versus yearly.**
+- Yearly is the default and the better deal: $49 a year against $71.88 for 12 months of monthly. We say plainly that yearly saves money, and we show both prices on the same screen.
+- Monthly exists for people who want to try before committing. It costs us more: the card fee on $4.99 is 75 cents, 15% of the price (Paddle 5% + 50¢ [cited]); on $39 yearly it is 6.3%. That fixed 50 cents is why the standard monthly price moves to $5.99.
+- Recurly reports that annual plans bring in 50 to 60% more revenue per subscriber than monthly plans [cited, Recurly, 14 Jan 2026].
+
+**Family.** Family is the plan we expect most buyers to choose, because the buyer is often the adult child setting up their parents (POSITIONING, ROADMAP section 2). $89 for up to 6 people is about $15 a head with 6 people and still under two Plus plans. The family plan's risk is postage when all 6 people need many letters; the shared 30-letter allowance caps that (4.3).
+
+**Two-year prepaid key.** The price is about 10% under two yearly payments at the matching price level ($75 against 2 × $39 founding; $89 against 2 × $49 standard). It never renews. The app reminds the person 30 and 14 days before it ends, and then falls back to Free, with nothing lost.
+
+**Senior pricing: no separate price.** A senior discount means asking for age or proof of age, which is data we don't want, and it would make the regular price look inflated. The regular prices are already low, Free stays fully useful, and Family covers the parents. Instead, safety organisations get **free Plus keys** for the people at real risk (1.5).
+
+**Regional pricing: not in v1.** The broker feed covers US brokers; buyers outside the US get little from it today. The merchant of record handles sales tax and VAT. Revisit when the feed covers another country.
+
+### 3.3 Price-change rules (so the price lock stays real)
+
+- Price lock: anyone with an unbroken subscription keeps the price they started at (decided 2026-11-07). Founding buyers keep the founding price.
+- A pause (5.3) does not break the subscription. A cancellation, a lapse after the 14-day grace period, or a refund does.
+- Any future change applies only to new buyers and is announced at least 30 days ahead on the site. No one is moved to a more expensive plan automatically.
+
+---
+
+## 4. Unit economics
+
+### 4.1 What a paying household costs us each year (per subscription)
+
+Base inputs: card fees through a merchant of record at 5% + 50¢ per charge [cited, Paddle]; postage at $1.059 a letter, black and white, first class, postage included [cited, PostGrid Starter]; 2 mailed letters per person per year [estimate, 4.3]; Family averages 3 people [estimate]; 3% of sales refunded [estimate]; no staff (bar 9); no per-user server cost for removals, because they run on the person's own computer.
+
+| Plan (price) | Revenue a year | Card fees | Postage | Refunds | **Left after variable costs** | **Gross margin** |
+|---|---|---|---|---|---|---|
+| Plus yearly ($39 founding) | $39.00 | $2.45 | $2.12 | $1.17 | **$33.26** | **85%** |
+| Plus yearly ($49 standard) | $49.00 | $2.95 | $2.12 | $1.47 | **$42.46** | **87%** |
+| Plus monthly ($4.99 × 12) | $59.88 | $8.99 | $2.12 | $1.80 | **$46.97** | **78%** |
+| Plus monthly ($5.99 × 12) | $71.88 | $9.59 | $2.12 | $2.16 | **$58.01** | **81%** |
+| Family ($69 founding, 3 people) | $69.00 | $3.95 | $6.35 | $2.07 | **$56.63** | **82%** |
+| Family ($89 standard, 3 people) | $89.00 | $4.95 | $6.35 | $2.67 | **$75.03** | **84%** |
+| Family ($69, worst case: 6 people, 5 letters each) | $69.00 | $3.95 | $31.77 | $2.07 | **$31.21** | **45%** |
+| Two-year prepaid Plus ($89, per 2 years) | $89.00 | $4.95 | $4.24 | $2.67 | **$77.14** | **87%** |
+
+**Processor choice changes this a little** (decision D4):
+
+| Charge | Paddle (5% + 50¢) [cited] | Stripe Managed Payments (3.5% on top of 2.9% + 30¢) [cited] |
+|---|---|---|
+| $4.99 monthly | $0.75 (15.0%) | $0.62 (12.4%) |
+| $39 yearly | $2.45 (6.3%) | $2.80 (7.2%) |
+| $69 Family | $3.95 (5.7%) | $4.72 (6.8%) |
+| $89 Family | $4.95 (5.6%) | $6.00 (6.7%) |
+
+Paddle is cheaper for the yearly plans we want most people on, and its fee includes chargeback handling and sales-tax filing [cited]. Lemon Squeezy charges the same 5% + 50¢ and is also a merchant of record [cited], with "small additional fees" outside the US.
+
+### 4.2 Fixed costs (the whole company, per year)
+
+| Item | Per year | Basis |
+|---|---|---|
+| Cloudflare Workers paid plan (feed, licence checks, relay) | $60 | $5 a month minimum [cited] |
+| Feed file storage and downloads (Cloudflare R2) | $0 | inside the free tier: 10 million reads a month, no egress fees [cited]; 10,000 installs checking daily is about 300,000 reads a month [estimate] |
+| Windows code signing (Azure Artifact Signing, Basic) | $120 | $9.99 a month [cited, SECONDARY: Microsoft's own table hides the price] |
+| Apple Developer Program | $99 | ROADMAP_TO_1.0 decision D2 |
+| Domains | about $30 | [estimate] |
+| CI build minutes (Windows and macOS runners on a private repo) | about $300 | [estimate: $0 to $600] |
+| Support mailbox and mail gateway | about $120 | [estimate] |
+| Print-and-mail platform fee | $0 | PostGrid Starter: $0 a month, up to 500 mailings a month [cited] |
+| Timestamp authority (RFC 3161) | $0 now | owner decision E2: local hash chain first, timestamping later; budget $0 to $300 [estimate] |
+| **Infrastructure subtotal** | **about $750** | |
+| Company upkeep: state fees, registered agent | about $300 | [estimate; depends on the state, D3] |
+| Bookkeeping and tax preparation | about $1,000 | [estimate] |
+| Insurance (general, cyber, media liability) | about $1,500 | [estimate; recommended because brokers may push back, section 9] |
+| Attorney time after the first review | about $1,000 | [estimate] |
+| **Standard overhead subtotal** | **about $4,550** | |
+| The owner's agent tooling (the AI subscriptions that do the engineering) | **owner to fill in**; we use $2,400 ($200 a month) as an example | [estimate; this is the real "staff" cost of a zero-staff company] |
+| **Total recurring, with the tooling example** | **about $6,950 a year** | |
+
+**One-off costs before or at 1.0** [all estimates]: independent security audit (D18) $15,000 to $40,000, or less through a funded open-source audit programme if we qualify (we use $25,000); attorney review of terms, privacy and refund policies (D6) about $3,000; trademark clearance and filing (D7) about $1,000; company formation (D3) about $300. **Total about $29,300.**
+
+**Step costs to watch:**
+- PostGrid Starter caps at 500 mailings a month [cited]. At 2 letters a person a year, that covers about 3,000 people. Past that we move to a paid print-and-mail plan (for example Lob Startup at $260 a month, letters from $0.658 [cited]); at that volume the cheaper per-letter rate mostly pays for the plan.
+- Workers requests above 10 million a month cost $0.30 per extra million [cited]: not a concern below about 300,000 installs.
+
+### 4.3 Postage: how many letters per person?
+
+Mail is our only cost that grows with use, so this estimate matters.
+- **Today's registry:** of 428 brokers, none uses postal mail as its main removal route, and 2 list it as an alternative (`brokers/registry.yaml`, checked 2026-11-11). Priya's route research found no postal route among the top people-search sites (`docs/research/AUTOMATION_ROUTES.md`).
+- **So mail is mostly an escalation step:** the statutory-deadline letter after email is ignored, letters to a parent company, right-to-know requests to a broker with no working email, and mail-only brokers as the feed grows.
+- **Estimate:** 2 letters per person per year in a typical case, 5 in a heavy case, 10 at most under the Plus allowance. [estimate: a person with 30 to 60 listings, about 10% unresolved after email follow-ups, about half of those escalated by mail]
+- **How we will know without collecting PII:** the print-and-mail invoice counts letters per month, and opt-in outcome counts report letters per route. We revisit the allowance after the first 3 months of mailing.
+
+Effect on one Plus yearly plan at $39: 0 letters leaves $35.38; 2 leave $33.26; 4 leave $31.14; 8 leave $26.91; the full 10-letter allowance leaves $24.79 (still a 64% margin).
+
+**Privacy note (needs Morgan's design decision before the mail add-on is sold):** a mailed letter carries the person's name and address to the print-and-mail company, and through our servers too if our server holds the mail company's API key. That is a real exception to "nothing sent to us." Before mailing ships: it must be opt-in, the vendor must be named on the transparency page, the letter must pass through without being stored, the vendor's own retention must be set to the minimum, and the public wording must name the exception. See CHANGE REQUEST CR-1 in the handoff.
+
+### 4.4 Break-even
+
+A paying household leaves, on average, **$43.50 a year at founding prices** and **$56.19 at standard prices** after card fees, postage and refunds [estimate; mix of 50% Plus yearly, 15% Plus monthly, 35% Family].
+
+| Costs covered | Per year | Paying households needed (founding prices) | (standard prices) |
+|---|---|---|---|
+| Infrastructure only | $750 | **17** | 13 |
+| Plus standard overhead (company, insurance, attorney, bookkeeping) | $4,550 | **105** | 81 |
+| Plus the owner's agent tooling ($2,400 example) | $6,950 | **160** | 124 |
+| Plus paying back the one-off costs over two years | $21,600 | **497** | 384 |
+
+**Plain-language answer:** about **160 paying households** cover the running costs; about **500** also pay back the audit and legal set-up within two years.
+
+### 4.5 Sensitivity (what moves the result)
+
+Base scenario (section 8), month 24, yearly recurring revenue (ARR) and cumulative cash after running costs, before the one-off costs:
+
+| Change | ARR at month 24 | Cumulative cash at month 24 |
+|---|---|---|
+| Base case | $83,149 | $73,966 |
+| Free-to-paid conversion 2% instead of 4% | $50,258 | $38,389 |
+| Conversion 6% | $116,040 | $109,543 |
+| Monthly-plan churn 10% a month instead of 6% | $81,069 | $72,848 |
+| Plus renewal 50% instead of 65% | $81,792 | $72,770 |
+| Plus renewal 80% | $84,505 | $75,162 |
+| 5 letters per person instead of 2 | $83,149 | $68,033 |
+| 1 letter per person | $83,149 | $75,944 |
+| No standard price at 1.0 (keep $39 / $4.99 / $69 for everyone) | $69,047 | $61,637 |
+
+**What this says:**
+1. **Conversion is by far the biggest lever.** Doubling it from 2% to 4% adds about $33,000 of ARR by month 24. That is why section 6 matters more than any price tweak.
+2. **Renewal looks small here only because 24 months is just one renewal cycle.** From year 3 it compounds; at a 65% renewal rate the average Plus customer stays about 2.9 years, at 80% about 5 years [estimate].
+3. **Postage is not a threat at the planned allowance.** Even 5 letters per person costs about $6,000 over two years in the base case.
+4. **Price matters less than people expect.** The standard price adds about 20% to ARR by month 24, which is welcome but not essential.
