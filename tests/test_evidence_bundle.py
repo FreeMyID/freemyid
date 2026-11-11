@@ -26,6 +26,7 @@ from freemyid.models import (
     EvidenceKind,
     ObstructionKind,
     ObstructionRecord,
+    ObstructionVendor,
     new_id,
 )
 from tests.conftest import make_profile
@@ -66,8 +67,9 @@ def case(store):
                   ext="json")
     ob = ObstructionRecord(profile_id=p.id, broker_id=bid, request_id=rid,
                            surface="optout_form", kind=ObstructionKind.CAPTCHA_ON_REQUEST,
-                           vendor="recaptcha-v2", observed_at=[T0 + timedelta(days=1)],
-                           state="IL", evidence_ids=[reply.id, block.id, shot.id, timeline.id])
+                           vendor=ObstructionVendor.RECAPTCHA_V2, observed_at=[T0 + timedelta(days=1)],
+                           state="IL",
+                           evidence_ids=[sent.id, reply.id, block.id, shot.id, timeline.id])
     # decoys: same person, other broker; same broker, other request
     decoy_other_broker = _save(store, p.id, "whitepages", EvidenceKind.SCREENSHOT,
                                b"other broker", at=T0)
@@ -518,8 +520,21 @@ def test_manifest_hash_excludes_hash_and_token(built):
 def test_genesis_is_first_prev_hash_and_version_is_the_app(built):
     from freemyid import __version__
     m = built["manifest"]
+    from freemyid.models import BUNDLE_GENESIS
     assert m.entries[0].prev_hash == hashlib.sha256(b"freemyid-bundle-v1").hexdigest()
+    assert eb.GENESIS == BUNDLE_GENESIS
     assert m.app_version == __version__
+
+
+def test_request_evidence_not_listed_is_rejected(case):
+    """SEC-EE-4: tied to the same request is not enough; it must be in evidence_ids."""
+    ob = case["ob"].model_copy(update={"evidence_ids": [e.id for e in case["evidence"]
+                                                        if e.kind != EvidenceKind.EMAIL_SENT]})
+    with pytest.raises(eb.BundleError, match="do not belong"):
+        eb.build_bundle(case["store"], ob, case["evidence"])
+    sent_less = [e for e in case["evidence"] if e.kind != EvidenceKind.EMAIL_SENT]
+    m = eb.build_bundle(case["store"], ob, sent_less)
+    assert m.entries[0].kind == EvidenceKind.EMAIL_RECEIVED
 
 
 def test_duplicate_evidence_ids_rejected(case):

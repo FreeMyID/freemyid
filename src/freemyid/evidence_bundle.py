@@ -56,6 +56,7 @@ from pydantic import BaseModel
 
 from . import __version__
 from .models import (
+    BUNDLE_GENESIS,
     Actor,
     BundleEntry,
     BundleManifest,
@@ -73,7 +74,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 BUNDLE_DOMAIN = b"freemyid-bundle-v1"
-GENESIS = hashlib.sha256(BUNDLE_DOMAIN).hexdigest()
+GENESIS = BUNDLE_GENESIS
+assert hashlib.sha256(BUNDLE_DOMAIN).hexdigest() == GENESIS
 MANIFEST_NAME = "manifest.json"
 HOWTO_NAME = "HOW_TO_VERIFY.txt"
 SUMS_NAME = "SHA256SUMS.txt"
@@ -171,10 +173,10 @@ def _manifest_hash(manifest: dict[str, Any]) -> str:
 
 
 def _belongs(e: Evidence, ob: ObstructionRecord) -> bool:
-    if e.profile_id != ob.profile_id or e.broker_id != ob.broker_id:
-        return False
-    return e.id in ob.evidence_ids or (ob.request_id is not None
-                                       and e.request_id == ob.request_id)
+    """SEC-EE-4: only the obstruction's own `evidence_ids`, for the same person and broker.
+    The request evidence (the email or letter sent) must be listed there too."""
+    return (e.id in ob.evidence_ids and e.profile_id == ob.profile_id
+            and e.broker_id == ob.broker_id)
 
 
 def _order_key(e: Evidence) -> tuple[int, str, str]:
@@ -186,9 +188,8 @@ def build_bundle(store: Store, obstruction: ObstructionRecord, evidence: list[Ev
                  now: datetime | None = None) -> BundleManifest:
     """Build the hash-chained manifest for one obstruction's evidence.
 
-    Every item must belong to `obstruction` (same person and broker, and either listed in
-    `obstruction.evidence_ids` or tied to its `request_id`), and every listed evidence id
-    must be present. Each file is decrypted and re-hashed; a hash that differs from
+    `evidence` must be exactly `obstruction.evidence_ids` (SEC-EE-4): every item listed
+    there, for the same person and broker, each once, and nothing else. Each file is decrypted and re-hashed; a hash that differs from
     `Evidence.sha256` fails the build loudly (BundleError), because the stored file no
     longer matches what was recorded when it was saved.
 
