@@ -396,7 +396,7 @@ These are planning scenarios, not forecasts. We have no sales data yet. Month 1 
 
 **How to read it:**
 - **Conservative** does not reach the 160 households that cover running costs within two years (141 at month 24). If month-12 numbers look like this, keep costs at the infrastructure level, delay the paid audit in favour of a funded programme, and put effort into conversion (section 6), not price.
-- **Base** covers running costs from about month 5 and pays back the one-off costs within the two years.
+- **Base** passes the 160 households that cover running costs in month 6 (cash is positive from month 1, because yearly plans are paid up front) and pays back the one-off costs within the two years.
 - **Strong** needs two things the model leaves out: a paid print-and-mail plan once letters pass 500 a month (about $3,100 a year at $260 a month [cited Lob Startup]), and support load staying near zero (bar 9). At about 6,700 households, every support mail that reaches the owner matters.
 - Yearly plans are counted as cash when paid, so cash in a month can jump while MRR rises smoothly.
 
@@ -425,7 +425,7 @@ These are planning scenarios, not forecasts. We have no sales data yet. Month 1 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
 | **D5** | Final prices | (a) keep $39 / $4.99 / $69 forever; (b) **founding price = the 11-07 prices, locked; standard from 1.0 = $49 / $5.99 / $89**; (c) raise now | **(b).** Keeps the 11-07 decision for every early buyer, prices the postage and evidence work for later buyers, uses no fake urgency |
-| **D4** | Merchant of record | **Paddle** (5% + 50¢, chargebacks and tax included); Lemon Squeezy (same headline fee, extra fees outside the US); Stripe Managed Payments (cheaper on monthly, dearer on yearly); plain Stripe plus a tax service (no merchant of record) | **Paddle.** Cheapest on the yearly plans we steer people to, handles sales tax and disputes, supports pausing and card-update emails without our own accounts. Confirm it allows non-renewing prepaid keys and discount codes for referrals before signing up |
+| **D4** | Merchant of record | **Paddle** (5% + 50¢, chargebacks and tax included); Lemon Squeezy (same headline fee, extra fees outside the US); Stripe Managed Payments (cheaper on monthly, dearer on yearly); plain Stripe plus a tax service (no merchant of record) | **Paddle.** Cheapest on the yearly plans we steer people to, handles sales tax and disputes [cited]. Before signing up, confirm (not yet checked) that it supports pausing, failed-payment card-update emails, non-renewing prepaid products and discount codes for referrals, all without our own customer accounts |
 | **D3** | Business entity | Single-member LLC in the owner's home state; sell under the owner's own name; later | **LLC, formed during 0.6**, with its own bank account and EIN. It separates the owner's assets from broker legal pushback and is what processors, Apple and Microsoft signing expect. Check with the attorney (D6); this is not legal advice |
 | **L-1** (new) | Lifetime licence | Yes; no | **No.** Offer the two-year prepaid key that never renews instead (1.3) |
 | **L-2** (new) | Launch pricing | Founding price until 1.0; a percentage discount; none | **Founding price until 1.0**, locked for as long as the person stays subscribed. No countdown, and the end date announced plainly |
