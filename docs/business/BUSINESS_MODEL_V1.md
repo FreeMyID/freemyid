@@ -230,58 +230,63 @@ We do **not** meter per broker, per removal or per re-check. Older, non-technica
 
 ## 4. Unit economics
 
+All figures from `docs/business/model_v1.py` unless cited. Inputs follow the research files (MARKET 6.1, OPS 5).
+
 ### 4.1 What a paying household costs us each year (per subscription)
 
-Base inputs: card fees through a merchant of record at 5% + 50¢ per charge [cited, Paddle]; postage at $1.059 a letter, black and white, first class, postage included [cited, PostGrid Starter]; 2 mailed letters per person per year [estimate, 4.3]; Family averages 3 people [estimate]; 3% of sales refunded [estimate]; no staff (bar 9); no per-user server cost for removals, because they run on the person's own computer.
+Base inputs: card fees through Paddle at 5% + 50¢ per charge [cited]; postage at $1.06 a letter, one page, black and white, first class, postage included (Lob Developer [cited, OPS 3.1]); 2 mailed letters per person per year [estimate, 4.3]; Family averages 3 people [estimate]; **4% of sales refunded** [estimate from Adapty's 2 to 5%, yearly plans 4.2%, MARKET 3.5]; no staff (bar 9); no per-user server cost for removals, because they run on the person's own computer.
 
 | Plan (price) | Revenue a year | Card fees | Postage | Refunds | **Left after variable costs** | **Gross margin** |
 |---|---|---|---|---|---|---|
-| Plus yearly ($39 founding) | $39.00 | $2.45 | $2.12 | $1.17 | **$33.26** | **85%** |
-| Plus yearly ($49 standard) | $49.00 | $2.95 | $2.12 | $1.47 | **$42.46** | **87%** |
-| Plus monthly ($4.99 × 12) | $59.88 | $8.99 | $2.12 | $1.80 | **$46.97** | **78%** |
-| Plus monthly ($5.99 × 12) | $71.88 | $9.59 | $2.12 | $2.16 | **$58.01** | **81%** |
-| Family ($69 founding, 3 people) | $69.00 | $3.95 | $6.35 | $2.07 | **$56.63** | **82%** |
-| Family ($89 standard, 3 people) | $89.00 | $4.95 | $6.35 | $2.67 | **$75.03** | **84%** |
-| Family ($69, worst case: 6 people, 5 letters each) | $69.00 | $3.95 | $31.77 | $2.07 | **$31.21** | **45%** |
-| Two-year prepaid Plus ($89, per 2 years) | $89.00 | $4.95 | $4.24 | $2.67 | **$77.14** | **87%** |
+| Plus yearly ($39 founding) | $39.00 | $2.45 | $2.12 | $1.56 | **$32.87** | **84%** |
+| Plus yearly ($49 standard) | $49.00 | $2.95 | $2.12 | $1.96 | **$41.97** | **86%** |
+| Plus monthly ($4.99 × 12) | $59.88 | $8.99 | $2.12 | $2.40 | **$46.37** | **77%** |
+| Plus monthly ($5.99 × 12) | $71.88 | $9.59 | $2.12 | $2.88 | **$57.29** | **80%** |
+| Family ($69 founding, 3 people) | $69.00 | $3.95 | $6.36 | $2.76 | **$55.93** | **81%** |
+| Family ($89 standard, 3 people) | $89.00 | $4.95 | $6.36 | $3.56 | **$74.13** | **83%** |
+| Family ($69, worst case: 6 people, 5 letters each) | $69.00 | $3.95 | $31.80 | $2.76 | **$30.49** | **44%** |
+| Two-year prepaid Plus ($89, per 2 years) | $89.00 | $4.95 | $4.24 | $3.56 | **$76.25** | **86%** |
 
-**Processor choice changes this a little** (decision D4):
+**Processor comparison** (D4 is decided for Paddle; this shows why):
 
-| Charge | Paddle (5% + 50¢) [cited] | Stripe Managed Payments (3.5% on top of 2.9% + 30¢) [cited] |
+| Charge | Paddle (5% + 50¢) [cited] | Stripe Managed Payments (2.9% + 30¢ + 3.5%, plus probably 0.7% Billing, SECONDARY) [cited, OPS 1.2] |
 |---|---|---|
-| $4.99 monthly | $0.75 (15.0%) | $0.62 (12.4%) |
-| $39 yearly | $2.45 (6.3%) | $2.80 (7.2%) |
-| $69 Family | $3.95 (5.7%) | $4.72 (6.8%) |
-| $89 Family | $4.95 (5.6%) | $6.00 (6.7%) |
+| $4.99 monthly | $0.75 (15.0%) | $0.66 (13.1%) |
+| $39 yearly | $2.45 (6.3%) | $3.07 (7.9%) |
+| $69 Family | $3.95 (5.7%) | $5.20 (7.5%) |
+| $89 Family | $4.95 (5.6%) | $6.62 (7.4%) |
+| Each dispute | included | $15 |
 
-Paddle is cheaper for the yearly plans we want most people on, and its fee includes chargeback handling and sales-tax filing [cited]. Lemon Squeezy charges the same 5% + 50¢ and is also a merchant of record [cited], with "small additional fees" outside the US.
-
-### 4.2 Fixed costs (the whole company, per year)
+### 4.2 Running costs (the whole company, per year)
 
 | Item | Per year | Basis |
 |---|---|---|
-| Cloudflare Workers paid plan (feed, licence checks, relay) | $60 | $5 a month minimum [cited] |
-| Feed file storage and downloads (Cloudflare R2) | $0 | inside the free tier: 10 million reads a month, no egress fees [cited]; 10,000 installs checking daily is about 300,000 reads a month [estimate] |
-| Windows code signing (Azure Artifact Signing, Basic) | $120 | $9.99 a month [cited, SECONDARY: Microsoft's own table hides the price] |
-| Apple Developer Program | $99 | ROADMAP_TO_1.0 decision D2 |
-| Domains | about $30 | [estimate] |
-| CI build minutes (Windows and macOS runners on a private repo) | about $300 | [estimate: $0 to $600] |
-| Support mailbox and mail gateway | about $120 | [estimate] |
-| Print-and-mail platform fee | $0 | PostGrid Starter: $0 a month, up to 500 mailings a month [cited] |
-| Timestamp authority (RFC 3161) | $0 now | owner decision E2: local hash chain first, timestamping later; budget $0 to $300 [estimate] |
-| **Infrastructure subtotal** | **about $750** | |
-| Company upkeep: state fees, registered agent | about $300 | [estimate; depends on the state, D3] |
-| Bookkeeping and tax preparation | about $1,000 | [estimate] |
-| Insurance (general, cyber, media liability) | about $1,500 | [estimate; recommended because brokers may push back, section 9] |
-| Attorney time after the first review | about $1,000 | [estimate] |
-| **Standard overhead subtotal** | **about $4,550** | |
-| The owner's agent tooling (the AI subscriptions that do the engineering) | **owner to fill in**; we use $2,400 ($200 a month) as an example | [estimate; this is the real "staff" cost of a zero-staff company] |
-| **Total recurring, with the tooling example** | **about $6,950 a year** | |
+| Cloudflare Workers paid plan (feed, licence checks, helper relay, mail relay) | $60 | $5 a month minimum [cited] |
+| Feed file storage and downloads (Cloudflare R2) | $0 | inside the free tier [cited] |
+| CI build minutes | $300 | [estimate: $0 to $600] |
+| Windows code signing (Azure Basic, budgeted to be safe; SignPath would be $0) | $120 | $9.99 a month [cited, SECONDARY; OPS 4.1] |
+| Apple Developer Program (from macOS launch) | $99 | [cited, OPS 4.2] |
+| Domains (.org plus one defensive) | $25 | [cited, OPS 4.3] |
+| Email sending (Resend free tier) | $0 | [cited, OPS 4.3]; the merchant of record sends receipts and reminders |
+| Support inbox | $84 | [SECONDARY, OPS 4.3] |
+| Print-and-mail platform fee (Lob Developer) | $0 | [cited]; up to 6,000 letters a year |
+| Timestamp authority | $0 now | owner decision E2 |
+| **Infrastructure subtotal** | **$688** | |
+| Registered agent (keeps the home address off the record) | $125 | [SECONDARY, OPS 2.1] |
+| South Carolina LLC yearly fee | $0 | [SECONDARY, OPS 2.1] |
+| Woodruff business licence (only inside city limits) | $75 | [estimate, OPS 2.2] |
+| Insurance: tech E&O with media liability, plus cyber | $2,500 | [estimate from Insureon figures, OPS 2.3] |
+| Payout wire fees | $120 | [SECONDARY, OPS 4.4] |
+| Bookkeeping and tax preparation | $1,000 | [estimate] |
+| Attorney time after the first review | $1,000 | [estimate] |
+| **Company subtotal** | **$4,820** | |
+| The owner's agent tooling: 3 Claude Pro seats at $20 a month (Codex and Grok dropped) | **$720** | owner figure, 2026-11-11 |
+| **Total running costs** | **$6,228 a year** (about $519 a month) | |
 
-**One-off costs before or at 1.0** [all estimates]: independent security audit (D18) $15,000 to $40,000, or less through a funded open-source audit programme if we qualify (we use $25,000); attorney review of terms, privacy and refund policies (D6) about $3,000; trademark clearance and filing (D7) about $1,000; company formation (D3) about $300. **Total about $29,300.**
+**One-off costs before or at 1.0:** independent security audit (D18) about $25,000 [estimate; $15,000 to $40,000, less through a funded open-source audit programme]; attorney review of terms, privacy and refund policies (D6) about $3,000 [estimate]; LLC filing, trademark fees and clearance search, Chrome Web Store fee about $2,130 [OPS 5.1]. **Total about $30,130.**
 
 **Step costs to watch:**
-- PostGrid Starter caps at 500 mailings a month [cited]. At 2 letters a person a year, that covers about 3,000 people. Past that we move to a paid print-and-mail plan (for example Lob Startup at $260 a month, letters from $0.658 [cited]); at that volume the cheaper per-letter rate mostly pays for the plan.
+- Lob Developer allows about 6,000 letters a year, which covers about 3,000 people at 2 letters each. Lob Startup ($260 a month, $0.89 a letter) pays for itself at about 1,530 letters a month [cited, OPS 3.3]. The strong scenario reaches that around month 24.
 - Workers requests above 10 million a month cost $0.30 per extra million [cited]: not a concern below about 300,000 installs.
 
 ### 4.3 Postage: how many letters per person?
@@ -290,46 +295,48 @@ Mail is our only cost that grows with use, so this estimate matters.
 - **Today's registry:** of 428 brokers, none uses postal mail as its main removal route, and 2 list it as an alternative (`brokers/registry.yaml`, checked 2026-11-11). Priya's route research found no postal route among the top people-search sites (`docs/research/AUTOMATION_ROUTES.md`).
 - **So mail is mostly an escalation step:** the statutory-deadline letter after email is ignored, letters to a parent company, right-to-know requests to a broker with no working email, and mail-only brokers as the feed grows.
 - **Estimate:** 2 letters per person per year in a typical case, 5 in a heavy case, 10 at most under the Plus allowance. [estimate: a person with 30 to 60 listings, about 10% unresolved after email follow-ups, about half of those escalated by mail]
-- **How we will know without collecting PII:** the print-and-mail invoice counts letters per month, and opt-in outcome counts report letters per route. We revisit the allowance after the first 3 months of mailing.
+- **How we will know without collecting PII:** the relay's per-key allowance counter (key ids only) and the Lob invoice count letters per month. We revisit the allowance after the first 3 months of mailing.
 
-Effect on one Plus yearly plan at $39: 0 letters leaves $35.38; 2 leave $33.26; 4 leave $31.14; 8 leave $26.91; the full 10-letter allowance leaves $24.79 (still a 64% margin).
+Effect on one Plus yearly plan at $39: 0 letters leaves $34.99; 2 leave $32.87; 10 (the full allowance) leave $24.39, still a 63% margin.
 
-**Privacy note (needs Morgan's design decision before the mail add-on is sold):** a mailed letter carries the person's name and address to the print-and-mail company, and through our servers too if our server holds the mail company's API key. That is a real exception to "nothing sent to us." Before mailing ships: it must be opt-in, the vendor must be named on the transparency page, the letter must pass through without being stored, the vendor's own retention must be set to the minimum, and the public wording must name the exception. See CHANGE REQUEST CR-1 in the handoff.
+**Privacy design (DECIDED, CR-1):** a mailed letter carries the person's name and address to Lob, through our relay. The relay keeps nothing: logging, sampling and storage are off for that route, and qa-security tests it. Mailing is opt-in, Lob is named on the transparency page, Lob's retention is set to the minimum it allows (90 days by default), and the public claim becomes **"nothing stored by us"** (1.2, OPS 3.3).
 
 ### 4.4 Break-even
 
-A paying household leaves, on average, **$43.50 a year at founding prices** and **$56.19 at standard prices** after card fees, postage and refunds [estimate; mix of 50% Plus yearly, 15% Plus monthly, 35% Family].
+A paying household leaves, on average, **$43.64 a year at founding prices** and **$56.29 at standard prices** after card fees, postage and refunds [estimate; base mix of 45% Plus yearly, 20% Plus monthly, 35% Family, so 80% of buyers on yearly plans].
 
 | Costs covered | Per year | Paying households needed (founding prices) | (standard prices) |
 |---|---|---|---|
-| Infrastructure only | $750 | **17** | 13 |
-| Plus standard overhead (company, insurance, attorney, bookkeeping) | $4,550 | **105** | 81 |
-| Plus the owner's agent tooling ($2,400 example) | $6,950 | **160** | 124 |
-| Plus paying back the one-off costs over two years | $21,600 | **497** | 384 |
+| Infrastructure only | $688 | **16** | 12 |
+| Plus the company (insurance, agent, licence, bookkeeping, attorney, wires) | $5,508 | **126** | 98 |
+| Plus the owner's agent tooling ($720, real figure) | $6,228 | **143** | 111 |
+| Plus paying back the one-off costs ($30,130) over two years | $21,293 | **488** | 378 |
 
-**Plain-language answer:** about **160 paying households** cover the running costs; about **500** also pay back the audit and legal set-up within two years.
+**Plain-language answer:** **143 paying households** cover every running cost. About **490** also pay back the audit and legal set-up within two years. In the base case (section 8), households pass 143 in month 7 and the one-off costs are paid back in month 21.
 
 ### 4.5 Sensitivity (what moves the result)
 
-Base scenario (section 8), month 24, yearly recurring revenue (ARR) and cumulative cash after running costs, before the one-off costs:
+Base scenario (section 8), month 24: yearly recurring revenue (ARR) and cumulative cash after running costs, before the one-off costs.
 
 | Change | ARR at month 24 | Cumulative cash at month 24 |
 |---|---|---|
-| Base case | $83,149 | $73,966 |
-| Free-to-paid conversion 2% instead of 4% | $50,258 | $38,389 |
-| Conversion 6% | $116,040 | $109,543 |
-| Monthly-plan churn 10% a month instead of 6% | $81,069 | $72,848 |
-| Plus renewal 50% instead of 65% | $81,792 | $72,770 |
-| Plus renewal 80% | $84,505 | $75,162 |
-| 5 letters per person instead of 2 | $83,149 | $68,033 |
-| 1 letter per person | $83,149 | $75,944 |
-| No standard price at 1.0 (keep $39 / $4.99 / $69 for everyone) | $69,047 | $61,637 |
+| **Base case** | **$57,187** | **$46,842** |
+| Conversion 1.5% instead of 3% | $32,904 | $21,213 |
+| Conversion 5% | $89,563 | $81,013 |
+| Monthly-plan churn 10% a month instead of 6.5% | $55,525 | $45,944 |
+| Monthly churn 5% | $58,101 | $47,313 |
+| Plus renewal 45% instead of 60% | $56,310 | $46,078 |
+| Plus renewal 75% | $58,064 | $47,606 |
+| Refunds 6% instead of 4% | $57,187 | $45,451 |
+| 5 letters per person instead of 2 | $57,187 | $42,709 |
+| 1 letter per person | $57,187 | $48,219 |
+| No standard price at 1.0 (keep $39 / $4.99 / $69 for everyone) | $47,474 | $38,572 |
 
 **What this says:**
-1. **Conversion is by far the biggest lever.** Doubling it from 2% to 4% adds about $33,000 of ARR by month 24. That is why section 6 matters more than any price tweak.
-2. **Renewal looks small here only because 24 months is just one renewal cycle.** From year 3 it compounds; at a 65% renewal rate the average Plus customer stays about 2.9 years, at 80% about 5 years [estimate].
-3. **Postage is not a threat at the planned allowance.** Going from 2 to 5 letters per person adds about $6,000 of cost over two years in the base case.
-4. **Price matters less than people expect.** The standard price adds about 20% to ARR by month 24, which is welcome but not essential.
+1. **Conversion is by far the biggest lever.** Going from 3% to 5% adds about $32,000 of ARR by month 24, and dropping to 1.5% removes about $24,000. That is why section 6 matters more than any price tweak.
+2. **Renewal looks small here only because 24 months is just one renewal cycle.** From year 3 it compounds. The base case reaches about 2,000 households and $134,000 ARR by month 36 [estimate].
+3. **Postage is not a threat at the planned allowance.** Going from 2 to 5 letters per person adds about $4,100 of cost over two years in the base case.
+4. **The standard price adds about 20% to ARR by month 24.** Welcome, but conversion matters more.
 
 ---
 
