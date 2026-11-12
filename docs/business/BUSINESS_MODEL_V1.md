@@ -277,5 +277,92 @@ Base scenario (section 8), month 24, yearly recurring revenue (ARR) and cumulati
 **What this says:**
 1. **Conversion is by far the biggest lever.** Doubling it from 2% to 4% adds about $33,000 of ARR by month 24. That is why section 6 matters more than any price tweak.
 2. **Renewal looks small here only because 24 months is just one renewal cycle.** From year 3 it compounds; at a 65% renewal rate the average Plus customer stays about 2.9 years, at 80% about 5 years [estimate].
-3. **Postage is not a threat at the planned allowance.** Even 5 letters per person costs about $6,000 over two years in the base case.
+3. **Postage is not a threat at the planned allowance.** Going from 2 to 5 letters per person adds about $6,000 of cost over two years in the base case.
 4. **Price matters less than people expect.** The standard price adds about 20% to ARR by month 24, which is welcome but not essential.
+
+---
+
+## 5. Retention: why people stay, done honestly
+
+### 5.1 The reasons to stay are real
+
+1. **The job never ends.** Brokers re-list people: data comes back from new public records, new purchases and new sister sites. We say this up front (POSITIONING rule 2), and it is the honest reason a subscription exists at all. Paid re-checks every 7 to 30 days catch re-listings and re-send automatically.
+2. **The proof is visible.** A plain monthly report, made on the person's computer: "Asked 61 companies. 48 confirmed removal. 6 still waiting. 3 came back and were asked again. 2 refused; complaints prepared." The dashboard line "removed X, blocked Y, complaints filed Z" shows work the person would otherwise never see. People cancel what they can't see working.
+3. **The household is tied together.** One Family key covers parents, grandparents and the adult child; the helper sees counts for everyone (D10). Cancelling means one person deciding for six.
+4. **Yearly is the default, and the price is locked.** Yearly plans renew once a year rather than offering twelve chances to leave, and the price lock rewards staying.
+5. **The legal record grows.** Evidence bundles, deadlines and complaint history pile up over time. They stay exportable on Free (1.4), so this is never a lock-in, but the paid plan keeps adding to them.
+
+**Top three levers, in order:** (1) re-listing catches shown in the monthly report, (2) Family, (3) yearly-by-default with the price lock.
+
+### 5.2 Churn assumptions [all estimates]
+
+There is no published churn figure for data-removal services. Recurly reports an overall churn rate of 3.60% across its network, 2.34% voluntary and 1.25% involuntary (failed payments) [cited, July 2026 data; the page does not say whether 3.60% is monthly or yearly]. Recurly also reports that 53% of failed monthly payments are recovered, against about 23% of failed yearly renewals [cited, 14 Jan 2026].
+
+| Assumption | Conservative | Base | Strong | Why |
+|---|---|---|---|---|
+| Monthly plan: share cancelling each month | 8% | 6% | 5% | Higher than Recurly's network figure, because consumer privacy buyers often try a month to see results |
+| Plus yearly: share renewing at the year mark | 55% | 65% | 75% | Re-listing catches give a real reason to renew; older buyers dislike renewals they didn't expect, which the 14-day reminder answers |
+| Family yearly: share renewing | 65% | 75% | 82% | One person decides for a household; cancelling costs the whole family protection |
+
+### 5.3 Keeping people without dark patterns
+
+The cancel rule stays: **cancel in two clicks, inside the app** (decided 2026-11-07).
+
+- **Pause instead of cancel, offered side by side, never as a hurdle.** The cancel screen shows two buttons of equal size: "Cancel my plan" and "Pause for up to 3 months." Choosing pause is never a required step before cancelling. California's amended automatic-renewal law, in force since 1 July 2025, adds rules on cancellation and limits "save" attempts [cited, law-firm summaries; the attorney (D6) checks the exact wording against Cal. Bus. & Prof. Code §17600 and following]. While paused, the app runs as Free and nothing is deleted.
+- **Renewal reminder 14 days ahead** (decided), sent by the merchant of record, with the price, the date, and the cancel and pause links.
+- **Failed payments (dunning) without accounts.** The merchant of record retries the card and emails the buyer a card-update link. The licence keeps working for a 14-day grace period. The app says calmly: "Your renewal payment didn't go through. Check the email from our payment company for a link to update your card." No red screens and no countdown.
+- **After a plan ends.** The app falls back to Free. It keeps every record, and the monthly report says honestly what Free will and won't do from now on, for example: "Free re-checks every 90 days. 2 sites re-listed you since your plan ended; Free can resend to 1 of them." That note is made on the person's computer from their own data; nothing is sent to us. **No win-back email campaigns.** The merchant of record sends only its required transactional notices.
+- **Measured without accounts.** Renewals, cancellations, pauses, refunds and chargebacks come from the merchant of record's reports. Active paid installs come from feed downloads counted per day by plan, without keeping key ids. Nothing joins payment data to app data (0.8 exit test).
+
+---
+
+## 6. Free-to-paid conversion
+
+### 6.1 Free has to be good on its own
+
+Free is not a trial. It earns trust by doing real work: real removal requests by email and assisted steps to the core set of about 60 sites, automatic removals on about the top 10, re-checks every 90 days, a basic proof report, every safety checklist, the browser extension, and, for blocked requests, an evidence record plus a complaint draft and a printable letter. Someone who never pays is still better off, and tells their friends. That word of mouth is our main channel (section 7).
+
+A common rule of thumb is that 2 to 5% of free users of freemium products become paying customers [cited, Appcues, April 2026; a vendor blog, not a study]. We plan on 4% in the base case, 2% conservative, 6% strong [estimate]. Our audience is wary of upgrades, but the Family buyer often arrives intending to pay.
+
+### 6.2 Upgrade triggers (calm, honest, made on the person's computer)
+
+Each prompt appears once when its event happens, says what Free will still do, and has "Don't show this again." At most one upgrade prompt a month. Never fear words, never a timer.
+
+| Trigger (detected locally) | What the app says (internal draft, not final copy) | Plan |
+|---|---|---|
+| **A removed listing came back** on the 90-day re-check | "Spokeo listed you again. Free will ask again at the next 90-day check. Plus checks every 7 to 30 days and asks again on its own." | Plus |
+| **Adding a second person** | "Free covers one person. Family covers up to 6 on one key, for $89 a year." | Family |
+| **A site blocked a lawful request** and the ladder reaches the letter step | "The letter is ready. You can print and mail it yourself, or Plus mails it for you, postage included." | Plus |
+| **Sites outside the core set** | "Free covers about 60 sites. Plus covers 400+." We say only the count of sites. We **never** say "you are listed on 30 more" unless the app actually checked. | Plus |
+| **The to-do list keeps growing** (assisted steps waiting) | "You have 7 steps waiting. Plus finishes more of these on its own." | Plus |
+| **Right-to-know audit** (opt-in) | "Want to see exactly what a site holds about you before it deletes it? That's in Plus." | Plus |
+| **The helper sets up a parent** | "Setting up someone else? Family includes the helper view for everyone on the plan." | Family |
+
+**Never used as a trigger:** a breach alert, a scary exposure score, a countdown, or anything that implies harm is about to happen.
+
+---
+
+## 7. Acquisition
+
+### 7.1 What a customer is worth, and what we can afford to spend
+
+Estimated lifetime value of a paying household at founding prices [estimate, using the base churn in 5.2]: Plus yearly $33.26 a year for about 2.9 years ≈ **$95**; Plus monthly $3.91 a month for about 17 months ≈ **$65**; Family $56.63 a year for about 4 years ≈ **$227**. **Blended: about $137.** A safe ceiling for the cost of winning one customer is about a third of that: **about $45**.
+
+**Paid ads don't pay at our price.** Facebook traffic ads averaged $0.70 a click in 2025 across all industries [cited, WordStream]. If 10% of clicks install [estimate] and 4% of installs pay (base), one customer costs $0.70 ÷ (0.10 × 0.04) = **about $175**, four times the ceiling. Even at 20% and 6% it is about $58. **Recommendation: no paid ads in v1.** Revisit only with real conversion numbers and a small test budget the owner approves.
+
+### 7.2 Channels by segment (from POSITIONING.md)
+
+| Segment | Where they are | Channel | Cash cost | What it costs instead |
+|---|---|---|---|---|
+| **The "I do not consent" Facebook crowd** (older, Facebook and email, shares protective posts) | Facebook feeds and groups | The shareable "I did the real thing" post (no PII), made after the first run; a myth-vs-fact page for the "I do not consent post" search; Facebook page posts | $0 | Copy and art time; the owner posting, or seo-growth posting once approved |
+| **Patriotic, tech-wary Americans** | Local news, community radio, Facebook, word of mouth | Earned media built on cited facts (ODNI report, PADFA); later the **obstruction index** (PII-free, per broker), published after 0.9 and after attorney review (decision E3) | $0 | Attorney review of the index (D6); careful, non-partisan pitching |
+| **Adult children** (the Family buyer) | Search, Reddit (through the official API), Hacker News, privacy podcasts, holiday gift searches | The Families page, gift keys, release notes, developer and Pro pages | $0 | Writing time |
+| **Anyone who doesn't want their details sold** | Search | SEO pages mapped to the BRAND.md queries | $0 | Writing time |
+| **Business and partners** | Credit-union and employer networks | Inbound only: a partner page and bulk key packs (1.5) | $0 | Owner time for the occasional large deal |
+
+### 7.3 Product-led growth (the product brings the next user)
+
+- **The browser extension.** Free. On a known people-search domain it shows a small, calm banner: "This site lists people's details. Free My ID can ask it to remove you." The domain list ships inside the extension and matching happens in the browser: no browsing history leaves the device, and the extension makes no tracking calls. The web stores are a free distribution channel. The website itself stays script-free.
+- **Referrals without accounts.** Every paid key shows a short referral code in the app. A new buyer who enters it gets 1 month free added to their first year. The referrer's key is extended by 2 months once that purchase passes the 30-day refund window, up to 12 months a year. It runs on merchant-of-record discount codes plus the key-id webhook, so no names or emails come to us. The share text includes "I get a free month if you use my code," because the FTC's endorsement rules expect that kind of disclosure (*verify wording with the attorney, D6*).
+- **The helper.** Every adult child who sets up a parent with the helper tools is a likely Family buyer and often sets up a second household.
+- **The proof report.** A printable report that a person shows a relative is the most trusted ad we can have, and it carries no PII unless the person chooses to share it.
