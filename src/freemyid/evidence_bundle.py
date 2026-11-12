@@ -44,6 +44,7 @@ import json
 import logging
 import os
 import re
+import stat
 import zipfile
 import zlib
 from collections import Counter
@@ -263,11 +264,20 @@ def evidence_filename(seq: int, kind: EvidenceKind | str, relpath: str | None = 
 MAX_META_BYTES = 4 << 20          # manifest.json, SHA256SUMS.txt
 MAX_MEMBERS = 10_000
 MAX_TOTAL_BYTES = 2 << 30         # all members, uncompressed
-COMPLAINT_DIR = "complaint"       # reserved for WO-624 (the readable complaint)
+#: Reserved for WO-624 (the readable complaint). Until complaint files are manifest
+#: entries, any member under it is refused: an unhashed file must never pass as OK
+#: (SEC-623-6).
+COMPLAINT_DIR = "complaint"
 #: Folder mode only: files desktop systems drop into folders. Warned about, never BROKEN.
 _JUNK_NAMES = frozenset({".ds_store", "thumbs.db", "desktop.ini"})
 _JUNK_DIRS = ("__MACOSX/",)
-_COMPLAINT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+_MAC_HINT = " (this looks re-zipped on a Mac; check the original zip or the unpacked folder)"
+
+
+def _is_junk_name(name: str) -> bool:
+    """Desktop junk: .DS_Store, Thumbs.db, desktop.ini, AppleDouble '._name' (SEC-623-8)."""
+    return name.casefold() in _JUNK_NAMES or name.startswith("._")
+_SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 _ID32 = re.compile(r"^[0-9a-f]{32}$")
 _KIND_RE = re.compile(r"^[a-z_]{1,40}$")
 _TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$")
@@ -298,7 +308,7 @@ class Problem:
     code: str
     # manifest_unreadable, manifest_hash, manifest_not_canonical, chain, chain_head, order,
     # malformed, file_missing, file_hash, file_duplicate, file_unlisted, bad_member,
-    # too_large, sums_mismatch, encrypted, internal
+    # too_large, sums_mismatch, howto_mismatch, encrypted, internal
     message: str
     position: int | None = None   # index in manifest "entries"; None = the manifest/bundle
     file: str | None = None       # already passed through _show()
@@ -373,10 +383,13 @@ class _Source:
         seen[folded] = rel
         top_ok = rel in (MANIFEST_NAME, SUMS_NAME, HOWTO_NAME)
         ev_ok = (len(parts) == 2 and parts[0] == EVIDENCE_DIR and bool(_FILE_RE.match(parts[1])))
-        cp_ok = (len(parts) == 2 and parts[0] == COMPLAINT_DIR
-                 and bool(_COMPLAINT_RE.match(parts[1])))
-        if not (top_ok or ev_ok or cp_ok):
-            return self._bad("file_unlisted", raw, "not a file a bundle may contain")
+        if parts[0] == COMPLAINT_DIR:
+            return self._bad("file_unlisted", raw, "complaint files are not covered by the "
+                             "manifest yet, so they cannot be checked")
+        if not (top_ok or ev_ok):
+            hint = _MAC_HINT if (self.zip is not None and (
+                _is_junk_name(parts[-1]) or (rel + "/").startswith(_JUNK_DIRS))) else ""
+            return self._bad("file_unlisted", raw, "not a file a bundle may contain" + hint)
         self.names.add(rel)
         self.sizes[rel] = size
         return None
@@ -395,7 +408,7 @@ class _Source:
         tops = {n.split("/", 1)[0] for n in raw_names}
         if MANIFEST_NAME not in raw_names and len(tops) == 1:
             top = next(iter(tops))
-            if f"{top}/{MANIFEST_NAME}" in raw_names and _COMPLAINT_RE.match(top):
+            if f"{top}/{MANIFEST_NAME}" in raw_names and _SAFE_NAME_RE.match(top):
                 self.prefix = top + "/"
         seen: dict[str, str] = {}
         for i in infos:
@@ -405,9 +418,10 @@ class _Source:
                 continue
             rel = n.removeprefix(self.prefix)
             if n.endswith("/"):
-                if rel in ("", EVIDENCE_DIR + "/", COMPLAINT_DIR + "/"):
+                if rel in ("", EVIDENCE_DIR + "/"):
                     continue
-                self._bad("file_unlisted", n, "not a folder a bundle may contain")
+                hint = _MAC_HINT if rel.startswith(_JUNK_DIRS) else ""
+                self._bad("file_unlisted", n, "not a folder a bundle may contain" + hint)
                 continue
             if counts[n] > 1:
                 continue   # already reported; never pick one copy to check
@@ -420,8 +434,9 @@ class _Source:
             base = Path(dirpath)
             for d in list(dirnames):
                 rel = (base / d).relative_to(root).as_posix()
-                if (base / d).is_symlink():
-                    self._bad("bad_member", rel, "symbolic link")
+                is_junction = getattr(base / d, "is_junction", lambda: False)
+                if (base / d).is_symlink() or is_junction():
+                    self._bad("bad_member", rel, "symbolic link or junction")
                     dirnames.remove(d)
                 elif rel + "/" in _JUNK_DIRS:
                     self.warnings.append(f"ignored system folder {_show(rel)}/")
@@ -429,14 +444,18 @@ class _Source:
             for f in filenames:
                 full = base / f
                 rel = full.relative_to(root).as_posix()
-                if f.casefold() in _JUNK_NAMES:
+                if _is_junk_name(f):
                     self.warnings.append(f"ignored system file {_show(rel)}")
                     continue
-                if full.is_symlink():
+                st = full.lstat()          # stat only: never opens a FIFO or device
+                if stat.S_ISLNK(st.st_mode):
                     self._bad("bad_member", rel, "symbolic link")
                     continue
+                if not stat.S_ISREG(st.st_mode):
+                    self._bad("bad_member", rel, "not a regular file")
+                    continue
                 count += 1
-                size = full.stat().st_size
+                size = st.st_size
                 total += size
                 if count > MAX_MEMBERS:
                     raise _TooLarge(f"the folder has more than {MAX_MEMBERS} files")
@@ -745,6 +764,7 @@ def _verify(src: _Source) -> VerifyReport:
             problems.append(Problem("file_unlisted", f"file {_show(f)} is not in the manifest "
                                     "(an entry was removed, or a file was added)",
                                     file=_show(f)))
+    problems += _check_howto(src, m, files)
     problems += _check_sums(src)
 
     report = VerifyReport(ok=not problems, problems=problems, entries_checked=n,
@@ -765,6 +785,28 @@ def _verify(src: _Source) -> VerifyReport:
         else:
             report.first_broken = problems[0].file or MANIFEST_NAME
     return report
+
+
+def _check_howto(src: _Source, m: dict[str, Any],
+                 files: dict[int, list[str]]) -> list[Problem]:
+    """HOW_TO_VERIFY.txt must be byte-for-byte what this manifest produces (SEC-623-6), so
+    nobody can swap in instructions of their own."""
+    if HOWTO_NAME not in src.names:
+        return [Problem("howto_mismatch", f"{HOWTO_NAME} is missing", file=HOWTO_NAME)]
+    if _manifest_shape_problems(m):
+        return []      # already BROKEN; the text cannot be rebuilt from bad fields
+    first = files.get(0, [])
+    try:
+        want = _howto_bytes(m["bundle_id"], m["created_at"], m["app_version"],
+                            bool(m["timestamp_token"]), first[0] if len(first) == 1 else None)
+        same = src.read_meta(HOWTO_NAME) == want
+    except (_TooLarge, *_READ_ERRORS):
+        same = False
+    if same:
+        return []
+    return [Problem("howto_mismatch", f"{HOWTO_NAME} is not the text this bundle was made "
+                    "with (it was edited or replaced); do not follow its instructions",
+                    file=HOWTO_NAME)]
 
 
 def _check_sums(src: _Source) -> list[Problem]:
@@ -817,16 +859,25 @@ def _find_evidence(store: Store, ids: set[str]) -> dict[str, Evidence]:
     return found
 
 
-def _howto(manifest: BundleManifest, names: list[str]) -> str:
-    example = names[0] if names else f"{EVIDENCE_DIR}/0000_email_sent.eml"
+def _howto_bytes(bundle_id: str, made: str, app_version: str, has_token: bool,
+                 first_file: str | None) -> bytes:
+    """HOW_TO_VERIFY.txt exactly as written (CRLF). verify_bundle regenerates it from the
+    manifest and requires a byte-exact match (SEC-623-6), so this text is FROZEN for bundle
+    version 1: changing a single character needs a new bundle version."""
+    return _howto(bundle_id, made, app_version, has_token,
+                  first_file).replace("\n", "\r\n").encode("utf-8")
+
+
+def _howto(bundle_id: str, made: str, app_version: str, has_token: bool,
+           first_file: str | None) -> str:
+    example = first_file or f"{EVIDENCE_DIR}/0000_email_sent.eml"
     win_example = example.replace("/", "\\")
-    made = canonical(manifest.created_at).decode().strip('"')
     return f"""HOW TO CHECK THIS EVIDENCE BUNDLE
 =================================
 
 This folder is the evidence for one complaint, made by the Free My ID app on the
-person's own computer. Bundle id: {manifest.bundle_id}
-Made (UTC): {made}  App version: {manifest.app_version}
+person's own computer. Bundle id: {bundle_id}
+Made (UTC): {made}  App version: {app_version}
 
 Each file in the "evidence" folder has a fingerprint (a SHA-256 hash). If even one
 letter of a file is changed, its fingerprint changes completely. The list of correct
@@ -862,7 +913,7 @@ WHAT THIS PROVES, AND WHAT IT DOES NOT
   itself prove WHEN the bundle was made, because it was made on the person's own
   computer. The emails inside keep their mail servers' own dates and signatures
   (DKIM), which are independent proof of when they were sent and received.
-  Timestamp token: {"present (not checked by these steps)" if manifest.timestamp_token
+  Timestamp token: {"present (not checked by these steps)" if has_token
                     else "none"}.
 
 ABOUT OTHER PEOPLE IN THESE FILES
@@ -960,7 +1011,9 @@ def export_zip(store: Store, manifest: BundleManifest, dest: str | os.PathLike[s
 
     names = [n for n, _ in files]
     m_bytes = manifest_bytes(manifest)
-    howto = _howto(manifest, names).replace("\n", "\r\n").encode("utf-8")
+    howto = _howto_bytes(manifest.bundle_id, canonical(manifest.created_at).decode()
+                         .strip('"'), manifest.app_version, bool(manifest.timestamp_token),
+                         names[0] if names else None)
     # A convenience list for sha256sum/shasum/certutil. manifest.json and HOW_TO_VERIFY.txt
     # are listed too, so a hand check also catches an edit to them.
     sums = "".join(f"{_sha(d)}  {n}\n"
