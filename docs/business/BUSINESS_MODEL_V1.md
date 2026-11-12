@@ -356,19 +356,23 @@ Base scenario (section 8), month 24: yearly recurring revenue (ARR) and cumulati
 
 There is no published churn figure for data-removal services. Recurly reports an overall churn rate of 3.60% across its network, 2.34% voluntary and 1.25% involuntary (failed payments) [cited, July 2026 data; the page does not say whether 3.60% is monthly or yearly]. Recurly also reports that 53% of failed monthly payments are recovered, against about 23% of failed yearly renewals [cited, 14 Jan 2026].
 
-| Assumption | Conservative | Base | Strong | Why |
+| Assumption | Conservative | Base | Strong | Why (MARKET 3.2 to 3.4, 6.1) |
 |---|---|---|---|---|
-| Monthly plan: share cancelling each month | 8% | 6% | 5% | Higher than Recurly's network figure, because consumer privacy buyers often try a month to see results |
-| Plus yearly: share renewing at the year mark | 55% | 65% | 75% | Re-listing catches give a real reason to renew; older buyers dislike renewals they didn't expect, which the 14-day reminder answers |
-| Family yearly: share renewing | 65% | 75% | 82% | One person decides for a household; cancelling costs the whole family protection |
+| Monthly plan: share cancelling each month | 8% | **6.5%** | 5% | ChartMogul medians: 6.1% for products under $25 a month, 6.8% under $10 [cited in MARKET]. Recurly's 3.6% is all-industry and too low for a $5 consumer plan |
+| Plus yearly: share renewing at the year mark | 45% | **60%** | 75% | Floor: mobile apps keep 27 to 28% after year 1 (RevenueCat 2026); ceiling: Gen Digital about 78% (SECONDARY). A new brand starts in the middle |
+| Family yearly: share renewing | 55% | **70%** | 80% | One person decides for a household; cancelling ends protection for everyone |
+| Buyers on yearly plans | 75% | **80%** | 85% | This category sells yearly by default (DeleteMe and Kanary are yearly only) |
+| Refunds, share of sales | 5% | **4%** | 3% | Adapty: 2 to 5% of payers, yearly plans 4.2% |
+| Chargebacks | alarm above 0.65% of transactions | | | Paddle's acceptable rate (SECONDARY) |
 
 ### 5.3 Keeping people without dark patterns
 
 The cancel rule stays: **cancel in two clicks, inside the app** (decided 2026-11-07).
 
-- **Pause instead of cancel, offered side by side, never as a hurdle.** The cancel screen shows two buttons of equal size: "Cancel my plan" and "Pause for up to 3 months." Choosing pause is never a required step before cancelling. California's amended automatic-renewal law, in force since 1 July 2025, adds rules on cancellation and limits "save" attempts [cited, law-firm summaries; the attorney (D6) checks the exact wording against Cal. Bus. & Prof. Code §17600 and following]. While paused, the app runs as Free and nothing is deleted.
-- **Renewal reminder 14 days ahead** (decided), sent by the merchant of record, with the price, the date, and the cancel and pause links.
-- **Failed payments (dunning) without accounts.** The merchant of record retries the card and emails the buyer a card-update link. The licence keeps working for a 14-day grace period. The app says calmly: "Your renewal payment didn't go through. Check the email from our payment company for a link to update your card." No red screens and no countdown.
+- **Pause instead of cancel, offered side by side, never as a hurdle (DECIDED, L-5).** The cancel screen shows two buttons of equal size: "Cancel now" and "Pause for up to 3 months." "Cancel now" works immediately from that same screen, as California and Colorado require of any save offer, and choosing pause is never a step before cancelling. Paddle's built-in retention flow is switched off. Paddle buyers can't pause from Paddle's own portal, so the app's pause button calls our Worker, which calls the Paddle API by subscription id (OPS 1.2). While paused, the app runs as Free and nothing is deleted.
+- **Renewal reminder 30 days before every yearly renewal** (DECIDED, L-5; replaces the 11-07 "14 days"), with an optional second reminder at 7 days. Thirty days fits every state window we found: New York 15 to 45, Massachusetts 5 to 30, Utah 30 to 60 (OPS 2.5). **Monthly plans get one reminder a year** (California, Minnesota, Connecticut). The merchant of record sends them, because only it has the buyer's email; the owner confirms this in writing before launch. The app shows the same notice on screen as well.
+- **Consent at checkout:** the renewal terms (price, how often, "renews until you cancel", how to cancel) sit next to a separate tick box or button, and the merchant of record keeps the record. The attorney checks the wording (D6).
+- **Failed payments (dunning) without accounts.** Paddle retries the card and, through Retain at no extra cost, sends up to 4 card-update emails [cited, OPS 1.2]. The licence keeps working for a 14-day grace period. The app says calmly: "Your renewal payment didn't go through. Check the email from our payment company for a link to update your card." No red screens and no countdown.
 - **After a plan ends.** The app falls back to Free. It keeps every record, and the monthly report says honestly what Free will and won't do from now on, for example: "Free re-checks every 90 days. 2 sites re-listed you since your plan ended; Free can resend to 1 of them." That note is made on the person's computer from their own data; nothing is sent to us. **No win-back email campaigns.** The merchant of record sends only its required transactional notices.
 - **Measured without accounts.** Renewals, cancellations, pauses, refunds and chargebacks come from the merchant of record's reports. Active paid installs come from feed downloads counted per day by plan, without keeping key ids. Nothing joins payment data to app data (0.8 exit test).
 
@@ -380,7 +384,7 @@ The cancel rule stays: **cancel in two clicks, inside the app** (decided 2026-11
 
 Free is not a trial. It earns trust by doing real work: real removal requests by email and assisted steps to the core set of about 60 sites, automatic removals on about the top 10, re-checks every 90 days, a basic proof report, every safety checklist, the browser extension, and, for blocked requests, an evidence record plus a complaint draft and a printable letter. Someone who never pays is still better off, and tells their friends. That word of mouth is our main channel (section 7).
 
-A common rule of thumb is that 2 to 5% of free users of freemium products become paying customers [cited, Appcues, April 2026; a vendor blog, not a study]. We plan on 4% in the base case, 2% conservative, 6% strong [estimate]. Our audience is wary of upgrades, but the Family buyer often arrives intending to pay.
+A common rule of thumb is that 2 to 5% of free users of freemium products become paying customers [cited, Appcues, April 2026; a vendor blog, not a study]. The closest consumer benchmark is RevenueCat's: a median 2.1% of freemium app downloads pay by day 35, and 2.6 to 2.8% for all apps in North America [cited in MARKET 3.1]. We plan on **3% of new installs paying in the base case** (1.5% conservative, 5% strong), plus 0.05% a month of older installs upgrading (0.03% and 0.10%) [estimate]. That gives about 4.2% of a month-1 install paying by month 24. A deliberate desktop download and the Family buyer, who often arrives intending to pay, are why we sit above the app median, but not at the top of the work-tool range.
 
 ### 6.2 Upgrade triggers (calm, honest, made on the person's computer)
 
@@ -404,9 +408,9 @@ Each prompt appears once when its event happens, says what Free will still do, a
 
 ### 7.1 What a customer is worth, and what we can afford to spend
 
-Estimated lifetime value of a paying household at founding prices [estimate, using the base churn in 5.2]: Plus yearly $33.26 a year for about 2.9 years ≈ **$95**; Plus monthly $3.91 a month for about 17 months ≈ **$65**; Family $56.63 a year for about 4 years ≈ **$227**. **Blended: about $137.** A safe ceiling for the cost of winning one customer is about a third of that: **about $45**.
+Estimated lifetime value of a paying household at founding prices [estimate, using the base churn in 5.2]: Plus yearly $32.87 a year for 2.5 years ≈ **$82**; Plus monthly $3.86 a month for about 15 months ≈ **$59**; Family $55.93 a year for about 3.3 years ≈ **$186**. **Blended: about $114.** A safe ceiling for the cost of winning one customer is about a third of that: **about $38**.
 
-**Paid ads don't pay at our price.** Facebook traffic ads averaged $0.70 a click in 2025 across all industries [cited, WordStream]. If 10% of clicks install [estimate] and 4% of installs pay (base), one customer costs $0.70 ÷ (0.10 × 0.04) = **about $175**, four times the ceiling. Even at 20% and 6% it is about $58. **Recommendation: no paid ads in v1.** Revisit only with real conversion numbers and a small test budget the owner approves.
+**Paid ads don't pay at our price.** Facebook traffic ads averaged $0.70 a click in 2025 across all industries [cited, WordStream]. If 10% of clicks install [estimate] and 3% of installs pay (base), one customer costs $0.70 ÷ (0.10 × 0.03) = **about $233**, six times the ceiling. Even at 20% and 5% it is $70. Ad targeting also runs on a tracking pixel, which our script-free site refuses. **DECIDED (L-6): no ads that track and no paid ads in v1.** The one exception is a single $300 newsletter test with its own discount code, run only once at least 500 installs and a measured install-to-paid rate predict under $38 per paying household (CHANNELS 4.3).
 
 ### 7.2 Channels by segment (from POSITIONING.md)
 
