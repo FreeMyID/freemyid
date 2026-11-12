@@ -585,3 +585,126 @@ def test_encrypted_export_round_trip(built, tmp_path):
     from freemyid import crypto
     with pytest.raises(ValueError):       # never mistaken for a profile file
         crypto.import_with_passphrase(blob, "correct horse battery")
+
+
+# --------------------------------------------------------------------------- WO-623 review fixes
+
+
+def _rebuild(src: Path, dst: Path, add: list[tuple[zipfile.ZipInfo | str, bytes]]) -> Path:
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w") as zout:
+        for info in zin.infolist():
+            zout.writestr(info, zin.read(info))
+        for name, data in add:
+            zout.writestr(name, data)
+    return dst
+
+
+@pytest.mark.parametrize("name", ["/abs.txt", "evidence/../x.txt", "C:/x.txt",
+                                  "evidence/0000_note\x07.eml", "notes.txt",
+                                  "evidence/extra/0009_html.html"])
+def test_unsafe_or_unknown_member_names_are_broken(built, tmp_path, name):
+    bad = _rebuild(built["zip"], tmp_path / "n.zip", [(name, b"x")])
+    r = eb.verify_bundle(bad)
+    assert not r.ok
+    assert {p.code for p in r.problems} & {"bad_member", "file_unlisted"}
+    assert "\x07" not in r.summary()
+
+
+def test_symlink_member_is_broken(built, tmp_path):
+    zi = zipfile.ZipInfo("complaint/link.txt")
+    zi.create_system = 3
+    zi.external_attr = (0o120777 & 0xFFFF) << 16
+    bad = _rebuild(built["zip"], tmp_path / "l.zip", [(zi, b"/etc/passwd")])
+    r = eb.verify_bundle(bad)
+    assert not r.ok and "bad_member" in {p.code for p in r.problems}
+
+
+def test_reserved_complaint_folder_is_allowed(built, tmp_path):
+    ok = _rebuild(built["zip"], tmp_path / "c.zip",
+                  [("complaint/", b""), ("complaint/complaint.txt", b"Dear regulator")])
+    assert eb.verify_bundle(ok).ok
+
+
+def test_too_many_members_refused_before_reading(built, tmp_path, monkeypatch):
+    monkeypatch.setattr(eb, "MAX_MEMBERS", 5)
+    r = eb.verify_bundle(built["zip"])
+    assert not r.ok and [p.code for p in r.problems] == ["too_large"]
+    monkeypatch.setattr(eb, "MAX_MEMBERS", 10_000)
+    monkeypatch.setattr(eb, "MAX_TOTAL_BYTES", 10)
+    r = eb.verify_bundle(built["dir"])
+    assert not r.ok and [p.code for p in r.problems] == ["too_large"]
+
+
+def test_folder_desktop_junk_is_a_warning_not_broken(built):
+    d = built["dir"]
+    (d / ".DS_Store").write_bytes(b"\x00\x01")
+    (d / "evidence" / "Thumbs.db").write_bytes(b"\x00")
+    (d / "desktop.ini").write_text("[x]")
+    (d / "__MACOSX").mkdir()
+    (d / "__MACOSX" / "._manifest.json").write_bytes(b"\x00")
+    r = eb.verify_bundle(d)
+    assert r.ok, r.summary()
+    assert len(r.warnings) == 4 and "(note)" in r.summary()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="symlinks")
+def test_folder_symlink_is_broken(built):
+    (built["dir"] / "evidence" / "0009_html.html").symlink_to("/etc/hostname")
+    r = eb.verify_bundle(built["dir"])
+    assert not r.ok and "bad_member" in {p.code for p in r.problems}
+
+
+def test_case_folded_duplicate_in_folder(built):
+    d = built["dir"]
+    f = _evfile(d, 0)
+    (d / "evidence" / f.name.upper()).write_bytes(b"shadow")
+    r = eb.verify_bundle(d)
+    assert not r.ok
+
+
+def test_manifest_duplicate_key_and_nan_rejected(built):
+    d = built["dir"]
+    real = (d / "manifest.json").read_bytes()
+    (d / "manifest.json").write_bytes(real[:-2] + b',"version":1}\n')
+    assert not eb.verify_bundle(d).ok
+    (d / "manifest.json").write_bytes(real[:-2] + b',"x":NaN}\n')
+    r = eb.verify_bundle(d)
+    assert not r.ok and r.first_broken == "manifest.json"
+
+
+def test_verify_never_raises_even_on_internal_error(built, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("unexpected")
+    monkeypatch.setattr(eb, "_verify", boom)
+    r = eb.verify_bundle(built["zip"])
+    assert not r.ok and r.problems[0].code == "internal"
+
+
+def test_cli_exits_non_zero_without_traceback(built, tmp_path):
+    env = _clean_env(tmp_path)
+    junk = tmp_path / "junk.zip"
+    junk.write_bytes(b"PK\x03\x04garbage")
+    for args in (["verify", str(junk)], ["verify", str(tmp_path / "missing")],
+                 ["nonsense"]):
+        out = subprocess.run([sys.executable, "-m", "freemyid.evidence_bundle", *args],
+                             env=env, capture_output=True, text=True, timeout=60,
+                             check=False, stdin=subprocess.DEVNULL)
+        assert out.returncode != 0
+        assert "Traceback" not in out.stderr + out.stdout
+
+
+def test_export_checks_the_obstruction(built, tmp_path):
+    store, m, ob = built["store"], built["manifest"], built["ob"]
+    eb.export_zip(store, m, tmp_path / "ok.zip", obstruction=ob)
+    other = ob.model_copy(update={"id": new_id()})
+    with pytest.raises(eb.BundleError, match="does not match obstruction"):
+        eb.export_zip(store, m, tmp_path / "a.zip", obstruction=other)
+    fewer = ob.model_copy(update={"evidence_ids": ob.evidence_ids[1:]})
+    with pytest.raises(eb.BundleError, match="does not match obstruction"):
+        eb.export_zip(store, m, tmp_path / "b.zip", obstruction=fewer)
+
+
+def test_build_hashes_the_finished_model(built):
+    m = built["manifest"]
+    raw = eb.to_jsonable(m.model_copy(update={"timestamp_token": None}))
+    assert eb._manifest_hash(raw) == m.manifest_sha256

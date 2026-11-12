@@ -1,7 +1,7 @@
 """qa-security review of WO-623 (evidence_bundle.py), SEC-623-1..6.
 
-Each strict xfail demonstrates a finding against efa424b and flips to XPASS (and fails the
-suite) once the fix lands, so the fixer must remove the marker. Fake person only.
+Each case demonstrated a finding against efa424b as a strict xfail; the markers were removed
+when the fixes landed (Theo Park, WO-623 review fixes). Fake person only.
 """
 from __future__ import annotations
 
@@ -43,8 +43,6 @@ def _no_raise(path, **kw) -> eb.VerifyReport:
 # --------------------------------------------------------------------------- SEC-623-1
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-1: a raw byte flip in the zip raises "
-                   "BadZipFile/zlib.error out of verify_bundle instead of a BROKEN report")
 def test_raw_byte_flip_in_zip_is_reported_not_raised(built, tmp_path):
     raw = bytearray(built["zip"].read_bytes())
     with zipfile.ZipFile(built["zip"]) as z:
@@ -58,8 +56,6 @@ def test_raw_byte_flip_in_zip_is_reported_not_raised(built, tmp_path):
     assert not r.ok
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-1: hostile manifest values (float, non-ASCII "
-                   "prev_hash, lone surrogate, deep nesting) raise out of verify_bundle")
 @pytest.mark.parametrize("mutate", ["float", "nonascii_prev", "surrogate", "deep"])
 def test_hostile_manifest_values_are_reported_not_raised(built, mutate):
     d = built["dir"]
@@ -83,8 +79,6 @@ def test_hostile_manifest_values_are_reported_not_raised(built, mutate):
 # --------------------------------------------------------------------------- SEC-623-2
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-2: duplicate member names: verify hashes the "
-                   "last copy, extractors may show the first; must be BROKEN")
 def test_duplicate_member_names_are_rejected(built, tmp_path):
     with zipfile.ZipFile(built["zip"]) as z:
         name = next(n for n in z.namelist() if n.startswith("evidence/0000_"))
@@ -96,9 +90,6 @@ def test_duplicate_member_names_are_rejected(built, tmp_path):
     assert not r.ok
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-2: names verify ignores (other case, "
-                   "backslash, unknown top-level) collide with real files on Windows/macOS "
-                   "extraction; must be BROKEN")
 @pytest.mark.parametrize("shadow", ["Evidence/{f}", "evidence\\{f}", "EVIDENCE_NOTE.eml"])
 def test_shadow_names_outside_the_checked_set_are_rejected(built, tmp_path, shadow):
     with zipfile.ZipFile(built["zip"]) as z:
@@ -112,8 +103,6 @@ def test_shadow_names_outside_the_checked_set_are_rejected(built, tmp_path, shad
 # --------------------------------------------------------------------------- SEC-623-3
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-3: manifest.json bytes are not required to be "
-                   "canonical(manifest)+newline, so a duplicate-key shadow passes")
 def test_manifest_must_be_canonical_bytes(built):
     d = built["dir"]
     real = (d / "manifest.json").read_bytes()
@@ -131,8 +120,6 @@ def test_manifest_must_be_canonical_bytes(built):
 # --------------------------------------------------------------------------- SEC-623-4
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-4: no size cap before reading manifest.json/"
-                   "SHA256SUMS.txt from a zip (zip bomb = whole member in memory)")
 def test_oversized_manifest_member_is_refused_before_reading(built, tmp_path, monkeypatch):
     with zipfile.ZipFile(built["zip"]) as z:
         names = z.namelist()
@@ -158,8 +145,6 @@ def test_oversized_manifest_member_is_refused_before_reading(built, tmp_path, mo
 # --------------------------------------------------------------------------- SEC-623-5
 
 
-@pytest.mark.xfail(strict=True, reason="SEC-623-5: a wrong passphrase reports only 'cannot "
-                   "open the bundle (BundleError)', not that the passphrase is wrong")
 def test_wrong_passphrase_is_named(built, tmp_path):
     enc = eb.export_zip(built["store"], built["manifest"], tmp_path / "b.fmb",
                         evidence=built["evidence"], passphrase="correct horse")
