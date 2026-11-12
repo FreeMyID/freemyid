@@ -21,3 +21,7 @@ Open: relist-detection tier (Plus?), report PDF vs existing --format pdf, monthl
 ## 2026-11-11 business model v1
 Done: docs/business/BUSINESS_MODEL_V1.md (branch integrate/business-model), ROADMAP section 2 pointer (PROPOSED), decisions and CR-1/CR-2 in docs/handoff/brand-marketing-business-model.md.
 Open: owner decisions D3/D4/D5 and L-1..L-6; SECONDARY prices and legal points to verify; no WR until the paid tier is announced.
+
+## 2026-11-11 business model v1 DECIDED (owner-delegated)
+Done: research committed; model_v1.py re-run (break-even 143 households; base m24 887 households, $57.2k ARR, one-off payback month 21); decisions table and owner to-do at the top of BUSINESS_MODEL_V1.md; ROADMAP pointer decided; CR-1..CR-3 in brand-marketing-business-model.md.
+Open: the owner to-do list; QW1 seo WRs when work starts.
