@@ -366,3 +366,108 @@ Estimated lifetime value of a paying household at founding prices [estimate, usi
 - **Referrals without accounts.** Every paid key shows a short referral code in the app. A new buyer who enters it gets 1 month free added to their first year. The referrer's key is extended by 2 months once that purchase passes the 30-day refund window, up to 12 months a year. It runs on merchant-of-record discount codes plus the key-id webhook, so no names or emails come to us. The share text includes "I get a free month if you use my code," because the FTC's endorsement rules expect that kind of disclosure (*verify wording with the attorney, D6*).
 - **The helper.** Every adult child who sets up a parent with the helper tools is a likely Family buyer and often sets up a second household.
 - **The proof report.** A printable report that a person shows a relative is the most trusted ad we can have, and it carries no PII unless the person chooses to share it.
+
+---
+
+## 8. Projections: 24 months from the paid launch (0.8) [all estimates]
+
+These are planning scenarios, not forecasts. We have no sales data yet. Month 1 is the month payments open. Founding prices apply in months 1 to 12 and standard prices to new buyers from month 13 (assuming 1.0 lands about a year after 0.8; the owner sets the real date). Plan mix: 50% Plus yearly, 15% Plus monthly, 35% Family (3 people on average). Running costs are $6,950 a year (4.2, including the tooling example).
+
+| Inputs | Conservative | Base | Strong |
+|---|---|---|---|
+| New Free installs in month 1 | 200 | 600 | 1,500 |
+| Monthly growth in new installs | 3% | 6% | 8% |
+| New installs that become paying | 2% | 4% | 6% |
+| Older Free installs that upgrade each month (re-listing triggers) | 0.05% | 0.10% | 0.15% |
+| Churn and renewal | as in 5.2 | as in 5.2 | as in 5.2 |
+
+| Result | Conservative | Base | Strong |
+|---|---|---|---|
+| Total Free installs by month 24 | 6,900 | 30,500 | 100,100 |
+| Paying households, month 12 | 62 | 447 | 1,891 |
+| Paying households, month 24 | 141 | 1,315 | 6,672 |
+| People covered by paid plans, month 24 | 248 | 2,296 | 11,580 |
+| Monthly recurring revenue (MRR), month 12 | $272 | $1,953 | $8,259 |
+| MRR, month 24 | $737 | $6,929 | $35,245 |
+| Yearly recurring revenue (ARR = MRR × 12), month 24 | $8,800 | $83,100 | $422,900 |
+| Gross margin (after card fees, postage, refunds) | 86 to 87% | 87% | 87% |
+| Cash after running costs, months 1 to 24 added up | **−$3,800** | **+$74,000** | **+$414,400** |
+| The same, after the one-off costs ($29,300) | **−$33,100** | **+$44,700** | **+$385,100** |
+
+**How to read it:**
+- **Conservative** does not reach the 160 households that cover running costs within two years (141 at month 24). If month-12 numbers look like this, keep costs at the infrastructure level, delay the paid audit in favour of a funded programme, and put effort into conversion (section 6), not price.
+- **Base** covers running costs from about month 5 and pays back the one-off costs within the two years.
+- **Strong** needs two things the model leaves out: a paid print-and-mail plan once letters pass 500 a month (about $3,100 a year at $260 a month [cited Lob Startup]), and support load staying near zero (bar 9). At about 6,700 households, every support mail that reaches the owner matters.
+- Yearly plans are counted as cash when paid, so cash in a month can jump while MRR rises smoothly.
+
+---
+
+## 9. Risks and what we do about them
+
+| Risk | What could happen | What we do |
+|---|---|---|
+| **Chargebacks** | Older buyers don't recognise the card-statement name and dispute the charge | The merchant of record handles disputes inside its fee (Paddle [cited]); a clear statement name that includes "FREEMYID"; the 14-day renewal reminder; the receipt explains the charge in plain words |
+| **Refund abuse with offline keys** | Someone buys, copies the key, refunds and keeps using it | The refund webhook adds the key id to a revoked list inside the signed feed; the app then stops getting the full feed and drops to Free. Key ids only, no PII. Key sharing stays on the honour system (D14), with the feed rate-limited per key |
+| **Postage blow-out** | A heavy household uses far more mail than estimated | Fair-use allowances (1.2), top-ups at cost, the printable-letter option, a monthly look at the mail invoice; re-size the allowance after 3 months |
+| **The mail vendor sees personal data** | Breaks "nothing sent to us" if done carelessly | Opt-in mailing, pass-through without storage, vendor named on the transparency page, minimum vendor retention, honest wording (CR-1) |
+| **Subscription law** | State automatic-renewal laws (California's amended law since 1 July 2025) or a revived FTC rule | Our terms already exceed them: 14-day reminder, two-click cancel, pause as an equal option, clear consent to the renewal terms. The FTC's click-to-cancel rule was struck down by the Eighth Circuit on 8 July 2025 [cited], but the FTC still enforces ROSCA and Section 5. Attorney review (D6) before launch |
+| **Unauthorised practice of law** | Complaint drafts or the attorney handoff look like legal advice | The person files; the app prepares (E1). The handoff only sends the person's own bundle to an attorney the person chooses; no fee (1.4). Attorney review (D6) |
+| **Broker legal pushback** | Cease-and-desist letters, especially about the obstruction index; a broker blocks our user-agent suffix | Index only after 0.9 and attorney review (E3), facts with evidence only; insurance (4.2); a block becomes an evidence record and a complaint, never an evasion (EVIDENCE_ENGINE.md section 1) |
+| **Competitor price war** | Someone matches $39 or offers free removals | Our costs are low (no staff, no per-user server work), so we can hold price. We compete on local-first, no account, postage included and the evidence trail, not on being cheapest |
+| **Open-source forks** | A fork builds its own feed and gives it away | The AGPL allows forks, and they serve the mission. Our edge is the self-healing feed (nightly canaries, daily signed updates, section 7a), which costs real ongoing work to copy. The name and logo are protected by trademark (D7), so a fork can't sell as "Free My ID" |
+| **One-person company** | The owner is the only human; illness or burnout stops payments, signing or support | Write down every money and signing process; a trusted person with sealed access instructions; renewals pause rather than fail if the feed stops |
+| **Conversion stays at the low end** | Conservative scenario | Keep fixed costs lean; work the upgrade triggers (6.2); grow Family and bulk packs |
+
+---
+
+## 10. Decisions for the owner
+
+| # | Decision | Options | Recommendation |
+|---|---|---|---|
+| **D5** | Final prices | (a) keep $39 / $4.99 / $69 forever; (b) **founding price = the 11-07 prices, locked; standard from 1.0 = $49 / $5.99 / $89**; (c) raise now | **(b).** Keeps the 11-07 decision for every early buyer, prices the postage and evidence work for later buyers, uses no fake urgency |
+| **D4** | Merchant of record | **Paddle** (5% + 50¢, chargebacks and tax included); Lemon Squeezy (same headline fee, extra fees outside the US); Stripe Managed Payments (cheaper on monthly, dearer on yearly); plain Stripe plus a tax service (no merchant of record) | **Paddle.** Cheapest on the yearly plans we steer people to, handles sales tax and disputes, supports pausing and card-update emails without our own accounts. Confirm it allows non-renewing prepaid keys and discount codes for referrals before signing up |
+| **D3** | Business entity | Single-member LLC in the owner's home state; sell under the owner's own name; later | **LLC, formed during 0.6**, with its own bank account and EIN. It separates the owner's assets from broker legal pushback and is what processors, Apple and Microsoft signing expect. Check with the attorney (D6); this is not legal advice |
+| **L-1** (new) | Lifetime licence | Yes; no | **No.** Offer the two-year prepaid key that never renews instead (1.3) |
+| **L-2** (new) | Launch pricing | Founding price until 1.0; a percentage discount; none | **Founding price until 1.0**, locked for as long as the person stays subscribed. No countdown, and the end date announced plainly |
+| **L-3** (new) | B2B timing | Partner programme now; bulk packs at 1.0 and partners in 1.x; nothing until 1.x | **Self-serve bulk key packs at 1.0; white-label and partner portal in 1.x (D8).** Safety-organisation free keys at 1.0 |
+| **L-4** (new) | Mail allowance and top-ups | Unlimited postage; allowance plus top-up at cost; no mailing | **Plus 10 letters a year, Family 30 shared, top-up 10 for $12 at cost**; revisit after 3 months of real counts. Certified mail not in v1 |
+| **L-5** (new) | Paid ads | Small test; none | **None in v1** (7.1). Revisit with real conversion data |
+| **L-6** (new) | Referral reward | None; 2 months for the referrer and 1 month for the new buyer, capped; cash | **2 months / 1 month, capped at 12 months a year**, paid only after the 30-day refund window |
+| **D17** | Who answers support at paid launch | (as in ROADMAP_TO_1.0) | Agents draft, owner approves at first, shrinking per bar 9. Budget the owner's time as the real support cost |
+
+---
+
+## 11. Sources (all checked 2026-11-11 unless noted)
+
+Competitors:
+- DeleteMe plan names, inclusions, human experts, renewal: https://joindeleteme.com/pricing/ (prices hidden on page). Prices SECONDARY: https://www.offlist.me/deleteme-pricing (source says checked 2026-10-23; OfflistMe sells a competing one-time product)
+- Incogni: https://incogni.com/pricing
+- Optery: https://www.optery.com/pricing/ (first 100,000 characters read); family: https://www.optery.com/family/
+- Kanary: https://www.kanary.com/pricing
+- Aura: https://www.aura.com/pricing
+- EasyOptOuts: https://easyoptouts.com/ and refund terms https://easyoptouts.com/terms
+- Privacy Bee: https://privacybee.com/pricing
+- OneRep: own page https://onerep.com/pricing returned HTTP 403; prices SECONDARY from https://www.offlist.me/onerep-pricing (checked by the source 2026-10-23)
+- Permission Slip: https://www.permissionslipcr.com/ redirects (301) to https://joindeleteme.com/permission-slip/
+- Mozilla Monitor Plus shutdown: https://cyberinsider.com/mozilla-to-retire-monitor-plus-refocuses-on-core-privacy-services/ (published 2025-11-21); launch price: https://betanews.com/article/mozilla-monitor-plus (2024)
+
+Costs:
+- Paddle fees: https://www.paddle.com/pricing
+- Lemon Squeezy fees: https://www.lemonsqueezy.com/pricing
+- Stripe and Stripe Managed Payments: https://stripe.com/pricing
+- PostGrid letter and certified prices, Starter cap: https://www.postgrid.com/pricing-print-mail/
+- Lob plans: https://www.lob.com/pricing/print-mail
+- USPS July 2026 prices (Forever stamp 82¢, certified fee $5.55), context only: https://www.letterstream.com/blog/usps-july-2026-postage-rate-increase-what-businesses-need-to-know/
+- Cloudflare Workers: https://developers.cloudflare.com/workers/platform/pricing/ ; R2: https://developers.cloudflare.com/r2/pricing/
+- Azure Artifact Signing $9.99 (SECONDARY; the official table hides the price): https://www.devclass.com/security/2026/01/14/code-signing-windows-apps-may-be-easier-and-more-secure-with-new-azure-artifact-service/4079554 and https://azure.microsoft.com/en-us/pricing/details/artifact-signing/
+
+Benchmarks and law:
+- Recurly churn benchmarks (July 2026 data): https://www.recurly.com/research/churn-rate-benchmarks
+- Recurly, 76 million subscribers (2026-01-14): https://recurly.com/blog/analyzing-trends-of-76-million-subscribers/
+- Freemium conversion rule of thumb (vendor blog, April 2026): https://www.appcues.com/blog/free-to-paid-conversion
+- Facebook ads 2025 benchmarks: https://www.wordstream.com/blog/facebook-ads-benchmarks-2025
+- FTC click-to-cancel rule vacated, 8 July 2025: https://www.cooley.com/news/insight/2025/2025-07-11-click-to-cancel-just-got-cancelled-eighth-circuit-vacates-entirety-of-ftcs-negative-option-rule
+- California automatic-renewal law amendments, 1 July 2025 (law-firm summary): https://www.lowenstein.com/news-insights/publications/client-alerts/ftc-click-to-cancel-rule-on-hold-but-california-s-automatic-renewal-law-remains-intact-what-companies-need-to-know-privacy
+- ABA Model Rule 7.2 (page returned 403 to us; *verify with the attorney*): https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_7_2_communications_concerning_a_lawyers_services_specific_rules/
+
+Internal: `docs/ROADMAP.md` section 2; `docs/roadmap/ROADMAP_TO_1.0.md` sections 2, 5, 7a and decisions; `docs/POSITIONING.md`; `docs/marketing/competitor-pricing.md`; branch `integrate/evidence-engine`: `docs/EVIDENCE_ENGINE.md`, `docs/roadmap/LEVERAGE.md`; `brokers/registry.yaml`; `docs/research/AUTOMATION_ROUTES.md`.
