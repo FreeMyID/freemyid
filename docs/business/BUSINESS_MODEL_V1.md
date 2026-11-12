@@ -429,6 +429,43 @@ Estimated lifetime value of a paying household at founding prices [estimate, usi
 - **The helper.** Every adult child who sets up a parent with the helper tools is a likely Family buyer and often sets up a second household.
 - **The proof report.** A printable report that a person shows a relative is the most trusted ad we can have, and it carries no PII unless the person chooses to share it.
 
+### 7.4 Attribution without analytics (DECIDED, L-9)
+
+| Method | What it counts |
+|---|---|
+| **One Paddle catalog discount code per channel** (for example one per library programme, newsletter or partner) | Paid purchases from that channel. Paddle's discount report counts redemptions; only catalog codes appear in reports (CHANNELS 3.2) |
+| **Referral codes on licence keys** | Purchases referred by existing customers |
+| **Search Console and Bing Webmaster Tools** (DNS verification by devops) | Queries, impressions and clicks for each guide |
+| **Store dashboards** (extension stores, later the Microsoft Store) | Installs per store |
+| **GitHub release download counts** | Installer downloads per release |
+| **Before-and-after** | Weekly downloads and sales either side of a press piece or talk, logged in the outreach log |
+
+Not used: UTM tags, any beacon or pixel, IP logging, and any in-app "where did you hear about us" question (netpolicy forbids that call). We accept that much growth will show as "direct". Even with full analytics, about 36 to 38% of DeleteMe's and Incogni's traffic does (CHANNELS 3.2).
+
+### 7.5 Affiliates (DECIDED, L-8)
+
+**No open affiliate programme in v1.** At a 40% commission on $39 (about $16), it would pay for itself (CHANNELS 2.9). But it would pay review sites to rank us, and their "best of" lists are exactly where our audience can't tell a paid placement from a judgement (POSITIONING rules 2 and 4). We accept being absent from affiliate-driven lists. Allowed instead: customer referrals with disclosure (7.3), and **named partners** (libraries, credit unions, MSPs) whose share goes back to their members as a discount, listed on a public partner page. We never take affiliate money from anyone (1.4).
+
+### 7.6 The first 90 days (DECIDED, L-10; CHANNELS 4.4)
+
+Cash budget for the first year: $0 to about $600 [estimate]: $5 Chrome Web Store fee, about $100 for workshop kits, $300 held for the gated newsletter test, the rest contingency.
+
+1. **QW1, guides where the searches are (time only, starts now).** A Radaris guide (about 1,000 searches a month; broker-researcher verifies the steps first). Retitle and refresh the five biggest guides to match what people type: FastPeopleSearch removal, TruePeopleSearch removal, BeenVerified opt out, Spokeo opt out, Whitepages opt out. Each carries a "last checked" date. Title, description and link changes go to web-developer as `seo:` WR rows.
+2. **QW2, a library and advocate kit plus 10 contacts a week (about $100).** A printable one-hour workshop: what people-search sites are, opting out of 3 big sites by hand, what Free My ID adds, and what it doesn't do. Contacts are library digital-literacy staff, senior centres and safety-net programmes, reached through their own contact forms. It works with Free today, before any paid plan exists.
+3. **QW3, the free comparison slot and measurement.** The owner creates the AlternativeTo account (listing text ready). devops adds the Search Console and Bing DNS records, so from month 2 we can see which guides rank.
+
+**Rules:** any channel that takes 20 hours of owner time with no measurable lift after 90 days stops. Never pay for reviews or rankings, never run pixel ads, never use fear or urgency.
+
+### 7.7 The lead offer and the words (DECIDED, L-11 and L-12; MARKET 4.3 and 6.3)
+
+**Who buys first:** the adult child (about 35 to 64) setting up a parent; next, patriotic and tech-wary adults aged 50 to 64; the "I do not consent" crowd aged 65+ is the largest group and our Free and word-of-mouth engine, but the most price-sensitive (MARKET 6.3) [estimate].
+
+**Lead offer for the adult child:** Family. "Set up Mom and Dad, and everyone else, on one plan: up to 6 people, helper included, $69 a year (founding)." The gift is the two-year licence for someone else. The honest promise is that removal makes a phone number and address harder for strangers to find. We **never** say it stops scam calls (MARKET 6.2).
+
+**Words we don't use** (and why): "AI" as a selling point (59% of people 65+ are more worried than excited about AI); "identity theft protection", "identity monitoring", "protect your identity" (not what we do, and banned by the processors); "guaranteed", "erase you from the internet", "100% removed"; "the only"; "Made in USA"; fear and alert words, red screens, pop-up or "security alert" visuals (the tech-support-scam look); pseudo-legal phrases ("UCC 1-308", "under common law", "I hereby reserve all rights", "notice to agent is notice to principal"), which belong to movements courts reject and would make us look like a scam. "Cloud" only inside "No cloud. No account.", with the note that requests carry your details to the sites you ask.
+
+**Words we use:** "I do not consent", "my information", "my pictures", "people-search sites", "take yourself off the market", "proof", "receipts", "dated record", "yearly plan" with the price, the 30-day reminder and two-click cancel on the same line.
+
 ---
 
 ## 8. Projections: 24 months from the paid launch (0.8) [all estimates]
