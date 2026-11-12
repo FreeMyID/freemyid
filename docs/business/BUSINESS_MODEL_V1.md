@@ -470,33 +470,39 @@ Cash budget for the first year: $0 to about $600 [estimate]: $5 Chrome Web Store
 
 ## 8. Projections: 24 months from the paid launch (0.8) [all estimates]
 
-These are planning scenarios, not forecasts. We have no sales data yet. Month 1 is the month payments open. Founding prices apply in months 1 to 12 and standard prices to new buyers from month 13 (assuming 1.0 lands about a year after 0.8; the owner sets the real date). Plan mix: 50% Plus yearly, 15% Plus monthly, 35% Family (3 people on average). Running costs are $6,950 a year (4.2, including the tooling example).
+These are planning scenarios, not forecasts; we have no sales data yet. Re-run with `python3 -I docs/business/model_v1.py`. Month 1 is the month payments open. Founding prices apply in months 1 to 12, and standard prices to new buyers from month 13 (assuming 1.0 lands about a year after 0.8). Family averages 3 people and 35% of buyers. Running costs are $6,228 a year (4.2). Inputs come from the research (MARKET 6.1), re-run 2026-11-11.
 
 | Inputs | Conservative | Base | Strong |
 |---|---|---|---|
 | New Free installs in month 1 | 200 | 600 | 1,500 |
 | Monthly growth in new installs | 3% | 6% | 8% |
-| New installs that become paying | 2% | 4% | 6% |
-| Older Free installs that upgrade each month (re-listing triggers) | 0.05% | 0.10% | 0.15% |
-| Churn and renewal | as in 5.2 | as in 5.2 | as in 5.2 |
+| New installs that become paying | 1.5% | **3%** | 5% |
+| Older Free installs that upgrade each month | 0.03% | 0.05% | 0.10% |
+| Monthly-plan churn per month | 8% | **6.5%** | 5% |
+| Plus yearly renewal | 45% | **60%** | 75% |
+| Family yearly renewal | 55% | **70%** | 80% |
+| Buyers on yearly plans | 75% | **80%** | 85% |
+| Refunds | 5% | **4%** | 3% |
 
 | Result | Conservative | Base | Strong |
 |---|---|---|---|
 | Total Free installs by month 24 | 6,900 | 30,500 | 100,100 |
-| Paying households, month 12 | 62 | 447 | 1,891 |
-| Paying households, month 24 | 141 | 1,315 | 6,672 |
-| People covered by paid plans, month 24 | 248 | 2,296 | 11,580 |
-| Monthly recurring revenue (MRR), month 12 | $272 | $1,953 | $8,259 |
-| MRR, month 24 | $737 | $6,929 | $35,245 |
-| Yearly recurring revenue (ARR = MRR × 12), month 24 | $8,800 | $83,100 | $422,900 |
-| Gross margin (after card fees, postage, refunds) | 86 to 87% | 87% | 87% |
-| Cash after running costs, months 1 to 24 added up | **−$3,800** | **+$74,000** | **+$414,400** |
-| The same, after the one-off costs ($29,300) | **−$33,100** | **+$44,700** | **+$385,100** |
+| Paying households, month 12 | 44 | 316 | 1,537 |
+| Paying households, month 24 | 93 | **887** | 5,339 |
+| People covered by paid plans, month 24 | 166 | 1,562 | 9,254 |
+| Monthly recurring revenue (MRR), month 12 | $199 | $1,406 | $6,712 |
+| MRR, month 24 | $508 | $4,766 | $28,182 |
+| Yearly recurring revenue (ARR = MRR × 12), month 24 | $6,100 | **$57,200** | $338,200 |
+| Gross margin (after card fees, postage, refunds) | 84% | 85% | 87% |
+| Cash after running costs, months 1 to 24 added up | **−$5,800** | **+$46,800** | **+$331,100** |
+| The same, after the one-off costs ($30,130) | **−$35,900** | **+$16,700** | **+$301,000** |
+| Month the one-off costs are paid back | not within 24 months | **month 21** | month 8 |
 
 **How to read it:**
-- **Conservative** does not reach the 160 households that cover running costs within two years (141 at month 24). If month-12 numbers look like this, keep costs at the infrastructure level, delay the paid audit in favour of a funded programme, and put effort into conversion (section 6), not price.
-- **Base** passes the 160 households that cover running costs in month 6 (cash is positive from month 1, because yearly plans are paid up front) and pays back the one-off costs within the two years.
-- **Strong** needs two things the model leaves out: a paid print-and-mail plan once letters pass 500 a month (about $3,100 a year at $260 a month [cited Lob Startup]), and support load staying near zero (bar 9). At about 6,700 households, every support mail that reaches the owner matters.
+- **Base** passes the 143 households that cover running costs in month 7 (cash is positive from month 1, because yearly plans are paid up front) and pays back the one-off costs in month 21. By month 36 it reaches about 2,000 households and $134,000 ARR.
+- **Conservative** never reaches 143 households in two years (93 at month 24). If month-12 numbers look like this: keep costs at the infrastructure level, choose a funded audit programme over a paid one, delay insurance beyond the minimum, and put the effort into conversion (section 6), not price.
+- **Strong** needs Lob's Startup plan once letters pass about 1,530 a month (around month 24; it pays for itself at that volume), and support load near zero (bar 9). At about 5,300 households, every support mail that reaches the owner matters.
+- The research's own estimate before this re-run was $55,000 to $65,000 ARR and 900 to 1,000 households at month 24 (MARKET 6.1). The re-run lands at the bottom of that range.
 - Yearly plans are counted as cash when paid, so cash in a month can jump while MRR rises smoothly.
 
 ---
