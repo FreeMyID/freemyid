@@ -68,11 +68,13 @@ A program that runs on your own computer and takes your name, address, phone and
 - **Honest terms (decided):** 30-day no-questions refund; reminder email 14 days before any renewal; cancel inside the app in two clicks; your price is locked for as long as you stay subscribed. Prices are not public until the paid tier is announced.
 - **Payments:** Stripe or Paddle (merchant of record, handles sales tax) + licence keys verified offline (signed tokens), so the app never needs an account login to work.
 
-**Business model v1 (PROPOSED 2026-11-11, brand-marketing; owner decides; the decided rows above stand until then):** full model, unit economics and projections in `docs/business/BUSINESS_MODEL_V1.md`. Proposed changes:
-- The 2026-11-07 prices become the **founding price** for everyone who buys before 1.0, locked while subscribed. **Standard price from 1.0 (PROPOSED):** Plus $49/yr or $5.99/mo, Family $89/yr (covers postage, the evidence engine and zero-touch work). Decision D5.
-- **New items (PROPOSED):** a two-year prepaid key that never auto-renews (Plus $75 / Family $129 founding), gift keys, mailed-letter allowance (Plus 10/yr, Family 30/yr shared) with top-ups at cost (10 for $12), self-serve bulk key packs at 1.0, free Plus keys through safety organisations.
-- **Recommended against:** lifetime licence, one-time paid check-up, paid ads in v1, senior or regional pricing in v1.
-- Merchant of record: Paddle (D4). Entity: LLC during 0.6 (D3).
+**Business model v1 (DECIDED 2026-11-11, Jordan Ellis, owner-delegated):** full model, research, unit economics and projections in `docs/business/BUSINESS_MODEL_V1.md` (Decisions table at the top). It updates the rows above as follows:
+- **Prices (D5):** the 2026-11-07 prices are the **founding price** for everyone who buys before 1.0, kept while subscribed: Plus $39/yr or $4.99/mo, Family $69/yr. **Standard price for new buyers from 1.0:** Plus $49/yr or $5.99/mo, Family $89/yr. Pro is included. No countdown.
+- **New:** a two-year prepaid key that never renews (Plus $75 / Family $129 founding; $89 / $159 standard), also sold as "a 2-year licence for someone else"; self-serve bulk key packs at 1.0 (15 / 25 / 35% off); free Plus keys through safety organisations at 1.0; mailed letters inside the plan (Plus 10/yr, Family 30/yr shared) through Lob behind a relay that stores nothing, opt-in, with no separate letter pack.
+- **Honest terms, amended:** the renewal reminder moves from 14 to **30 days** before each yearly renewal (New York and Utah windows), and monthly plans get a yearly reminder. "Cancel now" sits on the same screen as any pause offer. Two-click cancel, 30-day refund and price lock stay.
+- **Payments (D4):** Paddle, after written approval of the description "privacy software"; never "identity theft protection". Fallbacks: FastSpring, then Stripe Managed Payments. **Entity (D3):** South Carolina single-member LLC during 0.6.
+- **No:** lifetime licence, one-time paid check-up, ads that track or paid ads in v1, an open affiliate programme, senior or regional pricing.
+- **Break-even:** 143 paying households cover running costs of $6,228 a year. Base case at month 24: 887 households, $57k ARR [estimates].
 
 ---
 
