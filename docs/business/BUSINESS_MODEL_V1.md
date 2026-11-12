@@ -173,18 +173,18 @@ Method: each vendor's own pricing page, fetched 2026-11-11. Where the vendor pag
 
 ## 3. Price points
 
-### 3.1 Recommended v1 prices (PROPOSED; the 2026-11-07 decisions stand until the owner chooses, D5)
+### 3.1 v1 prices (DECIDED: Jordan, owner-delegated, 2026-11-11; D5)
 
-| Edition | Founding price: buy before 1.0, kept while subscribed | Standard price from 1.0 (proposed) | 2026-11-07 decision |
+| Edition | Founding price: buy before 1.0, kept while subscribed | Standard price from 1.0 | 2026-11-07 decision |
 |---|---|---|---|
 | **Free** | $0 | $0 | $0 |
 | **Plus**, yearly (the default) | **$39 a year** | **$49 a year** | $39 a year |
 | **Plus**, monthly | **$4.99 a month** | **$5.99 a month** | $4.99 a month |
 | **Family**, up to 6 people, yearly | **$69 a year** | **$89 a year** | $69 a year |
 | **Pro** | included in Plus or Family | included | included |
-| **Two-year prepaid key**, never renews | Plus $75, Family $129 | Plus $89, Family $159 | not decided |
-| **Gift key** | same as the two-year prepaid key, or one year at the yearly price | same | not decided |
-| **Letter top-up** | 10 letters for $12 (at cost) | at cost | not decided |
+| **Two-year prepaid key**, never renews | Plus $75, Family $129 | Plus $89, Family $159 | new |
+| **Two-year licence for someone else** (gift) | same as the two-year prepaid key | same | new |
+| **Mailed letters** | inside the plan: Plus 10 a year, Family 30 shared; no separate pack | same | new |
 | **Bulk key packs** | 15 / 25 / 35% off at 10 / 25 / 100 keys | same | "quoted per seat" |
 | **Business / partner** | quoted | quoted | quoted |
 
@@ -192,7 +192,7 @@ Method: each vendor's own pricing page, fetched 2026-11-11. Where the vendor pag
 
 ### 3.2 Why these numbers
 
-**The anchor.** Our buyer compares us with what a friend uses or what a review site lists. One-person plans that remove you from brokers mostly cost $96 to $129 a year (Incogni $95.88, OneRep $99.96 SECONDARY, DeleteMe $129 SECONDARY). Families of 5 or 6 pay $180 to $384 (section 2). At $49 we are about half of the cheapest of those; at $89, Family is under half of OneRep's 6-person plan. Optery Core ($39) and EasyOptOuts ($19.99) are cheaper for one person, and we should not pretend otherwise. We are not the cheapest; we are the one that runs on your computer, needs no account, includes postage, and keeps a legal record.
+**The anchor.** Our buyer compares us with what a friend uses or what a review site lists. One-person plans that remove you from brokers mostly cost $96 to $129 a year (Incogni $95.88, OneRep $99.96 SECONDARY, DeleteMe $129 SECONDARY). Families of 5 or 6 pay $180 to $384 (section 2). At $49 we are about half of the cheapest of those; at $89, Family is under half of OneRep's 6-person plan. Optery Core ($39), EasyOptOuts ($19.99), Lacuna ($29 once) and the free Infobreaker beta are cheaper for one person, and we should not pretend otherwise. We are not the cheapest, and we are not the only local tool. We combine running on your computer, no account, mailed letters inside the plan, a legal record, and a 6-person household price that is under half the next family plan we found (COMPETITORS section 18). Do not go below $39 for Plus: we would lose the margin and still lose on price.
 
 **The value metric: people × brokers × automation.** We charge for the three things that cost us money or save the buyer effort:
 - **People.** One person (Plus) or a household of up to 6 (Family). Each extra person adds postage and feed use, so Family costs more than Plus but much less per head.
@@ -205,7 +205,7 @@ We do **not** meter per broker, per removal or per re-check. Older, non-technica
 - The 11-07 prices were set before bar 9 (no staff), before the evidence engine, and before the plan included postage. Postage alone is about $2 a person a year in a typical case and up to $10.59 at the allowance [estimate, 4.3].
 - Raising prices on people who already trust us breaks that trust. Raising them for **new** buyers at a real milestone (1.0: signed on every desktop, audited, hands-off) is normal and honest, and the price lock means nobody who joined earlier ever pays more.
 - The founding price is a real, dated offer: "the price for people who join before version 1.0." **No countdown timer, no "only 3 left", no fake deadline.** The end date is the 1.0 release, announced in plain words when we know it (POSITIONING rule 3).
-- If the owner prefers one price forever, keeping $39 / $4.99 / $69 still works: the base projection reaches break-even either way (section 8 shows the difference, about 17% less yearly revenue by month 24).
+- Keeping $39 / $4.99 / $69 forever would still clear running costs, but leaves about 17% less yearly revenue by month 24 in the base case (4.5). Market research supports $39 to $49 as the zone where ordinary people stop saying no (MARKET 2.3); we will not go above $49 for Plus without real conversion data.
 
 **Monthly versus yearly.**
 - Yearly is the default and the better deal: $49 a year against $71.88 for 12 months of monthly. We say plainly that yearly saves money, and we show both prices on the same screen.
@@ -214,7 +214,7 @@ We do **not** meter per broker, per removal or per re-check. Older, non-technica
 
 **Family.** Family is the plan we expect most buyers to choose, because the buyer is often the adult child setting up their parents (POSITIONING, ROADMAP section 2). $89 for up to 6 people is about $15 a head with 6 people and still under two Plus plans. The family plan's risk is postage when all 6 people need many letters; the shared 30-letter allowance caps that (4.3).
 
-**Two-year prepaid key.** The price is about 10% under two yearly payments at the matching price level ($75 against 2 × $39 founding; $89 against 2 × $49 standard). It never renews. The app reminds the person 30 and 14 days before it ends, and then falls back to Free, with nothing lost.
+**Two-year prepaid key.** The price is about 10% under two yearly payments at the matching price level ($75 against 2 × $39 founding; $89 against 2 × $49 standard). It never renews, so the automatic-renewal laws don't apply to it. The app reminds the person 30 and 14 days before it ends as a courtesy, and then falls back to Free, with nothing lost.
 
 **Senior pricing: no separate price.** A senior discount means asking for age or proof of age, which is data we don't want, and it would make the regular price look inflated. The regular prices are already low, Free stays fully useful, and Family covers the parents. Instead, safety organisations get **free Plus keys** for the people at real risk (1.5).
 
