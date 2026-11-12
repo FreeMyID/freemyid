@@ -1,6 +1,9 @@
 # Competitor pricing and recommended Free My ID prices
 
 Status: DRAFT, internal. Nothing here is public. Checked 2026-11-07 by brand-marketing (Jordan Ellis).
+
+**Update 2026-11-11:** the refreshed table (Permission Slip now part of DeleteMe, Mozilla Monitor Plus shut down, OneRep added, human-staff column) and the proposed v1 prices are in `docs/business/BUSINESS_MODEL_V1.md` section 2. Use that table; this one is kept for history.
+
 Method: vendor pages fetched on the date above. Where the vendor page hid the dollar amount (loads by script), the figure comes from a named secondary source and is flagged **SECONDARY**. Prices change often (sales, coupon codes); re-check before any public comparison. Do not name a competitor in a disparaging claim; state only the figure and its source and date.
 
 ## 1. Table (USD, US plans, annual billing unless noted)
