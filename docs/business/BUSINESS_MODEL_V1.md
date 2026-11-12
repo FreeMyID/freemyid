@@ -66,7 +66,7 @@ How to read the numbers:
 
 ### 1.1 What we sell, and what we never sell
 
-| Stream | What the buyer gets | When | Recommendation |
+| Stream | What the buyer gets | When | Decision |
 |---|---|---|---|
 | **Plus** (one person) | Full feed (400+ brokers, updated daily), every verified automatic route, re-checks every 7 to 30 days, mailed letters with postage included up to a fair-use allowance, full escalation ladder, right-to-know audits (opt-in), helper features | 0.8 | **Yes, the core product** |
 | **Family** (up to 6 people, one key) | Everything in Plus for each person, one renewal, helper relay | 0.8 | **Yes, the main seller** (the adult child buying for parents) |
@@ -128,7 +128,7 @@ Bar 9 rules out a sales team, so business revenue has to arrive in a form that n
 | **PC makers and security vendors (OEM)** | A privacy app to pre-load or bundle | White-label build and per-install licence | 1.x, only with signing everywhere (bar 3) |
 | **Safety organisations** (domestic-violence advocates, address-confidentiality programmes) | Their clients need it most and can least afford it | **Free Plus keys** issued through the organisation; we pay the postage | 1.0, as a mission programme, capped |
 
-**Bulk pack prices (proposed, not public):** 10 to 24 keys at 15% off, 25 to 99 at 25% off, 100 or more at 35% off, annual, self-serve checkout. Larger deals are quoted by email by the owner. [estimate: the discounts match what volume buyers expect; Kanary's Team plan needs 5 seats minimum, cited]
+**Bulk pack prices (DECIDED, not public):** 10 to 24 keys at 15% off, 25 to 99 at 25% off, 100 or more at 35% off, annual, self-serve checkout. Larger deals are quoted by email by the owner. [estimate: the discounts match what volume buyers expect; Kanary's Team plan needs 5 seats minimum, cited]
 
 **What B2B must not do:** give the employer or partner any personal data. The partner sees counts only (keys activated, removals sent), never names (ROADMAP 3.12).
 
@@ -418,7 +418,7 @@ Estimated lifetime value of a paying household at founding prices [estimate, usi
 |---|---|---|---|---|
 | **The "I do not consent" Facebook crowd** (older, Facebook and email, shares protective posts) | Facebook feeds and groups | The shareable "I did the real thing" post (no PII), made after the first run; a myth-vs-fact page for the "I do not consent post" search; Facebook page posts | $0 | Copy and art time; the owner posting, or seo-growth posting once approved |
 | **Patriotic, tech-wary Americans** | Local news, community radio, Facebook, word of mouth | Earned media built on cited facts (ODNI report, PADFA); later the **obstruction index** (PII-free, per broker), published after 0.9 and after attorney review (decision E3) | $0 | Attorney review of the index (D6); careful, non-partisan pitching |
-| **Adult children** (the Family buyer) | Search, Reddit (through the official API), Hacker News, privacy podcasts, holiday gift searches | The Families page, gift keys, release notes, developer and Pro pages | $0 | Writing time |
+| **Adult children** (the Family buyer) | Search, Reddit (through the official API), Hacker News, privacy podcasts, holiday gift searches | the Families page with the Family lead offer (7.7), the two-year licence for someone else, release notes, developer and Pro pages | $0 | Writing time |
 | **Anyone who doesn't want their details sold** | Search | SEO pages mapped to the BRAND.md queries | $0 | Writing time |
 | **Business and partners** | Credit-union and employer networks | Inbound only: a partner page and bulk key packs (1.5) | $0 | Owner time for the occasional large deal |
 
