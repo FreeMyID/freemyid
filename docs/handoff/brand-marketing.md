@@ -17,3 +17,7 @@ Open: release manager checks the HTML-comment list in the notes against the real
 ## 2026-11-08 lane IN follow-up
 Done: docs/marketing/v0.4-messaging.md (4 open questions for Morgan), developer CLI/config intros in MARKETING_COPY.md, docs/marketing/packaging-announcements.md (held per recipe). WR walk: nothing further stale; 71/72/73 annotated earlier, 74 held, 69 held, 61-63 are seo rows waiting on broker-researcher.
 Open: relist-detection tier (Plus?), report PDF vs existing --format pdf, monthly summary form, helper-bundle consent wording; no 0.4 WR filed until Morgan confirms.
+
+## 2026-11-11 business model v1
+Done: docs/business/BUSINESS_MODEL_V1.md (branch integrate/business-model), ROADMAP section 2 pointer (PROPOSED), decisions and CR-1/CR-2 in docs/handoff/brand-marketing-business-model.md.
+Open: owner decisions D3/D4/D5 and L-1..L-6; SECONDARY prices and legal points to verify; no WR until the paid tier is announced.
