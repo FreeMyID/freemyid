@@ -68,6 +68,12 @@ A program that runs on your own computer and takes your name, address, phone and
 - **Honest terms (decided):** 30-day no-questions refund; reminder email 14 days before any renewal; cancel inside the app in two clicks; your price is locked for as long as you stay subscribed. Prices are not public until the paid tier is announced.
 - **Payments:** Stripe or Paddle (merchant of record, handles sales tax) + licence keys verified offline (signed tokens), so the app never needs an account login to work.
 
+**Business model v1 (PROPOSED 2026-11-11, brand-marketing; owner decides; the decided rows above stand until then):** full model, unit economics and projections in `docs/business/BUSINESS_MODEL_V1.md`. Proposed changes:
+- The 2026-11-07 prices become the **founding price** for everyone who buys before 1.0, locked while subscribed. **Standard price from 1.0 (PROPOSED):** Plus $49/yr or $5.99/mo, Family $89/yr (covers postage, the evidence engine and zero-touch work). Decision D5.
+- **New items (PROPOSED):** a two-year prepaid key that never auto-renews (Plus $75 / Family $129 founding), gift keys, mailed-letter allowance (Plus 10/yr, Family 30/yr shared) with top-ups at cost (10 for $12), self-serve bulk key packs at 1.0, free Plus keys through safety organisations.
+- **Recommended against:** lifetime licence, one-time paid check-up, paid ads in v1, senior or regional pricing in v1.
+- Merchant of record: Paddle (D4). Entity: LLC during 0.6 (D3).
+
 ---
 
 ## 3. Feature catalogue
