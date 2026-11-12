@@ -72,21 +72,24 @@ How to read the numbers:
 | **Family** (up to 6 people, one key) | Everything in Plus for each person, one renewal, helper relay | 0.8 | **Yes, the main seller** (the adult child buying for parents) |
 | **Pro** (headless, self-host) | The same key used by file or environment variable | 0.8 | **Yes, included in Plus**, as decided 2026-11-07 |
 | **Two-year prepaid key, no auto-renew** | Plus or Family for 24 months, paid once, never renews; a reminder before it ends | 0.8 or 1.0 | **Yes.** Many in our audience distrust subscriptions. This answers "I don't do auto-renew" honestly. It replaces the lifetime-deal idea (1.3). |
-| **Gift key** | A prepaid, non-renewing Plus or Family key to give someone | 1.0 | **Yes.** It is the same product as the prepaid key, sold for holidays and birthdays to the adult-child buyer. |
-| **Letter top-up** (postage pass-through) | More mailed letters after the yearly allowance, at cost | 0.8, with mailing | **Yes, at cost only.** See 1.2. |
+| **Two-year licence for someone else** (the gift) | A prepaid, non-renewing Plus or Family key to give someone | 1.0 | **DECIDED yes.** The same product as the prepaid key, for holidays and birthdays. Never called a "gift card" or voucher, which Paddle treats as restricted stored value (OPS 1.3). |
+| **Letter top-up** (postage pass-through) | More mailed letters after the yearly allowance | not at launch | **DECIDED no at launch.** A separate paper product can read as "physical delivery", which Paddle, Lemon Squeezy and Stripe Managed Payments prohibit (OPS 1.3). Revisit only with the merchant of record's written approval. See 1.2. |
 | **Bulk key packs** (self-serve B2B) | 10, 25 or 100 Family or Plus keys on one checkout, volume discount | 1.0 | **Yes.** Business needs no sales staff this way. See 1.5. |
 | **Partner and white-label editions** (employers, credit unions, MSPs, insurers, PC makers) | Partner-branded build, seat management, PII-free aggregate stats | 1.x (decision D8) | **Yes, later.** Needs the white-label build and partner portal first. |
 | **One-time "privacy check-up"** | A single paid full-feed sweep with a report | not planned | **No.** See 1.3. |
 | **Lifetime licence** | Plus forever for one payment | not planned | **No.** See 1.3. |
-| **Certified mail** | Letters with USPS proof of mailing | not in v1 | **No in v1** unless the attorney (D6) names a statute where certified mail changes the outcome. At about $7 a letter [cited, PostGrid Starter $6.94], it would be a per-letter pass-through, never included. |
+| **Certified mail** | Letters with USPS proof of mailing | not in v1 | **No in v1** unless the attorney (D6) names a statute where certified mail changes the outcome. At about $7 a letter [cited: Lob +$6.95, PostGrid $6.94], it would cost more than the plan earns per person. |
 
-### 1.2 Mailed letters: included allowance, then at cost
+### 1.2 Mailed letters: a feature of the subscription (DECIDED, L-4)
 
-The roadmap (bar 9, section 7a) says "the paid plan covers postage; nobody prints or posts anything." Postage is our only real per-letter cost, so the plan needs a limit that is honest and generous.
+The roadmap (bar 9, section 7a) says "the paid plan covers postage; nobody prints or posts anything." Postage is our only real per-letter cost, so the plan has a limit that is honest and generous.
 
-- **Plus:** up to 10 mailed letters a year included. **Family:** up to 30 a year for the household, shared. [estimate: the median person should need about 2; see 4.3]
-- After the allowance, the app offers two choices, side by side: print the letter yourself (free, as Free users do), or buy a **letter top-up: 10 letters for $12**. That is the print-and-mail price plus the card fee, with no markup [cited inputs: PostGrid $1.059 a letter, Paddle 5% + 50¢; 10 × $1.059 + $0.60 + $0.50 = $11.69].
-- **Free users** always get the finished letter as a PDF to print and mail themselves. A legal right is never behind a paywall; only the convenience of us mailing it is.
+- **Plus:** up to 10 mailed letters a year. **Family:** up to 30 a year for the household, shared. [estimate: the median person should need about 2; see 4.3]
+- Mailing is described as a feature of the software subscription ("the app can post your opt-out letter for you through our print partner, up to 10 a year"), never as a separate physical product.
+- **After the allowance**, or with mailing switched off, the app makes the finished letter as a PDF to print and post yourself. Mailing never blocks a request.
+- **Vendor and route:** Lob, Developer plan ($0 a month, $1.06 a letter, postage included [cited, OPS 3.1]), behind a transit-only relay. The relay checks the licence and the allowance by key id, takes the recipient address only from the signed registry, forwards the letter to Lob, and stores and logs nothing (OPS 3.3, CR-1). It is **off by default**, and the first time it is turned on the app says plainly what is sent, to whom, and that Lob keeps it for up to 90 days.
+- **Public wording changes** from "nothing is sent to us" to **"nothing is stored by us; if you choose mailed letters, the letter passes through our relay to our print partner."**
+- **Free users** always get the letter as a PDF to print and mail themselves. A legal right is never behind a paywall; only the convenience of us mailing it is.
 
 ### 1.3 Two one-time products we evaluated and recommend against
 
@@ -98,13 +101,16 @@ The roadmap (bar 9, section 7a) says "the paid plan covers postage; nobody print
 **One-time "privacy check-up": no.**
 - The Free edition already does the scan, and the honest message is that brokers re-list people, so a one-time sweep is not protection. Selling one would contradict our own copy (POSITIONING rule 2).
 - It would also cannibalise the annual plan for a smaller amount of money.
-- The good part of the idea (a nice one-off gift) is covered by the gift key.
+- The good part of the idea (a nice one-off gift) is covered by the two-year licence for someone else.
+
+At least one competitor (Redact) sells a lifetime option and Lacuna charges $29 once (COMPETITORS section 14). Neither changes the reasoning: our costs recur.
 
 ### 1.4 What we will never do (and say so publicly once paid launches)
 
 - **Never sell, rent or share personal data.** We don't hold it: the app keeps it on the person's computer. Payment data stays with the merchant of record and is never joined to app data (0.8 exit test).
-- **Never show ads,** in the app, the reports, the extension or the site.
-- **Never take affiliate or kickback money** that conflicts with the mission: no payments from data brokers, people-search sites, identity-theft insurance, VPNs, credit-monitoring companies or "background check" services. We may recommend free government tools (credit freezes, the California DROP platform), and we earn nothing for that.
+- **Never show ads,** in the app, the reports, the extension or the site, and **never buy ads that track** (no pixel, no beacon; the site stays script-free).
+- **Never sell ourselves as identity-theft protection.** Free My ID is privacy software that sends opt-out and deletion requests from the person's own computer. It does not monitor credit, insure, or promise recovery (D4a).
+- **Never take affiliate or kickback money**, and run no open affiliate programme in v1 (L-8): no payments from data brokers, people-search sites, identity-theft insurance, VPNs, credit-monitoring companies or "background check" services. We may recommend free government tools (credit freezes, the California DROP platform), and we earn nothing for that.
 - **Never take attorney referral fees.** The attorney handoff (LEVERAGE V3) is opt-in, per person, and free. Lawyer ethics rules in most states restrict paying anyone for recommending a lawyer (ABA Model Rule 7.2(b), *verify with the attorney, D6*), and owner decision L3 sends any fee arrangement to the attorney first. Our recommendation is simpler: no fee, ever, so our handoff can never look bought.
 - **Never charge for safety.** Credit-freeze guides, breach checks, the identity-safety checklists, the address-confidentiality helper and the browser extension stay free for everyone.
 - **Never hold a person's own records hostage.** Proof, evidence bundles and complaint drafts that the app has already made stay exportable on Free, including after a paid plan ends.
