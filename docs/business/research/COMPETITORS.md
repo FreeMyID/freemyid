@@ -5,6 +5,7 @@ Researched: 2026-11-11. Every fact has a source and an access date. All access d
 
 How to read this:
 - **SECONDARY** = not confirmed on the vendor's own page or a primary document (a review site, an affiliate blog, a competitor's blog, or a search-result summary). Treat as a lead, not a fact.
+- **verified from owner-saved page, 2026-11-11** = read by us from a vendor page the owner saved locally on 2026-11-11 (pages kept outside git; text extracted as data, nothing run). Used where the live page hid prices or blocked us.
 - **[est]** = our own estimate.
 - Many review sites in this market earn affiliate commissions from the services they rank. Several "comparison" blogs are run by competitors (e.g. Optery, OfflistMe, PrivacyOn). Weighted accordingly.
 - Prices change constantly with coupons. Re-check before any external use.
@@ -42,10 +43,10 @@ Why this matters for Free My ID: the best result came from the cheapest, fully a
 ---
 ## 1. DeleteMe (Abine, Inc.), including Permission Slip
 
-**Price and tiers.** The vendor pricing page (https://joindeleteme.com/pricing/) loads prices by script; we saw only plan shapes: Single (1 person), Couple (2), Family (4), each 1 year or 2 years; "U.S. residents only"; "Automatically renews unless canceled". Prices, all SECONDARY (security.org review https://www.security.org/data-removal/deleteme/ and OfflistMe https://www.offlist.me/deleteme-pricing, a competitor): **$129/yr single, $209 for 2 years; Couple $229/yr; Family (4) $329/yr. No monthly plan, no free trial.** CR independently recorded $129 / $209 in Aug 2024 (section 0), so the single price has held for two years. Podcast codes give 20% off (e.g. TWiT, https://twit.tv/posts/inside-twit/sponsor-spotlight-deleteme), so the effective price is about $103.
+**Price and tiers.** The vendor pricing page (https://joindeleteme.com/pricing/) loads prices by script; we saw only plan shapes: Single (1 person), Couple (2), Family (4), each 1 year or 2 years; "U.S. residents only"; "Automatically renews unless canceled". Prices **verified from owner-saved page, 2026-11-11** (DeleteMe pricing page): **Single $129/yr, $209 for 2 years; Couple (2) $229/yr, $349 for 2 years; Family (4) $329/yr, $499 for 2 years.** All billed up front ("Billed at $229.00 annually"); the page shows only per-month equivalents, no monthly plan, no free trial. Every 1-year plan says "Automatically renews unless canceled." Per-person cost: $129, $114.50, $82.25. CR independently recorded $129 / $209 in Aug 2024 (section 0), so the single price has held for two years. Podcast codes give 20% off (e.g. TWiT, https://twit.tv/posts/inside-twit/sponsor-spotlight-deleteme), so the effective price is about $103.
 Business plans exist (Gold/Diamond/Platinum/VIP tiers, per the site key below).
 
-**Refund/trial.** Page: "100% Satisfaction Guarantee". Help centre: full refund, no questions, before the first Privacy Report; pro-rated refund for unused time after that; auto-renew can be turned off any time (https://help.joindeleteme.com/hc/en-us/articles/8171940305683-What-is-your-refund-policy-for-DeleteMe-subscriptions, via search snippet: SECONDARY until read in full).
+**Refund/trial.** Page: "100% Satisfaction Guarantee" (verified from owner-saved page, 2026-11-11; no terms on the page). Help centre: full refund, no questions, before the first Privacy Report; pro-rated refund for unused time after that; auto-renew can be turned off any time (https://help.joindeleteme.com/hc/en-us/articles/8171940305683-What-is-your-refund-policy-for-DeleteMe-subscriptions, via search snippet: SECONDARY until read in full).
 
 **Brokers covered.** Claims: "We Remove Private Information from 969 Data Brokers" (https://joindeleteme.com/sites-we-remove-from/, list dated 09/17/26). But the list is keyed by plan: Standard, Business Gold..VIP, International, and "^ Custom Requests". Independent reviewers say roughly 9% (about 87) of the listed sites are in the Standard consumer plan (SECONDARY: Incogni's blog https://blog.incogni.com/deleteme-review/ and Optery's comparison https://www.optery.com/optery-vs-deleteme/, both competitors). **Tested:** CR 2024, 27% of profiles removed in 4 months on 13 sites (midlevel).
 
@@ -84,14 +85,18 @@ Business plans exist (Gold/Diamond/Platinum/VIP tiers, per the site key below).
 | Unlimited | $14.99/mo = $179.88/yr | not shown | 1 | Yes, "privacy specialists", live phone |
 | Family | $15.99/mo = **$191.88/yr** | not shown | up to 5 | No |
 | Family Unlimited | $22.99/mo = $275.88/yr | not shown | up to 5 | Yes |
+| **Protect** (new; US only) | $20.74/mo = $248.88/yr | not shown | 1 | Yes, live phone; adds up to $1M identity-theft insurance, $50,000 cyber-extortion, $10,000 online-fraud cover |
+| **Incogni Concierge** (new) | not priced on the page | | | "a dedicated team ... with a specialist you can call" |
 
-Monthly billing costs double the yearly rate, a strong push to annual. Publisher and creator codes advertise 50 to 58% off (SECONDARY, coupon trackers such as https://techradar.com/coupons/incogni).
+All rows above **verified from owner-saved page, 2026-11-11**. Each yearly price is shown against a struck-through "list" price at exactly double (e.g. "Billed at $191.76 $95.88 annually", "Save $95 a year"), i.e. the 12 x monthly price is used as the anchor. Family = "you and 4 additional members".
+
+Monthly billing costs double the yearly rate ($15.98/mo vs $7.99/mo, page FAQ, verified from owner-saved page), a strong push to annual. Publisher and creator codes advertise 50 to 58% off (SECONDARY, coupon trackers such as https://techradar.com/coupons/incogni).
 
 **Refund/trial.** "30-day money-back guarantee on all Incogni plans", full amount if you contact support within 30 days; "Cancel anytime" (pricing page). No free trial.
 
 **Brokers covered.** "420+ data broker sites" on every plan. **Independently checked:** Deloitte ISAE 3000 *limited assurance* (commissioned by Incogni) found >420 brokers covered as of 18 July 2025, and recurring requests at most every 60 days (public brokers) / 90 days (private brokers) (https://blog.incogni.com/wp-content/uploads/2025/08/Incogni-ISAE-3000-Report-FInal.pdf). Limited assurance is not a full audit and does not test legal compliance or removal outcomes. **Not in the CR 2024 test.**
 
-**Automation vs staff.** Automated on Standard and Family. Human "privacy specialists" and phone support only on Unlimited plans. 24/7 live chat on all plans.
+**Automation vs staff.** Automated on Standard and Family. Human "privacy specialists" (custom removals) and phone support only on Unlimited, Family Unlimited and Protect; a separate fully managed "Incogni Concierge" (verified from owner-saved page, 2026-11-11). 24/7 live chat on all plans.
 
 **Data and account.** Cloud, account required; Incogni files requests as your agent from its servers. Founded in Europe (GDPR-native).
 
@@ -211,18 +216,18 @@ Removal is one feature in an identity-theft-protection bundle. We must never cla
 ---
 ## 6. EasyOptOuts
 
-**Price.** **$19.99/yr**, one plan, one person (https://easyoptouts.com/). No family plan; business and "Partnership + Resale" plans exist. CR recorded the same $19.99 in Aug 2024, so the price has held.
-**Refund.** Full refund within 150 days of sign-up; cancel any time (https://easyoptouts.com/terms, read for the business model 2026-11-11). PayPal only (Trustpilot review; SECONDARY).
+**Price.** **$19.99/yr**, one plan, one person (https://easyoptouts.com/). **No family plan**: the pricing page says "While we don't offer a family plan, it's our mission to make privacy easy and affordable" (verified from owner-saved page, 2026-11-11). Business plan: $19.99 per employee per year, no contracts or pre-payment, employees sign themselves up (verified from owner-saved page); "Partnership + Resale" also offered. CR recorded the same $19.99 in Aug 2024, so the price has held.
+**Refund.** "150-day money-back guarantee" (verified from owner-saved pricing page, 2026-11-11); cancel any time (https://easyoptouts.com/terms). PayPal only (Trustpilot review; SECONDARY).
 
 **Brokers covered.** Claims "200+" brokers and people-search sites; the visible list shows about 80 domains (our fetch). CR 2024: 134 direct removals plus 42 indirect (via upstream brokers). **Tested:** CR 2024, **65% removed in 4 months, second best, at the lowest price**. Privacy Guides' own limited test rated it 4.5 (Feb 2025, https://privacyguides.org/articles/2025/02/03/easyoptouts-review), and Privacy Guides lists it as a recommendation (SECONDARY).
 
-**Automation vs staff.** "100% automated opt-outs"; "100% US-based employees" (homepage). The closest competitor to our zero-staff model.
+**Automation vs staff.** "100% automated opt-outs"; "100% US-based employees"; "Our small team is 100% US based. No data is sent to foreign contractors"; and **"Absolutely zero relationships with data brokers"** (verified from owner-saved pages, 2026-11-11). The closest competitor to our zero-staff model, and it already makes the no-broker-ties claim.
 
 **Data and account.** Cloud, sign-up required; "We ask for less of your information than anyone else and never share it with third parties". CR: "heavily redacts personal data even when a user is signed in".
 
 **Escalation.** None advertised.
 
-**Re-scan and proof.** Re-scan and re-opt-out every four months; first results in about two weeks. Reports not described on the homepage.
+**Re-scan and proof.** "Three scans per year" (every 4 months); searches and requests take up to two weeks; an email summary after each round (verified from owner-saved pricing page, 2026-11-11). It argues big coverage counts "rely on mass emails sent blindly to non-public data brokers" and lists only sites it covers automatically.
 
 **Renewal practices.** No complaints about renewal found. 150-day refund window is the most generous in the market.
 
@@ -273,17 +278,28 @@ Multi-person and multi-year discounts calculated at checkout; explicitly **no** 
 ---
 ## 8. OneRep
 
-**Price and tiers.** OneRep's own page returned HTTP 403 to us (business-model pass, 2026-11-11), so **all prices are SECONDARY**: Individual $8.33/mo billed yearly ($99.96) or $14.95 monthly; Individual Pro, Family and Family Pro above that. Sources disagree sharply: one aggregator's August 2026 snapshot lists Family $15/mo and Family Pro $29.95/mo, its October 2026 page lists Individual $14.95, Family $27.95, Individual Pro $29.95, Family Pro $55.95 per month (https://costbench.com/software/data-removal/onerep/); OfflistMe gives Family $180/yr and Family Pro $359.40/yr (https://www.offlist.me/onerep-pricing, a competitor). Family size reported as 5 or 6 people (conflict). Frequent promotions "up to 47% off annual plans" (SECONDARY). Treat OneRep's prices as unverified until fetched from onerep.com.
+**Price and tiers. Verified from owner-saved page, 2026-11-11** (OneRep pricing page, shown with the "Annually (Save up to 47%)" toggle; the page lists per-month equivalents):
 
-**Brokers covered.** About 317 to 319 public people-search sites on standard plans; Pro about 876 including ~559 non-public brokers (SECONDARY, aggregators). Not in CR 2024.
+| Plan | People | Per month (annual billing) | Per year | Coverage |
+|---|---|---|---|---|
+| Individual | 1 | $8.33 | **$99.96** | 317 people-search sites |
+| **Family** | **up to 6** | **$15.00** | **$180.00** | 317 people-search sites |
+| Individual Pro | 1 | $15.95 | $191.40 | 876 (317 people-search + 559 non-public brokers) + unlimited custom requests |
+| Family Pro | up to 6 | $29.95 | $359.40 | 876 + unlimited custom requests |
 
-**Automation vs staff.** Mostly automated (SECONDARY); support praised on Trustpilot.
+Monthly-billing prices were not visible in the saved page (other sources say $14.95/mo Individual: SECONDARY). Earlier aggregator figures ($27.95 Family, $55.95 Family Pro per month) are likely the monthly-billing prices; not confirmed. Family = **6 people** (confirmed; the 5-person figure was wrong). Non-profit pricing on request. "Join 2M+ people" (their claim).
 
-**Data and account.** Cloud, account required.
+**Brokers covered.** 317 people-search sites on Individual/Family; 876 on Pro plans (317 + 559 non-public brokers) (verified from owner-saved page, 2026-11-11). OneRep says it scans each of the 317 sites for the exact pages that show you, rather than sending blind requests, and keeps non-public brokers on the separate Pro plan. Not in CR 2024.
 
-**Escalation.** None advertised (not verified on own site).
+**Automation vs staff.** "Automated removal" on all plans; "human oversight for complex cases"; Pro plans add "A dedicated privacy expert for complex cases and quality checks" and custom requests "handled by a dedicated expert" (verified from owner-saved page, 2026-11-11). Phone, email and chat support.
 
-**Re-scan and proof.** Dashboard with removal progress (Trustpilot reviews); monthly scans (SECONDARY).
+**Data and account.** Cloud, account required (dashboard, "log in to your account"; verified from owner-saved page).
+
+**Escalation.** None advertised on the pricing, coverage or home pages (verified from owner-saved pages, 2026-11-11).
+
+**Re-scan and proof.** "Monthly scans for new exposures", "Monthly email reports", dashboard links to each exposed page with a status per site (verified from owner-saved page, 2026-11-11).
+
+**Trial/refund/cancel (verified from owner-saved page, 2026-11-11).** Free 5-day trial for all new users, card taken up front and charged when the trial ends; 30-day money-back guarantee on all plans; cancel online (Plans & Billing, "Cancel Subscription").
 
 **Renewal practices.** One Trustpilot review describes a charge for a separate app ("Subpilot") routed to OneRep to cancel (single review, SECONDARY).
 
@@ -312,18 +328,18 @@ Multi-person and multi-year discounts calculated at checkout; explicitly **no** 
 These matter because **older Windows users already pay one of them**, often on auto-renew, and may believe "my antivirus already does this".
 
 ### 10a. Norton Privacy Monitor / Privacy Monitor Assistant (Gen Digital)
-- **What it is:** Privacy Monitor scans brokers and gives self-service opt-out instructions; **Privacy Monitor Assistant (PMA)** is "an agent-assisted process to opt out your personal data", i.e. human agents; you can raise an opt-out request only "once every three months"; the mobile opt-out is US-only (https://support.norton.com/sp/en/us/home/current/solutions/v134706443). A "PMA Lite" in LifeLock plans scans roughly 60 broker sites on a 90-day cycle (SECONDARY, Incogni's blog https://blog.incogni.com/is-lifelock-worth-it/, a competitor).
+- **What it is:** Privacy Monitor scans brokers and gives self-service opt-out instructions; **Privacy Monitor Assistant (PMA)** is "an agent-assisted process to opt out your personal data", i.e. human agents; you can raise an opt-out request only "once every three months"; "This feature is available only in the U.S."; you then "run a new scan" to find anything new (https://support.norton.com/sp/en/us/home/current/solutions/v134706443; all re-verified from owner-saved page, 2026-11-11). The saved page lists it under Norton 360 with LifeLock Select / Ultimate Plus and LifeLock Identity Protection, but states no price and no broker count. A "PMA Lite" in LifeLock plans scans roughly 60 broker sites on a 90-day cycle (SECONDARY, Incogni's blog https://blog.incogni.com/is-lifelock-worth-it/, a competitor).
 - **Price:** bundled in Norton 360 with LifeLock; standalone PMA reported at $110 in an older review (SECONDARY, Tom's Guide). Bundle examples, SECONDARY: Norton 360 with LifeLock Advantage $199.99 first year, renews $259.99 (Cybernews https://cybernews.com/identity-theft-protection/lifelock-review/lifelock-cost/); LifeLock Ultimate Plus with Norton 360 $299.99 first year, then $364.99. **Pattern: introductory price, higher automatic renewal.**
 - **Coverage:** DeleteMe (competitor) said 19 broker sites in 2022; ~60 for PMA Lite (both SECONDARY). Not in CR 2024.
 - **Data/account:** cloud, Norton account; LifeLock collects SSN for identity monitoring.
-- **Escalation:** none advertised.
+- **Escalation:** none advertised (verified from owner-saved page, 2026-11-11).
 - **Reviews:** Norton community forum reports failed opt-outs "with no guarantees" (SECONDARY, single post).
 - **Owner:** Gen Digital (public company, NASDAQ: GEN). Massive retail and pre-install distribution, TV and podcast advertising.
 
 ### 10b. McAfee Personal Data Cleanup
-- **What it is:** scan for broker listings; "full-service" automatic removal requests on McAfee+ Advanced and Ultimate; scan-only or add-on on other plans; McAfee says info "is likely to reappear every 2-4 months" (McAfee learn page https://www.mcafee.com/learn/personal-data-cleanup, via search snippet; our fetch timed out, so SECONDARY).
-- **Coverage:** "around 40 online data brokers" (SECONDARY, top10.com review). Not in CR 2024.
-- **Price:** McAfee+ Ultimate individual $200 first year, then $280 (SECONDARY, PCWorld https://www.pcworld.com/article/2178063/mcafee-ultimate-review.html).
+- **What it is:** scan for broker listings; "full-service" automatic removal requests on McAfee+ Advanced and Ultimate; scan-only or add-on on other plans; McAfee says: "We'll scan data broker sites and show you which ones are selling your personal info. We'll also provide guidance on how you can remove your data"; "McAfee+ Advanced and Ultimate plans come with full-service Personal Data Cleanup"; "You can either request removal ... or we'll contact the broker for you, with select McAfee online protection plans"; info "is likely to reappear every 2-4 months"; select plans "regularly scan and notify you" (verified from owner-saved page, 2026-11-11). It also claims an average person's info is for sale on "30+" websites (McAfee data).
+- **Coverage:** no broker count on McAfee's own page (checked the owner-saved page, 2026-11-11); "around 40 online data brokers" remains SECONDARY (top10.com review). Not in CR 2024.
+- **Price:** no price on the saved Personal Data Cleanup page. McAfee+ Ultimate individual $200 first year, then $280 (still SECONDARY, PCWorld https://www.pcworld.com/article/2178063/mcafee-ultimate-review.html).
 - **Renewal history:** McAfee settled a class action alleging auto-renewal customers were charged more than the advertised price (up to $80M, class period 2010 to 2015, California Automatic Renewal Law; https://law360.com/amp/articles/818038, SECONDARY summary). Old and closed, but it shaped how this audience feels about antivirus renewals.
 - **Owner:** McAfee, taken private in 2022 by an Advent-led consortium (well known; not re-verified today, SECONDARY).
 
@@ -334,20 +350,28 @@ These matter because **older Windows users already pay one of them**, often on a
 
 ### 11a. IDX Privacy / IDX Complete
 - **Owner:** ZeroFox announced it would acquire IDX in December 2021 (SECONDARY, search summary). IDX is best known for breach-response identity monitoring sold to companies that had a breach.
-- **Price (SECONDARY, review sites and aggregators):** IDX Privacy (removal) about $11.66/mo on annual billing (~$140/yr) or $12.95 monthly; family $25.95/mo; IDX Complete bundle about $33/mo individual, $64.99/mo family (https://www.techradar.com/pro/software-services/idx-data-removal-service-review). CR recorded $107.52 to $355.32/yr in 2024.
+- **Price (still SECONDARY: the two owner-saved IDX pages show no prices):** IDX Privacy (removal) about $11.66/mo on annual billing (~$140/yr) or $12.95 monthly; family $25.95/mo; IDX Complete bundle about $33/mo individual, $64.99/mo family (https://www.techradar.com/pro/software-services/idx-data-removal-service-review). CR recorded $107.52 to $355.32/yr in 2024.
 - **Coverage/automation:** "continuously scans over 100 data broker websites" via the ForgetMe engine, automated requests (SECONDARY). **Tested:** CR 2024, 40% removed in 4 months (midlevel).
 - **Data/account:** cloud, account. CR found its email-verification link did not use HTTPS at the time of testing.
 - **Escalation:** none advertised. **Reviews:** not checked in depth (small consumer footprint).
-- **Channels:** mostly B2B and breach-notification offers (people get IDX free after a breach letter, then are offered paid plans).
+- **Channels:** mostly B2B and breach-notification offers. The saved IDX page says: "If you received a breach notification letter you may be eligible for privacy or identity protection" and "20 years of industry leading products" (verified from owner-saved page, 2026-11-11).
 
 ### 11b. Identity Guard
-- Aura's older identity-theft brand. Several review sites say Identity Guard has **no data-broker removal at any tier** (SECONDARY, e.g. https://www.securityhero.io/identity-theft-protection/compare/aura-vs-identity-guard/). Prices reported from about $5 to $8/mo individual (SECONDARY). Not a removal competitor; a channel that steers buyers to Aura.
+- Aura's older identity-theft brand. **No data-broker removal**: the plans page and its full feature table never mention brokers or removal (verified from owner-saved page, 2026-11-11), which confirms the review-site claim.
+- **Prices (verified from owner-saved page, 2026-11-11), intro first year then renewal:**
+
+| Plan | Individual | Family (5 adults, unlimited kids) |
+|---|---|---|
+| Value | $90 first year, renews $107.88/yr ($8.99/mo monthly) | $150 first year, renews $179.88/yr ($14.99/mo monthly) |
+| Total | $200.04 first year, renews $239.88/yr ($19.99/mo monthly) | $300 first year, renews $359.88/yr ($29.99/mo monthly) |
+
+  60-day money-back on annual plans; $1M identity-theft insurance; credit monitoring. The earlier "$5 to $8/mo" review figures were low: the cheapest is $7.50/mo for the first year, then $8.99. Not a removal competitor; a channel that steers buyers to Aura. Shows the same intro-then-renewal pattern as the antivirus bundles.
 
 ---
 
 ## 12. BrandYourself
 - Reputation-management firm; removal is part of a broader "clean up your search results" offer.
-- **Price (SECONDARY, competitor blogs only):** cheapest data-removal plan about $49.99/mo (~$600/yr); concierge reputation tiers reach $1,000+/mo with a dedicated account manager (https://www.privacyon.com/blog/brandyourself-pricing-2026-full-cost-breakdown, PrivacyOn is a competitor). A free DIY scan exists (SECONDARY).
+- **Price (still SECONDARY: the owner-saved BrandYourself home page shows no prices):** cheapest data-removal plan about $49.99/mo (~$600/yr); concierge reputation tiers reach $1,000+/mo with a dedicated account manager (https://www.privacyon.com/blog/brandyourself-pricing-2026-full-cost-breakdown, PrivacyOn is a competitor). Free "risk scan" and "Reputation Score" confirmed; the page says it will "Automatically remove your address, date of birth, phone and more"; phone consultations; white-label "back-end fulfillment" and a risk-scan API for partners (verified from owner-saved page, 2026-11-11).
 - **Coverage:** "115+" sites per a DeleteMe comparison (competitor, SECONDARY).
 - **Staff:** human, managed service.
 - **Conflict signal:** CR 2024 saw PeopleFinders, a people-search site, advertising BrandYourself (CR p.12).
@@ -360,7 +384,7 @@ These matter because **older Windows users already pay one of them**, often on a
 | Who | What | Why it matters | Source |
 |---|---|---|---|
 | **California DROP** (state-run, free) | One request to every registered broker for California residents; open since 1 Jan 2026; brokers must start processing 1 Aug 2026 and act within 90 days. 300,000+ sign-ups in the first five months; 580+ registered brokers (June 2026), 600+ (Aug 2026, SECONDARY) | A free, government, one-click option for CA residents. Our family is not in CA (no CA DROP for them), but **any national marketing must point Californians to DROP honestly** and show what we add (non-CA brokers, people-search sites that are not registered, re-checks, proof). It also proves the "single declaration" ritual works when the law backs it. | https://privacy.ca.gov/2026/06/privacy-momentum-builds-300000-californians-sign-up-for-drop-as-registered-data-brokers-hit-a-record-high/ ; https://www.malwarebytes.com/blog/news/2026/08/californians-can-tell-data-brokers-to-drop-their-information |
-| **Cloaked** | $375M Series B plus growth financing, 19 Mar 2026, led by General Catalyst and Liberty City Ventures (DuckDuckGo, Lux and others participating), total raised >$400M. Bundles masked phone numbers/emails, AI call screening and automated broker removal; enterprise "Digital Workforce Protection". Claims "over a billion records removed" | The best-funded pure privacy newcomer. Can outspend everyone on ads. A "free trial" model (per its own comparison blog). Pricing not in the article. | https://www.securityweek.com/privacy-platform-cloaked-raises-375m-to-expand-consumer-tools-and-enterprise-reach/ |
+| **Cloaked** | $375M Series B plus growth financing, 19 Mar 2026, led by General Catalyst and Liberty City Ventures (DuckDuckGo, Lux and others participating), total raised >$400M. Bundles masked phone numbers/emails, AI call screening and automated broker removal; enterprise "Digital Workforce Protection". Claims "over a billion records removed" | The best-funded pure privacy newcomer. Can outspend everyone on ads. A "free trial" model (per its own comparison blog). Its removal page (verified from owner-saved page, 2026-11-11) claims removal from "1,000+" data brokers, people-search sites and other sites (list shows 500), "continuously monitors and re-removes your data so you stay protected — permanently", bundles "$1 million insurance against identity theft", "Family Sharing" and "Your personal privacy agent"; US and Canada; **no prices on the page**. No local mode, no escalation. | https://www.securityweek.com/privacy-platform-cloaked-raises-375m-to-expand-consumer-tools-and-enterprise-reach/ |
 | **Surfshark consolidation** | Owns Incogni, Ironwall (2024), HeyPolo and now a majority of Optery (Sept 2026) | Two of the three best-known removal brands share an owner with VPN-scale ad budgets. | section 3 |
 | **DeleteMe consolidation** | Bought Block Party (Mar 2026) and Permission Slip (2026) | The free CR app is now a DeleteMe funnel. | section 1 |
 | **Privacy Bee** | Bought EraseMe.app (Aug 2026) | Roll-up of small players. | section 7 |
@@ -377,13 +401,13 @@ This is the most important correction to our earlier assumption (BUSINESS_MODEL_
 
 | Tool | Local? | Price | Brokers | Proof | Notes | Source |
 |---|---|---|---|---|---|---|
-| **Redact** (redact.dev) | "Redact runs most removal steps on your device"; email requests go through Redact and Mailgun | Free scan; Premium $7.99/mo or **$95.88/yr** (2 profiles); Ultimate $14.99/mo or $179.88/yr (4 profiles); a Lifetime option, price not shown | not specified; ~23 named "and more" | screenshots of each listing, per-broker status, activity log | Established social-media-deletion app adding broker removal; re-scans "while the app is running"; a few brokers left for the user to finish | https://redact.dev/data-brokers |
-| **Infobreaker** (Tacita Labs) | "runs 100% locally", no cloud, no account, AES-256 local vault | free for non-commercial use (public beta) | 57 tracked: 26 automated scan, 3 fully automated opt-out, 37 assisted | validates removal before marking it removed; re-checks for relisting | macOS and Windows, needs Chrome; open-source status not stated; posted 7 Aug 2026 | https://discuss.privacyguides.net/t/infobreaker-data-broker-removal-for-macos-and-windows-that-runs-100-locally/39700 |
-| **Lacuna** | "100% local · never uploaded" | **$29 one-time** | 25 "high-priority" | not described | requires Python 3.9+ and an agent framework, so technical users only | https://getlacuna.pages.dev/ |
+| **Redact** (redact.dev) | "Redact runs most removal steps on your device"; email requests go through Redact and Mailgun | Free scan ("Limited"); Premium $7.99/mo or **$95.88/yr** (2 profiles); Ultimate $14.99/mo or $179.88/yr (up to 4 profiles); **Lifetime: Premium $245, Ultimate $385, paid once**; "does not offer refunds once a product has been activated"; cancel any time from account settings | not specified; ~23 named "and more" | screenshots of each listing, per-broker status, activity log | Established social-media-deletion app adding broker removal; **broker scan and removal are marked "Beta"** on Premium and Ultimate; "Built for US residents"; re-scans "on a regular schedule" while the app runs; brokers that verify ID or email are handed to the user; has an account ("account settings", log in); desktop and mobile apps | https://redact.dev/data-brokers ; all verified from owner-saved pages, 2026-11-11 |
+| **Infobreaker** (Tacita Labs) | "runs 100% locally", no cloud, no account, AES-256 local vault | free for non-commercial use (public beta) | 57 tracked: 26 automated scan, 3 fully automated opt-out, 37 assisted | validates removal before marking it removed; re-checks for relisting | macOS and Windows, needs Chrome; posted 7 Aug 2026; the GitHub repo holds only "release artifacts and checksums", so **probably not open source**; CAPTCHAs, email confirmations need the user ("not a click-go-and-walk-away tool"); the author says he wants it "usable by less technical users", i.e. our audience is his stated goal (verified from owner-saved thread, 2026-11-11) | https://discuss.privacyguides.net/t/infobreaker-data-broker-removal-for-macos-and-windows-that-runs-100-locally/39700 |
+| **Lacuna** | "100% local · never uploaded" | **$29 one-time** | 25 "high-priority" | not described | Playwright automation, "Built-in cron job" monthly re-check, breach scanning, hardening guides; compares itself with "$78–$129/yr, forever" subscriptions; requires Python 3.9+ and an agent framework, so technical users only (verified from owner-saved page, 2026-11-11) | https://getlacuna.pages.dev/ |
 | **OfflistMe** | browser-based; drafts open in your own email client ("zero-data") | yearly pass $90 (often $45) | n/a | n/a | also publishes competitor pricing pages | https://www.offlist.me/blog/zero-data-architecture-privacy (SECONDARY) |
 | Open-source CLIs (optout on PyPI, auto-identity-remove, Eraser, YourControl extension) | yes | free | varies | none | terminal, Docker or Gmail app passwords: unusable for our audience | search results 2026-11-11 (SECONDARY) |
 
-**What is still ours, as far as we found:** (1) a **one-click Windows installer and wizard built for older non-technical people** (none of the local tools above is aimed at them; Infobreaker and Redact are the closest); (2) **open-source (AGPL) code plus a paid, signed broker feed**; (3) **legal escalation and an evidence bundle generated locally** (no local tool advertises escalation); (4) **mailed letters**; (5) a **household plan** (Redact caps at 4 profiles on its top tier; none of the others has one).
+**What is still ours, as far as we found:** (1) a **one-click Windows installer and wizard built for older non-technical people** (none of the local tools above is aimed at them; Infobreaker and Redact are the closest); (2) **open-source (AGPL) code plus a paid, signed broker feed**; (3) **legal escalation and an evidence bundle generated locally** (no local tool advertises escalation); (4) **mailed letters** (none of the 30 owner-saved competitor pages mentions postal or certified letters, or attorney-general escalation; checked 2026-11-11); (5) a **household plan** (Redact caps at 4 profiles on its top tier; none of the others has one).
 **What we can no longer say:** "the only tool that runs on your computer". Say what we do, literally ("No cloud. No account. Your details are kept on your computer and go only to the sites you ask to remove you"), never "the only".
 
 ---
@@ -394,21 +418,21 @@ Prices are the cheapest yearly price for one person and for the family plan. S =
 | Service | 1 person / yr | Family / yr (people) | Brokers claimed | Independent test | Humans | Data / account | Legal escalation | Re-check · proof | Free tier | TP |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Free My ID (planned)** | **$39 founding, $49 std** | **$69 founding, $89 std (6)** | ~60 free; 428 in registry (paid) | none yet | **none (zero-staff)** | **your PC, no account** | **ladder + local evidence bundle (planned)** | scheduled re-checks · printable receipts | **yes, real removals** | n/a |
-| DeleteMe | $129 (S) | $329 (4) (S) | 969 listed; ~87 on Standard (S) | CR 27% | yes, core model | cloud, account | not advertised | quarterly report | Permission Slip (requests, not broker auto) | 3.6 (267) |
+| DeleteMe | $129 | $329 (4); 2 people $229 | 969 listed; ~87 on Standard (S) | CR 27% | yes, core model | cloud, account | not advertised | quarterly report | Permission Slip (requests, not broker auto) | 3.6 (267) |
 | Permission Slip PLUS | $59.99 under CR (S today) | n/a | 100+ | none | "agents", concierge | cloud app, account | authorized agent | tracking | yes | n/a |
-| Incogni | $95.88 | $191.88 (5) | 420+ | Deloitte limited assurance (coverage, cadence only) | Unlimited plans only | cloud, account | "file complaints" (S) | 60/90-day resend · monthly report | no | 4.3 (3,102) |
+| Incogni | $95.88 | $191.88 (5); new Protect $248.88 (1, with insurance) | 420+ | Deloitte limited assurance (coverage, cadence only) | Unlimited plans only | cloud, account | "file complaints" (S) | 60/90-day resend · monthly report | no | 4.3 (3,102) |
 | Optery | $39 Core | 30% off, unpriced | 375+ to 620+ | **CR 68% (best)** | Extended+ | cloud, account | not advertised | monthly · before/after screenshots | yes, scan + DIY | 4.1 (237) |
 | Kanary | $250 | +$125 each | many types | CR 34% | managed + experts | cloud, account | **yes: AG/regulator every 15 to 90 days** | monthly+ · monthly report | no | 3.3 (1) |
 | Aura | $144 | $384 (5 adults) | 425+ | none | ID-theft specialists | cloud, account, credit check | no | not stated | 14-day trial | 4.3 (1,363) |
-| EasyOptOuts | **$19.99** | none | 200+ (CR: 134+42) | **CR 65%** | **none ("100% automated")** | cloud, account, redacted | no | every 4 months | no; 150-day refund | 4.6 (94) |
+| EasyOptOuts | **$19.99** | none (per person: 4 = $79.96, 6 = $119.94) | 200+ (CR: 134+42) | **CR 65%** | **none ("100% automated")** | cloud, account, redacted | no | every 4 months | no; 150-day refund | 4.6 (94) |
 | Privacy Bee | ~$96 / ~$192 / ~$804 | discount, unpriced | 556 / 1,353 | none | Pro and Signature | cloud, account | Signature "escalation paths" | monthly · screenshot timeline | no | 4.2 (16) |
-| OneRep | $99.96 (S) | ~$180 (5 or 6) (S) | ~317 / ~876 (S) | none | not stated | cloud, account | no | dashboard | no | 4.6 (575) |
+| OneRep | $99.96 | **$180 (6)**; Pro $359.40 (6) | 317 / 876 | none | automated + expert for complex cases (Pro) | cloud, account | no | monthly scan · monthly email report | 5-day trial | 4.6 (575) |
 | Norton PMA / LifeLock | bundle $200 → $260 renewal (S) | bundle | ~19 to 60 (S) | none | agents | cloud, Norton account | no | request once per 3 months | scan + DIY | n/c |
 | McAfee Data Cleanup | bundle $200 → $280 (S) | bundle | ~40 (S) | none | not stated | cloud, account | no | scans, 2 to 4 month relist warning | scan | n/c |
 | IDX Privacy | ~$140 (S) | ~$311 (S) | 100+ | CR 40% | not stated | cloud, account | no | monthly | no | n/c |
-| BrandYourself | ~$600+ (S) | n/a | 115+ (S) | none | yes, managed | cloud, account | no | n/c | DIY scan (S) | n/c |
-| Redact | $95.88 (2 profiles) | $179.88 (4 profiles) | unstated | none | no | **mostly on device** | no | while app runs · screenshots, log | scan | n/c |
-| Infobreaker | free non-commercial (beta) | n/a | 57 | none | no | **local, no account** | no | validates and re-checks | yes | n/c |
+| BrandYourself | ~$600+ (S) | n/a | 115+ (S) | none | yes, managed | cloud, account | no | n/c | free risk scan | n/c |
+| Redact | $95.88 (2 profiles); lifetime $245 | $179.88 (4 profiles); lifetime $385 | unstated (Beta) | none | no | **mostly on device**, has account | no | regular schedule · screenshots, log | limited scan | n/c |
+| Infobreaker | free non-commercial (beta) | n/a | 57 (3 fully automated) | none | no | **local, no account**, closed source (probably) | no | validates and re-checks | yes | n/c |
 | Mozilla Monitor Plus | **shut down 17 Dec 2025** | | | | | user data deleted | | | breach alerts only | |
 
 **Matrix headline:** the big brands are all cloud-plus-account, and most add human staff to justify $96 to $384 a year. Only Kanary ($250+) and Privacy Bee's top tier (~$804) advertise legal escalation. The cheapest family plans we found cost about $180 to $192 a year for 5 people. Local-first tools exist, but they are small, beta or technical. **No one combines household pricing under $100, no account, legal escalation and a Windows wizard for older people.**
@@ -417,11 +441,11 @@ Prices are the cheapest yearly price for one person and for the family plan. S =
 
 ## 16. Gaps no competitor fills that match Free My ID's strengths
 
-1. **A real household plan for less than $100.** The cheapest family plans we found are OneRep (~$180, S) and Incogni ($191.88, 5 people); DeleteMe caps at 4 people for $329; Aura is $384. Our $69/$89 for 6 people is less than half. This is the sharpest price gap, and it matches our buyer: the adult child setting up their parents.
+1. **A real household plan for less than $100.** The cheapest family plans we found are OneRep ($180 for 6 people, now verified) and Incogni ($191.88, 5 people); DeleteMe caps at 4 people for $329; Aura is $384. Our $69/$89 for 6 people is less than half. Caveat: buying EasyOptOuts separately per person costs $39.98 for 2, $79.96 for 4 and $119.94 for 6 (separate sign-ups, no shared plan), so for a couple or a 4-person household it is cheaper than our $89 standard Family. Redact Premium covers 2 profiles for $95.88. This is still the sharpest price gap for 5 to 6 people, and it matches our buyer: the adult child setting up their parents.
 2. **Built for older, non-technical people.** None of the vendor pages we read is designed around them. Privacy Bee explicitly offers no AARP discount. The local tools need Chrome, Python or Docker. Antivirus bundles reach this audience but cover 19 to 60 brokers on a quarterly cycle (S).
 3. **Legal escalation at a household price.** Kanary proves people pay for it, at $250 to $500 a year. Incogni says it files complaints, but the person never sees the evidence. A dated evidence bundle the person keeps on their own computer is not offered anywhere we looked.
 4. **Proof the person keeps.** Every competitor's history lives in its dashboard. When Mozilla Monitor Plus closed, "all Monitor Plus scan and removal data" was deleted. Local receipts survive us. Optery's and Privacy Bee's screenshot proof sets the bar on format; we must at least match it.
-5. **No ties to brokers, and code anyone can check.** OneRep's founder owned people-search sites (Krebs 2024); CR saw removal services advertising on people-search sites. AGPL code and "we take no money from brokers" can be verified. State it about ourselves only.
+5. **No ties to brokers, and code anyone can check.** OneRep's founder owned people-search sites (Krebs 2024); CR saw removal services advertising on people-search sites. AGPL code and "we take no money from brokers" can be verified. State it about ourselves only. **Not unique as a claim:** EasyOptOuts already says "Absolutely zero relationships with data brokers" (verified from owner-saved page, 2026-11-11). Our difference is that ours is checkable in public code.
 6. **Honest expectations.** The top complaint everywhere (DeleteMe, Incogni, Optery, OneRep) is "my data came back" or "spam didn't stop". Removal from people-search sites does not stop spam calls. Saying so up front, and saying that re-checking is why we keep running, turns the category's biggest complaint into trust.
 7. **Plain renewals.** Billing and renewal complaints cluster at Aura and Incogni; antivirus bundles use introductory pricing that renews higher; McAfee settled an auto-renewal class action. One price, a price lock, a reminder before renewal, and cancel-in-the-app is a contrast this audience feels.
 8. **Mailed letters.** None of the pages we read mention postal requests. Not verified as absent everywhere; re-check before claiming.
@@ -432,8 +456,8 @@ Prices are the cheapest yearly price for one person and for the family plan. S =
 **Who could copy us (most to least capable):**
 1. **Surfshark Group (Incogni + Optery + Ironwall).** Already ships desktop apps (VPN) on millions of Windows PCs, has a 420+ broker pipeline audited by Deloitte, and two brands to test a "local mode" or a family discount. They could match us on features within a year if local-first becomes a selling point. Their model depends on cloud processing and staff tiers, so a local product would cannibalise them, which slows them down.
 2. **Antivirus vendors (Gen Digital/Norton, McAfee, Malwarebytes).** Already installed on our audience's computers, already trusted, already billing them. A local removal agent inside the antivirus is technically easy for them. Their weakness is low coverage and renewal-price distrust.
-3. **Redact.** Already mostly on-device, $95.88/yr, screenshot proof. Adding a 6-profile family plan and dropping its price would put it closest to us. Watch it.
-4. **Infobreaker** (free for non-commercial use, Windows and macOS, local). If it adds a simple installer and a paid feed, it is our most direct rival in architecture. Small today (57 brokers, 3 fully automated).
+3. **Redact.** Already mostly on-device, $95.88/yr, screenshot proof, and a **pay-once lifetime option ($245 / $385)**, which lets it compete with our yearly price over 3 to 5 years. Its broker removal is still labelled Beta. Adding a 6-profile family plan and dropping its price would put it closest to us. Watch it.
+4. **Infobreaker** (free for non-commercial use, Windows and macOS, local). Its author says he wants it "usable by less technical users". If it adds a simple installer and a paid feed, it is our most direct rival in architecture. Small today (57 brokers, 3 fully automated).
 5. **Forks of our own AGPL code.** Anyone may redistribute it, including for money, as long as they share their source. Our defences: the signed, daily broker feed (not covered by the code licence), the brand, and the trust. Make sure the feed's terms are clear before launch (ask the lawyer).
 6. **Government tools.** California DROP is free and covers every registered broker for CA residents. If other states copy it (speculative, not verified), paid removal in those states is worth less. Respond by integrating with them, not competing.
 
@@ -448,11 +472,12 @@ Prices are the cheapest yearly price for one person and for the family plan. S =
 
 Market bands for one person per year (2026-11-11):
 - **Under $40:** EasyOptOuts $19.99, Lacuna $29 one-time, Optery Core $39, free local tools.
-- **$60 to $100:** Permission Slip PLUS $59.99 (S), PrivacyHawk $74.99 (S), Incogni $95.88, Redact $95.88, Privacy Bee Essentials ~$96, OneRep $99.96 (S).
+- **$60 to $100:** Permission Slip PLUS $59.99 (S), PrivacyHawk $74.99 (S), Incogni $95.88, Redact $95.88 (2 profiles), Privacy Bee Essentials ~$96, OneRep $99.96.
+- **Pay-once:** Lacuna $29 (25 brokers, technical); Redact lifetime $245 / $385.
 - **$120 to $150:** DeleteMe $129, IDX ~$140 (S), Aura $144.
 - **$150+, human or escalation:** Optery Extended/Ultimate $149/$249, Incogni Unlimited $179.88, Privacy Bee Pro ~$192, Kanary $250, Privacy Bee Signature ~$804, BrandYourself $600+.
 
-Households (5 or 6 people): OneRep ~$180 (S), Incogni $191.88, Redact $179.88 (4 profiles), DeleteMe $329 (4), Aura $384.
+Households (5 or 6 people): OneRep $180 (6), Incogni $191.88 (5), Redact $179.88 (4 profiles), DeleteMe $329 (4), Aura $384.
 
 **Where Free My ID sits:** Plus at **$39 founding / $49 standard is the top of the "under $40" band to the bottom of the mid band**: level with Optery Core, at about half of Incogni and DeleteMe, above EasyOptOuts. Family at **$69 / $89 for 6 people is alone in its band**, under half of the cheapest family plan we found. Recommendation for Jordan: the proposed prices hold up against this research. Keep Family as the lead offer; it is where we are clearly different on price. Do not go below $39 for Plus (we lose the margin and still lose to EasyOptOuts and free local tools). There is room to hold $89 Family even if a rival discounts, because the next family price is about $180.
 
@@ -460,8 +485,8 @@ Households (5 or 6 people): OneRep ~$180 (S), Incogni $191.88, Redact $179.88 (4
 
 ## 19. Open items to re-check before any external use
 
-- Fetch onerep.com pricing directly (403 today); DeleteMe prices from its checkout (script-loaded); current Permission Slip PLUS price under DeleteMe.
-- Incogni and Optery BBB profiles; EasyOptOuts and Redact account requirements; whether Infobreaker is open source.
+- Done 2026-11-11 from owner-saved pages: OneRep and DeleteMe prices. Still open: OneRep monthly-billing prices; current Permission Slip PLUS price under DeleteMe.
+- Incogni and Optery BBB profiles; EasyOptOuts account requirement (sign-up/log-in exists; Redact has an account); Infobreaker licence (probably closed; confirm).
 - Whether any competitor mails postal requests.
-- McAfee and Norton coverage numbers from their own pages (only SECONDARY today).
+- McAfee and Norton coverage numbers and prices: their own saved pages give neither, so these stay SECONDARY.
 - Consumer Reports has not published a 2025 or 2026 re-test that we found; check before citing CR as "latest".
