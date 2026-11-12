@@ -111,7 +111,7 @@ def main():
             rev = sum(x["rev"] for x in r[lo:hi])
             var = sum(x["var"] for x in r[lo:hi])
             print(f"  {lab} cash revenue {rev:9,.0f} gross margin {100 * (rev - var) / rev:4.1f}%")
-        print(f"  cash after one-offs m24 {r[23]["cash"] - ONE_OFF:,.0f}")
+        print(f"  cash after one-offs m24 {r[23]['cash'] - ONE_OFF:,.0f}")
         rf = next((x["month"] for x in r if x["cash"] >= ONE_OFF), None)
         hh = next((x["month"] for x in r if x["households"] * BLENDED_BASE >= fixed), None)
         print(f"  households x base blended net cover running costs from month {hh}; one-offs paid back by month {rf}")
