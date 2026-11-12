@@ -1,24 +1,64 @@
 # Free My ID: business model for version 1
 
-Status: DRAFT, internal only. Nothing here is public, and no price, plan or comparison goes on the site until the owner announces the paid tier.
-Owner ask (2026-11-11): "for version one, figure out how we make money: what we charge, retention, price points, the model, etc."
-Author: Jordan Ellis (brand-marketing, business and sales). Checked 2026-11-11.
+Status: **DECIDED** (Jordan Ellis, owner-delegated, 2026-11-11). Internal only: no price, plan or comparison goes on the site until the owner announces the paid tier.
+Owner ask (2026-11-11): "for version one, figure out how we make money: what we charge, retention, price points, the model, etc." The owner then delegated every answer to Jordan (brand-marketing, business and sales lead).
+Research behind it, committed with this file: `docs/business/research/` (COMPETITORS, MARKET_AND_CUSTOMERS, CHANNELS, OPS_PAYMENTS_LEGAL). Projections: `docs/business/model_v1.py` (run `python3 -I docs/business/model_v1.py`).
 
 How to read the numbers:
-- **[cited]** means an outside number, with the source and the date we checked it in section 11.
+- **[cited]** means an outside number, with its source and check date in section 11 or in the research files.
 - **[estimate]** means our own guess. Every estimate says what it rests on, and section 4.5 shows what happens if it is wrong.
 - All prices are US dollars.
 
 ---
 
+## Decisions (DECIDED: Jordan, owner-delegated, 2026-11-11)
+
+| # | Decision | DECIDED | One-line reason |
+|---|---|---|---|
+| D5 | Prices | **Founding price, for anyone who buys before 1.0 and kept while subscribed: Plus $39/yr or $4.99/mo, Family $69/yr (up to 6). Standard price for new buyers from 1.0: Plus $49/yr or $5.99/mo, Family $89/yr.** Pro is included. | The 11-07 prices are honoured for every early buyer, and from 1.0 the price covers postage, the evidence engine and zero-touch while staying under half the next family plan (about $180). |
+| D5a | Two-year prepaid key that never renews | **Yes.** Plus $75 / Family $129 founding; $89 / $159 standard. Sold as "a 2-year licence", and for gifts as "a 2-year licence for someone else" (never "gift card"). | It answers "I don't do auto-renew" honestly, and Paddle treats gift cards and vouchers as restricted stored value. |
+| D4 | Payments | **Paddle (merchant of record, 5% + 50¢), only after written approval of the product description.** Fallbacks in order: FastSpring, Stripe Managed Payments, plain Stripe for US buyers only. **Not Lemon Squeezy.** | Cheapest on the yearly plans we steer people to, with tax, disputes and card-update emails included and no buyer account. Lemon Squeezy is being folded into Stripe. |
+| D4a | How we describe the product to processors and on the site | **"Privacy software that sends opt-out and deletion requests from your own computer."** Never "identity theft protection", "identity monitoring" or "protect your identity". | Paddle and Stripe both ban identity-theft protection, and it isn't what we do. |
+| D3 | Entity | **South Carolina single-member LLC (filing fee $110), commercial registered agent, free EIN, own bank account; a Woodruff business licence only if the address is inside city limits. Formed during 0.6.** Paddle, signing and the stores are applied for under the LLC. | It separates the owner from broker pushback and keeps the owner's home address off the public record. |
+| L-1 | Lifetime licence | **No.** | The feed and postage cost money every year; the two-year key meets the real need. |
+| L-2 | Launch pricing | **Founding price until 1.0, with no countdown.** The end is announced plainly when 1.0 has a date. | It is a real offer with a real end, not fake urgency. |
+| L-3 | B2B | **Self-serve bulk key packs at 1.0** (15 / 25 / 35% off at 10 / 25 / 100 keys). **White-label and partner portal in 1.x** (D8). **Free Plus keys through safety organisations at 1.0**, after a safety review. | Business revenue arrives without a sales team (bar 9). |
+| L-4 | Mailed letters | **Inside the subscription only: Plus 10 a year, Family 30 a year shared. No separate letter pack at launch and no certified mail in v1. Lob Developer ($1.06 a letter) behind a transit-only relay that stores and logs nothing, opt-in. Print-at-home stays the free default.** Public claim: "nothing stored by us". | A separate pack reads as "physical delivery" to merchants of record; Lob publishes 90-day deletion and a SOC 2 Type II report. |
+| L-5 | Renewal terms | **Reminder 30 days before every yearly renewal (a second at 7 days is allowed). Monthly plans get one yearly reminder. The merchant of record sends them. "Cancel now" sits on the same screen as any pause offer (California, Colorado), and Paddle's built-in retention flow is off. Two-click cancel, 30-day refund and price lock stay.** | The old 14-day reminder is too late for New York (15 to 45 days) and Utah (30 to 60). |
+| L-6 | Paid ads | **No ads that track, and no paid ads in v1.** One $300 newsletter test is allowed later, measured by its own discount code, only when at least 500 installs and a measured install-to-paid rate predict under $38 per paying household. | At about $0.70 a click, a customer costs about $233 against a lifetime value of about $114. |
+| L-7 | Referrals | **Yes: a referral code on every paid licence. The new buyer gets 1 extra month; the referrer gets 2 months once the purchase passes the 30-day refund window; capped at 12 months a year. The share text says "I get a free month if you use my code."** | About $10 of foregone revenue per customer, no tracking, and the disclosure the FTC expects. |
+| L-8 | Affiliate programme | **No open affiliate programme in v1.** Named partners only (libraries, credit unions, MSPs), with their share returned to their members as a discount and listed on a public partner page. We never take affiliate money from anyone. | Paying review sites to rank us is the paid placement our audience can't tell from a judgement (POSITIONING rules 2 and 4). |
+| L-9 | Attribution | **One catalog discount code per channel in Paddle, referral codes, Search Console and Bing, store dashboards and GitHub download counts. No UTM tags, no beacon, no in-app "where did you hear" call.** | It measures what we need with nothing on the site and nothing sent from the app. |
+| L-10 | First 90 days of marketing | **QW1:** a Radaris guide plus retitles of the five biggest guides (FastPeopleSearch, TruePeopleSearch, BeenVerified, Spokeo, Whitepages). **QW2:** a free library and advocate workshop kit (about $100) plus 10 contacts a week. **QW3:** an AlternativeTo listing (owner account) and Search Console / Bing DNS records (devops). | All three are $0 to $100 in cash, work with Free today, and start measurement. |
+| L-11 | Lead offer for the adult child buying for a parent | **Family: "Set up Mom and Dad, and everyone else, on one plan: up to 6 people, helper included, $69 a year (founding)."** The gift version is the two-year licence for someone else. | Family is where we are clearly different on price (about $180 is the next cheapest family plan we found) and where the buyer has the income. |
+| L-12 | Words we don't use | **Never: "AI" as a selling point, "identity theft protection", "protect your identity", "guaranteed", "erase", "the only", "Made in USA", fear and alert words, pop-up or "security alert" visuals, pseudo-legal phrases ("UCC 1-308", "under common law", "I hereby reserve all rights", "notice to agent").** Use: "I do not consent", "my information", "people-search sites", "take yourself off the market", "proof", "receipts", "yearly plan". | 59% of people 65+ worry about AI; scam pages look like alerts; pseudo-legal wording makes us look like a scam (MARKET 4.3). |
+| L-13 | Senior and regional pricing | **No.** | Proof of age is data we don't want, and the feed is US-only. Free and the safety keys cover hardship. |
+| D17 | Who answers support at paid launch | **Agents draft replies from tested templates through the mail gateway; the owner approves at first; target 2 business days. Every case that reaches the owner becomes a template, a self-repair or a bug fix.** | It meets bar 7 without staff and shrinks the owner's queue each release (bar 9). |
+
+**What is still ours** (COMPETITORS section 14): we are **not** the only local tool. Redact, Infobreaker and Lacuna also run on the user's device. What we found no one else combining: a one-click Windows installer and wizard built for older non-technical people; AGPL code with a paid, signed broker feed; legal escalation with an evidence bundle generated on the person's own computer; mailed letters; and a household plan for up to 6 people under $100. We never say "the only".
+
+### What the owner must do personally (no agent can do these)
+
+1. **Get Paddle's written approval** of the exact product description (D4a), including mailing as a software feature. In the same request, confirm Paddle sends the renewal reminder 30 days before each yearly renewal and once a year for monthly plans.
+2. **File the South Carolina LLC** (Articles of Organization, $110) and get the EIN. Then open the business bank account, choosing one with free incoming wires.
+3. **Hire a commercial registered agent** (about $50 to $300 a year) so the home address stays off the state record.
+4. **Check whether the business address is inside Woodruff city limits.** If it is, get the city business licence (base fee reported as $40).
+5. **Create the AlternativeTo account** (the listing text is ready in the SEO listings file).
+6. **Have the attorney check the auto-renewal wording**: the 30-day reminder, the checkout consent to renewal terms, and the cancel-and-pause screen (D6).
+7. **Ask SignPath** whether a project with a key-gated paid tier still qualifies for free signing.
+8. Smaller: ask Lob in writing for its shortest retention period, and get insurance quotes (tech E&O with media liability, plus cyber, about $2,500 a year) once the LLC exists.
+
+---
+
 ## 0. The short version
 
-- **What we sell:** the signed, daily-updated broker feed plus the automation that uses it (more brokers, faster re-checks, mailed letters with postage paid, the legal-escalation ladder, right-to-know audits). The code stays AGPL and free. Safety features stay free.
-- **Who pays:** mostly the adult child setting up their parents (Family), and the tech-wary person who wants it hands-off (Plus).
-- **Prices (proposed):** keep the 2026-11-07 prices as a **founding price** for everyone who buys before 1.0, locked for as long as they stay subscribed. From 1.0, new buyers pay a **standard price** that reflects what the product now does (postage, evidence engine, zero-touch): Plus $49 a year or $5.99 a month, Family $89 a year. Section 3.
-- **Why it works without staff:** a paid household costs us about $6 to $14 a year in card fees, postage and refunds [estimate], so gross margin is about 80 to 87%. Fixed costs are small: about $7,000 a year including the owner's agent tooling [estimate]. **Break-even is about 160 paying households at founding prices** (about 500 if we also pay back a security audit and the legal set-up over two years). Section 4.
-- **What keeps people:** brokers re-list people, so the job never ends; a monthly proof report shows the work; Family ties a household together; annual-by-default with a price lock. Section 5.
-- **What we never do:** sell or share data, show ads, take affiliate money from brokers or identity-theft companies, take referral fees from attorneys, fake urgency, or make cancelling hard. Section 1.4.
+- **What we sell:** the signed, daily-updated broker feed plus the automation that uses it (more brokers, faster re-checks, mailed letters inside the plan, the legal-escalation ladder, right-to-know audits). It is privacy software. The code stays AGPL and free, and safety features stay free.
+- **Who pays:** mostly the adult child setting up their parents (Family), then the tech-wary person who wants it hands-off (Plus).
+- **Prices:** see D5 above. The founding price is the 11-07 price; the standard price applies from 1.0.
+- **Why it works without staff:** a paid household costs us about $6 to $15 a year in card fees, postage and refunds [estimate], so gross margin is about 77 to 86%. Running costs are about **$6,230 a year**, including the owner's real agent tooling of $720 [estimate, OPS 5.2]. **Break-even is 143 paying households at founding prices**, or 488 if we also pay back the about $30,130 of one-off costs (security audit, attorney, legal set-up) within two years. Section 4.
+- **Base case at month 24** [estimate]: 887 paying households (about 1,560 people), $57,200 yearly recurring revenue, the one-off costs paid back in month 21. Section 8.
+- **What keeps people:** brokers re-list people, so the job never ends; a monthly proof report shows the work; Family ties a household together; yearly by default with a price lock. Section 5.
+- **What we never do:** sell or share data, show ads, run tracking ads, take affiliate or attorney referral money, fake urgency, or make cancelling hard. Section 1.4.
 
 ---
 
