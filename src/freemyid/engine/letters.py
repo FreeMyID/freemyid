@@ -21,7 +21,7 @@ from .matcher import STATE_NAMES
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATES = ("generic_removal", "ccpa", "state_privacy", "follow_up", "legal_demand",
-             "postal_letter", "phone_script", "value_removal")
+             "postal_letter", "phone_script", "value_removal", "verification_reply")
 _ALIASES = {"generic": "generic_removal", "cpra": "ccpa", "california": "ccpa",
             "state": "state_privacy"}
 

@@ -1,0 +1,24 @@
+{# WO-622: answer to a broker that asks for ID. Never attaches or offers an ID document.
+   Only fields the listing already shows (letter_vars), and only verified law is cited. #}
+Subject: Re: deletion request{% if original_request_date %} of {{ original_request_date }}{% endif %}{% if reference %} (ref {{ reference }}){% endif %}
+
+To {{ broker_name or "the privacy team" }},
+
+Thank you for your reply. I will not send a copy of an identity document.
+{% if statute_name %}My request is made under the {{ statute_name }}{% if citation %} ({{ citation }}){% endif %}, which lets you ask only for the information you reasonably need to confirm who I am.
+{% else %}I am only asking you to delete the information you already publish about me, so you do not need more information than you already have.
+{% endif %}
+{% if verification_rules %}
+Verifying this request:
+{% for r in verification_rules %}
+  - {{ r }}
+{% endfor %}
+
+{% endif %}
+These are the details your own site shows. Please use them to find and delete my records:
+
+{% include "_identity.txt.j2" %}
+
+Please complete the deletion and confirm in writing.
+
+{% include "_signature.txt.j2" %}

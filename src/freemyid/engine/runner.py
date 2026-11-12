@@ -33,11 +33,14 @@ from ..interfaces import RunContext
 from ..models import (
     Actor,
     Broker,
+    ConsentBasis,
     Event,
     EvidenceKind,
     Listing,
     ListingState,
     MatchLevel,
+    Method,
+    ObstructionKind,
     Profile,
     Registry,
     Request,
@@ -53,6 +56,7 @@ from ..models import (
 from ..models import ListingState as S
 from ..state import (
     Escalation,
+    EscalationDecision,
     after_scan,
     can_transition,
     mark_submitted,
@@ -66,7 +70,8 @@ from ..submitters import base as sbase
 from ..submitters.email import NOT_SENT
 from . import handoff as hmod
 from . import matcher, plugins, tiers
-from .mail import DATE_SLACK, ReplyScan
+from . import obstruction as obmod
+from .mail import DATE_SLACK, ReplyScan, asks_for_id, classify_reply
 from .outbox import OutboxError, dev_fixture_base
 
 if TYPE_CHECKING:
@@ -87,6 +92,16 @@ _SUBMITTED_STATES = (S.SUBMITTED, S.AWAITING_VERIFICATION, S.CONFIRMED)
 ID_REQUEST_REASON = "id_requested"
 CPPA_COMPLAINT_URL = "https://cppa.ca.gov/webapplications/complaint"
 AG_DIRECTORY_URL = "https://www.usa.gov/state-attorney-general"
+#: WO-622: confirmed obstructions that make the COMPLAINT rung due at once. A denial goes
+#: to the legal-demand rung first; DEADLINE_MISSED follows the existing ladder window.
+COMPLAINT_NOW = frozenset(ObstructionKind) - {
+    ObstructionKind.REQUEST_DENIED, ObstructionKind.AGENT_REFUSED,
+    ObstructionKind.DEADLINE_MISSED}
+DENIALS = frozenset({ObstructionKind.REQUEST_DENIED, ObstructionKind.AGENT_REFUSED})
+_LEGAL_DEMAND_LEVEL = 3          # escalation_level once the legal demand rung is done
+_COMPLAINT_LEVEL = 4
+_SURFACE_OF: dict[Method, str] = {Method.EMAIL: "email", Method.WEB_FORM: "optout_form",
+                                  Method.POSTAL: "postal"}
 
 
 @dataclass(frozen=True)
@@ -871,6 +886,7 @@ class Runner:
         except Exception as e:  # noqa: BLE001
             self._event(profile, broker.id, "mail_check_failed", error=type(e).__name__)
             return st
+        known = self._reply_shas(profile, target)
         n = save_replies(self.store, profile.id, target.id, scan.replies, self.now)
         if n:
             self._event(profile, broker.id, "replies_saved", count=n)
@@ -879,8 +895,11 @@ class Runner:
                         duplicates=scan.duplicates, stale=scan.stale)
         if scan.extension_claimed and not self._extension_claimed(profile, broker):
             self._event(profile, broker.id, EXTENSION_EVENT)
-        if scan.id_requested:
+        st, id_step = self._apply_replies(profile, broker, st, scan, known)
+        if id_step == "ask":
             return self._id_requested(profile, broker, st)
+        if id_step == "insisted":
+            return st
         links = scan.links
         if not links:
             return st
@@ -903,15 +922,24 @@ class Runner:
         if self.dry_run:
             self._event(profile, broker.id, ID_REQUEST_REASON, todo=False)
             return st
-        hmod.persist_todo(self.store, Todo(
+        subject, letter = self._verification_reply(profile, broker)
+        fields = {"Subject": subject, "Letter": letter}
+        if broker.opt_out_email:
+            fields = {"To": broker.opt_out_email, **fields}
+        todo = Todo(
             profile_id=profile.id, broker_id=broker.id, kind=TodoKind.ID_UPLOAD,
             title=f"{broker.name} asked for a copy of {profile.label}'s ID",
             body=("The site wrote back asking for an ID document before it will remove the "
-                  "listing. Free My ID never sends ID for you. Read their email in your "
-                  "removal mailbox and decide yourself. Many sites remove listings without "
-                  "ID if you reply that you only want your data deleted. When you have "
-                  "dealt with it, press \"I did it\"."),
-            resume_token=f"{ID_REQUEST_REASON}:{broker.id}"))
+                  "listing. Free My ID never sends ID for you. Below is a ready answer that "
+                  "says you will not send ID and gives only the details the site already "
+                  "shows. Send it from your removal mailbox, or read their email and decide "
+                  "yourself. When you have dealt with it, press \"I did it\"."),
+            resume_token=f"{ID_REQUEST_REASON}:{broker.id}", copy_fields=fields)
+        kept = hmod.persist_todo(self.store, todo)
+        if kept.id == todo.id:          # a new to-do: keep the answer as proof
+            ev = sbase.evidence(profile.id, broker.id, EvidenceKind.LETTER, "txt",
+                                caption="answer to a request for ID (no ID sent)")
+            self.store.save_evidence(ev, f"Subject: {subject}\n\n{letter}".encode())
         new = self._set(profile, st, S.NEEDS_HUMAN, ID_REQUEST_REASON, todo=True)
         return new.model_copy(update={"needs_human_reason": ID_REQUEST_REASON})
 
@@ -951,6 +979,186 @@ class Runner:
         finally:
             await bctx.close()
 
+    # ------------------------------------------------------------------ replies (WO-622)
+    def _reply_shas(self, profile: Profile, broker: Broker) -> dict[str, str]:
+        """sha256 -> evidence id of every broker reply already in the proof vault."""
+        return {e.sha256: e.id for e in self.store.list_evidence(profile.id, broker.id)
+                if e.kind == EvidenceKind.EMAIL_RECEIVED}
+
+    def _id_answered_at(self, profile: Profile, broker: Broker) -> datetime | None:
+        """When the person last closed this site's ID-request to-do (None = never)."""
+        tok = f"{ID_REQUEST_REASON}:{broker.id}"
+        done = [t.done_at for t in self.store.list_todos(profile.id, open_only=False)
+                if t.kind == TodoKind.ID_UPLOAD and t.resume_token == tok and t.done_at]
+        return max((obmod.aware(t) for t in done), default=None)
+
+    def _apply_replies(self, profile: Profile, broker: Broker, st: Any, scan: ReplyScan,
+                       known: dict[str, str]) -> tuple[Any, str | None]:
+        """EVIDENCE_ENGINE.md section 6. Every matched reply is classified each run (the
+        effects are idempotent); events name only the code. Returns the new status and
+        the ID step: "ask" (answer the ID request), "insisted" (EXCESS_VERIFICATION) or
+        None. A denial is never silently ignored: it becomes a REQUEST_DENIED record."""
+        import hashlib
+        vault = self._reply_shas(profile, broker)
+        agent = profile.consent.basis != ConsentBasis.SELF
+        answered = self._id_answered_at(profile, broker)
+        id_step: str | None = None
+        floor = datetime.min.replace(tzinfo=UTC)
+        for when, raw in sorted(scan.replies, key=lambda r: obmod.aware(r[0]) if r[0]
+                                else floor):
+            at = obmod.aware(when or self.now)
+            sha = hashlib.sha256(raw).hexdigest()
+            new = sha not in known
+            code = classify_reply(raw)
+            if new:
+                self._event(profile, broker.id, "reply_classified", code=code)
+            if code == "denied":
+                self._reply_obstruction(profile, broker, st, "denied", at, vault.get(sha),
+                                        agent=agent)
+            elif code == "needs_id" or asks_for_id(raw):
+                if answered is None:
+                    id_step = id_step or "ask"
+                elif at > answered and self._reply_obstruction(
+                        profile, broker, st, "needs_id", at, vault.get(sha), agent=agent,
+                        insisted=True):
+                    id_step = "insisted"
+            elif code == "needs_more_time":
+                if not self._extension_claimed(profile, broker):
+                    self._event(profile, broker.id, EXTENSION_EVENT)    # one, capped window
+                elif new:
+                    self._event(profile, broker.id, "extension_capped")
+            elif code == "confirmed":
+                if st.state in (S.SUBMITTED, S.AWAITING_VERIFICATION) and not self.dry_run:
+                    st = self._set(profile, st, S.CONFIRMED, "reply_confirmed")
+            elif new:
+                # keep the timer; the monthly summary lists these
+                self._event(profile, broker.id, "reply_unknown")
+        if id_step is None and scan.id_requested and answered is None:
+            id_step = "ask"
+        return st, id_step
+
+    def _reply_obstruction(self, profile: Profile, broker: Broker, st: Any, code: str,
+                           at: datetime, evidence_id: str | None, *, agent: bool,
+                           insisted: bool = False) -> bool:
+        """Record a reply obstruction once per request. The saved email is the proof."""
+        c = obmod.classify_obstruction("email", obmod.Observation(
+            reply_code=code, as_agent=agent, insisted=insisted, observed_at=at))  # type: ignore
+        if not c.is_obstruction or c.kind is None:
+            return False
+        req = answered_request(self.store, profile.id, broker.id, at)
+        rid = req.id if req else None
+        if obmod.find_record(self.store, profile.id, broker.id, "email", c.kind, rid):
+            return True
+        if self.dry_run:
+            self._event(profile, broker.id, "obstruction_seen", kind=c.kind.value)
+            return True
+        return self._save_obstruction(profile, broker, st, "email", c.kind, at, req,
+                                      [evidence_id] if evidence_id else [])
+
+    def _save_obstruction(self, profile: Profile, broker: Broker, st: Any, surface: str,
+                          kind: ObstructionKind, at: datetime, req: Request | None,
+                          evidence_ids: list[str]) -> bool:
+        end = self.legal_window_end(profile, broker, st, self._law(profile))
+        try:
+            rec = obmod.merge_sighting(
+                None, profile_id=profile.id, broker_id=broker.id,
+                surface=surface, kind=kind, at=at,  # type: ignore[arg-type]
+                state=profile.state_of_residence, request_id=req.id if req else None,
+                request_sent_at=req.sent_at if req else None,
+                legal_due_on=end.date() if end else None, evidence_ids=evidence_ids)
+        except ValueError:
+            # e.g. no USPS state on file: the obstruction is still logged, PII-free
+            self._event(profile, broker.id, "obstruction_unrecorded", kind=kind.value)
+            return False
+        obmod.save_record(self.store, rec)
+        return True
+
+    def _verification_reply(self, profile: Profile, broker: Broker) -> tuple[str, str]:
+        """needs_id answer: cites the verified law's verification limits, offers only the
+        fields the listing already shows (rule 6), never an ID document."""
+        from . import letters
+        from .outbox import effective_law
+        listings = [li for li in self.store.list_listings(profile.id, broker.id)
+                    if li.gone_since is None and li.match_level == MatchLevel.CONFIRMED]
+        law = effective_law(profile, self._law(profile), self.now.date())
+        original = self._last_sent(profile, broker)
+        v = letters.letter_vars(
+            profile, broker, listings, law,
+            original_request_date=(original.sent_at or original.created_at)
+            if original else None, reference=original.reference if original else None,
+            today=self.now.date())
+        return letters.split_subject(letters.render("verification_reply", **v))
+
+    # ------------------------------------------------------------------ obstructions (WO-622)
+    def _deadline_check(self, profile: Profile, broker: Broker, st: Any) -> None:
+        """DEADLINE_MISSED once the legal window (BL-IN-10, extension included) is over
+        with no confirmation. The complaint still follows the existing ladder window."""
+        if st.state not in (S.SUBMITTED, S.AWAITING_VERIFICATION):
+            return
+        end = self.legal_window_end(profile, broker, st, self._law(profile))
+        if end is None:
+            return
+        c = obmod.classify_obstruction("email", obmod.Observation(
+            legal_due_on=end.date(), observed_at=obmod.aware(self.now)))
+        if c.kind != ObstructionKind.DEADLINE_MISSED:
+            return
+        sent = [r for r in self.store.list_requests(profile.id, broker.id,
+                                                    status=RequestStatus.SENT)
+                if r.sent_at is not None and not r.dry_run
+                and r.kind in (RequestKind.OPT_OUT, RequestKind.RESUBMIT)]
+        req = min(sent, key=lambda r: r.sent_at or _EPOCH, default=None)
+        surface = _SURFACE_OF.get(req.method, "email") if req else "email"
+        if obmod.find_record(self.store, profile.id, broker.id, surface, c.kind,
+                             req.id if req else None):
+            return
+        if self.dry_run:
+            self._event(profile, broker.id, "obstruction_seen", kind=c.kind.value)
+            return
+        self._save_obstruction(profile, broker, st, surface, c.kind,
+                               obmod.aware(self.now), req, [])
+
+    def _obstruction_complaint(self, profile: Profile, broker: Broker, st: Any) -> Any:
+        """A confirmed request-surface obstruction makes the COMPLAINT rung due at once.
+        Returns the new status, or None when there is nothing to do."""
+        recs = [r for r in obmod.records(self.store, profile.id, broker.id)
+                if r.confidence == "confirmed" and r.kind in COMPLAINT_NOW]
+        if not recs:
+            return None
+        tok = f"complaint:{broker.id}"
+        if any(t.resume_token == tok
+               for t in self.store.list_todos(profile.id, open_only=False)):
+            return None              # already handed to the person
+        kinds = sorted({r.kind.value for r in recs})
+        if self.dry_run:
+            self._event(profile, broker.id, "escalation_due", rung=Escalation.COMPLAINT.value,
+                        level=_COMPLAINT_LEVEL, why="obstruction", kinds=kinds)
+            return st
+        hmod.persist_todo(self.store, self._complaint_todo(profile, broker, self._law(profile),
+                                                           blocked=True))
+        self._event(profile, broker.id, "escalated", rung=Escalation.COMPLAINT.value,
+                    level=_COMPLAINT_LEVEL, result="ok", why="obstruction", kinds=kinds,
+                    records=len(recs))
+        if st.state in _SUBMITTED_STATES:
+            st = st.model_copy(update={"escalation_level": _COMPLAINT_LEVEL,
+                                       "last_escalated_at": self.now})
+        return st
+
+    def _denial_skip(self, profile: Profile, broker: Broker, st: Any,
+                     dec: EscalationDecision) -> EscalationDecision:
+        """A denied request skips straight to the legal-demand rung (still subject to the
+        BL-IN-10 legal window below)."""
+        if st.state not in _SUBMITTED_STATES or st.escalation_level >= _LEGAL_DEMAND_LEVEL:
+            return dec
+        if dec.action in (Escalation.LEGAL_DEMAND, Escalation.COMPLAINT):
+            return dec
+        denied = [r for r in obmod.records(self.store, profile.id, broker.id)
+                  if r.kind in DENIALS and r.confidence == "confirmed"]
+        if not denied:
+            return dec
+        self._event(profile, broker.id, "escalation_skip", rung=Escalation.LEGAL_DEMAND.value,
+                    why=denied[-1].kind.value, from_level=st.escalation_level)
+        return EscalationDecision(Escalation.LEGAL_DEMAND, _LEGAL_DEMAND_LEVEL, self.now)
+
     # ------------------------------------------------------------------ escalation
     def _last_sent(self, profile: Profile, target: Broker) -> Request | None:
         sent = [r for r in self.store.list_requests(profile.id, target.id)
@@ -962,9 +1170,14 @@ class Runner:
                         tier: Tier, scanned: bool) -> Any:
         if target.id != broker.id:
             return st                 # the parent's own ladder covers this site
+        self._deadline_check(profile, broker, st)
+        blocked = self._obstruction_complaint(profile, broker, st)
+        if blocked is not None:
+            return blocked
         if not scanned and st.state == S.CONFIRMED:
             return st                 # blind + confirmed: no sign it is still listed
         dec = next_escalation(self._ladder_view(profile, broker, st), broker, self.now)
+        dec = self._denial_skip(profile, broker, st, dec)
         if dec.action == Escalation.NONE:
             return st
         waiting = self._escalation_waiting(profile, broker)
@@ -1132,13 +1345,24 @@ class Runner:
             self.report.queued_emails += 1
         return req.status.value
 
-    def _complaint_todo(self, profile: Profile, broker: Broker, law: StateLaw | None) -> Todo:
+    def _complaint_todo(self, profile: Profile, broker: Broker, law: StateLaw | None, *,
+                        blocked: bool = False) -> Todo:
         links = [str(u) for u in ([law.ag_complaint_url, *law.other_complaint_urls]
                                   if law else []) if u]
         if profile.state_of_residence == "CA" and CPPA_COMPLAINT_URL not in links:
             links.append(CPPA_COMPLAINT_URL)
         if not links:
             links = [AG_DIRECTORY_URL]
+        if blocked:
+            return Todo(
+                profile_id=profile.id, broker_id=broker.id, kind=TodoKind.COMPLAINT,
+                title=f"{broker.name} blocked {profile.label}'s request: file a complaint",
+                body=("The site put up a barrier to a lawful removal request (for example a "
+                      "check that would not go away, a block page, or a demand for an "
+                      "account, a phone call or an ID). Free My ID did not try to get "
+                      "around it. It saved what the site showed as proof. You can report "
+                      "it to your state's consumer protection office with the links below."),
+                links=links, resume_token=f"complaint:{broker.id}")
         return Todo(profile_id=profile.id, broker_id=broker.id, kind=TodoKind.COMPLAINT,
                     title=f"{broker.name} ignored {profile.label}'s requests: file a complaint",
                     body=("Free My ID asked several times and the site did not act. You can report "
