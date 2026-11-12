@@ -28,7 +28,11 @@ Open questions:
 - COMPLAINT_NOW = every kind except REQUEST_DENIED, AGENT_REFUSED and DEADLINE_MISSED. It
   goes ahead even inside the BL-IN-10 window, because the spec says "at once" and the
   person still approves the complaint.
-- statute_ids stay empty until brokers/obstruction_law.yaml (WO-625) exists.
+- statute_ids stay empty until brokers/obstruction_law.yaml (WO-625) maps them, through the
+  `obstruction.statute_ids_for(kind, state, surface)` hook. That data must follow WO-625:
+  facts only, CA-only express friction rule, CA/RI-only agent deletion. Suppression or
+  opt-out replies (KY/MD) go the confirmed path (`mail.reports_suppression`), never a
+  denial. PHONE_REQUIRED only records that a call was demanded; calls are never recorded.
 - Page obstructions are only recorded when a caller passes an Observation. web_form's
   ChallengeEncountered path does not call `record_sighting` yet (that wiring is a follow-up).
 
