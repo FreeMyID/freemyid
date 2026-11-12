@@ -1,5 +1,37 @@
 # automation-engineer handoff
 
+## WO-621 / WO-622 (2026-11-11, Theo Park, branch integrate/wo621, not pushed)
+
+- `engine/obstruction.py`: `classify_obstruction(surface, Observation) -> Classification`
+  (pure, section 5 table), `record_sighting(...)` (encrypted HTML/SCREENSHOT/BLOCK_CAPTURE +
+  merged ObstructionRecord), `records/find_record/save_record`, `observe_page` (reads only).
+  The SEC-EE-2/3/5 review rules are in: field names and lengths only, URLs as
+  scheme/host/path, 429 transient until it repeats >= 24h later, passive grace set by the
+  caller. Tests: tests/test_obstruction.py, fixtures tests/fixtures/obstruction/.
+- runner: section 6 wiring (`_apply_replies`, `_denial_skip`, `_obstruction_complaint`,
+  `_deadline_check`), needs_id answer template `templates/verification_reply.txt.j2`.
+  Tests: tests/test_wo622_reply_ladder.py.
+
+CHANGE REQUESTS (orchestrator):
+- CR-EE-A storage: a real `obstructions` table (`save_obstruction`, `list_obstructions`).
+  Until then, records are event-sourced as `obstruction_recorded` Events whose detail holds
+  the PII-free record (latest event per record id wins, read limit 5000 events).
+- CR-EE-B models: `RequestKind.VERIFICATION_REPLY`, so the needs_id answer can go through
+  the outbox approval queue. For now it is copy_fields on the ID_UPLOAD to-do plus LETTER
+  evidence, and the person sends it themselves.
+- CR-EE-C notify (wizard-packager): the monthly summary should list `reply_unknown` events.
+
+Open questions:
+- REQUEST_DENIED covers classify_reply "denied", which includes "unable to locate your
+  record". The legal-demand skip only applies while the listing is still shown (submitted
+  states), so a correct "no record" plus a clean re-scan ends in REMOVED.
+- COMPLAINT_NOW = every kind except REQUEST_DENIED, AGENT_REFUSED and DEADLINE_MISSED. It
+  goes ahead even inside the BL-IN-10 window, because the spec says "at once" and the
+  person still approves the complaint.
+- statute_ids stay empty until brokers/obstruction_law.yaml (WO-625) exists.
+- Page obstructions are only recorded when a caller passes an Observation. web_form's
+  ChallengeEncountered path does not call `record_sighting` yet (that wiring is a follow-up).
+
 ## CURRENT STATE (2026-11-07 checkpoint, Theo Park) - read this first
 
 Done and committed (not pushed):
