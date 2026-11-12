@@ -511,34 +511,25 @@ These are planning scenarios, not forecasts; we have no sales data yet. Re-run w
 
 | Risk | What could happen | What we do |
 |---|---|---|
-| **Chargebacks** | Older buyers don't recognise the card-statement name and dispute the charge | The merchant of record handles disputes inside its fee (Paddle [cited]); a clear statement name that includes "FREEMYID"; the 14-day renewal reminder; the receipt explains the charge in plain words |
+| **Chargebacks** | Older buyers don't recognise the card-statement name and dispute the charge | Paddle handles disputes inside its fee [cited]; the statement shows Paddle, so the receipt and the 30-day reminder explain the charge in plain words; alarm level 0.65% of transactions |
 | **Refund abuse with offline keys** | Someone buys, copies the key, refunds and keeps using it | The refund webhook adds the key id to a revoked list inside the signed feed; the app then stops getting the full feed and drops to Free. Key ids only, no PII. Key sharing stays on the honour system (D14), with the feed rate-limited per key |
-| **Postage blow-out** | A heavy household uses far more mail than estimated | Fair-use allowances (1.2), top-ups at cost, the printable-letter option, a monthly look at the mail invoice; re-size the allowance after 3 months |
-| **The mail vendor sees personal data** | Breaks "nothing sent to us" if done carelessly | Opt-in mailing, pass-through without storage, vendor named on the transparency page, minimum vendor retention, honest wording (CR-1) |
-| **Subscription law** | State automatic-renewal laws (California's amended law since 1 July 2025) or a revived FTC rule | Our terms already exceed them: 14-day reminder, two-click cancel, pause as an equal option, clear consent to the renewal terms. The FTC's click-to-cancel rule was struck down by the Eighth Circuit on 8 July 2025 [cited], but the FTC still enforces ROSCA and Section 5. Attorney review (D6) before launch |
+| **Postage blow-out** | A heavy household uses far more mail than estimated | Allowances inside the plan (1.2), print-at-home after the allowance, a monthly look at the relay counter and the Lob invoice; re-size the allowance after 3 months |
+| **The mail vendor sees personal data** | Breaks "nothing stored by us" if done carelessly | Opt-in mailing, a transit-only relay with logging off and a qa-security test, recipients only from the signed registry, Lob named publicly, minimum Lob retention (CR-1, OPS 3.3) |
+| **Subscription law** | State automatic-renewal laws (New York, Utah, California, Colorado and others) or a revived FTC rule | 30-day reminder for yearly plans and a yearly reminder for monthly plans, sent by the merchant of record; "Cancel now" on the same screen as pause; separate consent at checkout; two-click cancel. The FTC's click-to-cancel rule was vacated on 8 July 2025 [cited], the FTC restarted rulemaking in March 2026 (SECONDARY), and ROSCA still applies. Attorney review (D6) before launch |
 | **Unauthorised practice of law** | Complaint drafts or the attorney handoff look like legal advice | The person files; the app prepares (E1). The handoff only sends the person's own bundle to an attorney the person chooses; no fee (1.4). Attorney review (D6) |
 | **Broker legal pushback** | Cease-and-desist letters, especially about the obstruction index; a broker blocks our user-agent suffix | Index only after 0.9 and attorney review (E3), facts with evidence only; insurance (4.2); a block becomes an evidence record and a complaint, never an evasion (EVIDENCE_ENGINE.md section 1) |
-| **Competitor price war** | Someone matches $39 or offers free removals | Our costs are low (no staff, no per-user server work), so we can hold price. We compete on local-first, no account, postage included and the evidence trail, not on being cheapest |
+| **Competitor price war** | Someone matches $39, a local-first rival (Redact, Infobreaker) adds a family plan, or Surfshark (Incogni, Optery) bundles removal into its VPN | Our costs are low (no staff, no per-user server work), so we can hold price. We don't chase coupons (that breaks the price lock). We compete on Family, proof, escalation and ease, and never claim to be "the only" |
+| **Processor refuses or drops us** | Paddle or Stripe reads us as identity-theft protection (both ban it) or the mailing feature as physical delivery | Owner gets written approval of the exact description first; always "privacy software"; no separate letter product; fallbacks FastSpring, then Stripe Managed Payments, then plain Stripe for US buyers only (D4) |
+| **Lemon Squeezy wind-down** | A platform folded into Stripe changes under us | Not chosen (D4) |
 | **Open-source forks** | A fork builds its own feed and gives it away | The AGPL allows forks, and they serve the mission. Our edge is the self-healing feed (nightly canaries, daily signed updates, section 7a), which costs real ongoing work to copy. The name and logo are protected by trademark (D7), so a fork can't sell as "Free My ID" |
 | **One-person company** | The owner is the only human; illness or burnout stops payments, signing or support | Write down every money and signing process; a trusted person with sealed access instructions; renewals pause rather than fail if the feed stops |
 | **Conversion stays at the low end** | Conservative scenario | Keep fixed costs lean; work the upgrade triggers (6.2); grow Family and bulk packs |
 
 ---
 
-## 10. Decisions for the owner
+## 10. Decisions
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| **D5** | Final prices | (a) keep $39 / $4.99 / $69 forever; (b) **founding price = the 11-07 prices, locked; standard from 1.0 = $49 / $5.99 / $89**; (c) raise now | **(b).** Keeps the 11-07 decision for every early buyer, prices the postage and evidence work for later buyers, uses no fake urgency |
-| **D4** | Merchant of record | **Paddle** (5% + 50¢, chargebacks and tax included); Lemon Squeezy (same headline fee, extra fees outside the US); Stripe Managed Payments (cheaper on monthly, dearer on yearly); plain Stripe plus a tax service (no merchant of record) | **Paddle.** Cheapest on the yearly plans we steer people to, handles sales tax and disputes [cited]. Before signing up, confirm (not yet checked) that it supports pausing, failed-payment card-update emails, non-renewing prepaid products and discount codes for referrals, all without our own customer accounts |
-| **D3** | Business entity | Single-member LLC in the owner's home state; sell under the owner's own name; later | **LLC, formed during 0.6**, with its own bank account and EIN. It separates the owner's assets from broker legal pushback and is what processors, Apple and Microsoft signing expect. Check with the attorney (D6); this is not legal advice |
-| **L-1** (new) | Lifetime licence | Yes; no | **No.** Offer the two-year prepaid key that never renews instead (1.3) |
-| **L-2** (new) | Launch pricing | Founding price until 1.0; a percentage discount; none | **Founding price until 1.0**, locked for as long as the person stays subscribed. No countdown, and the end date announced plainly |
-| **L-3** (new) | B2B timing | Partner programme now; bulk packs at 1.0 and partners in 1.x; nothing until 1.x | **Self-serve bulk key packs at 1.0; white-label and partner portal in 1.x (D8).** Safety-organisation free keys at 1.0 |
-| **L-4** (new) | Mail allowance and top-ups | Unlimited postage; allowance plus top-up at cost; no mailing | **Plus 10 letters a year, Family 30 shared, top-up 10 for $12 at cost**; revisit after 3 months of real counts. Certified mail not in v1 |
-| **L-5** (new) | Paid ads | Small test; none | **None in v1** (7.1). Revisit with real conversion data |
-| **L-6** (new) | Referral reward | None; 2 months for the referrer and 1 month for the new buyer, capped; cash | **2 months / 1 month, capped at 12 months a year**, paid only after the 30-day refund window |
-| **D17** | Who answers support at paid launch | (as in ROADMAP_TO_1.0) | Agents draft, owner approves at first, shrinking per bar 9. Budget the owner's time as the real support cost |
+All decisions are in the **Decisions** table at the top of this file (DECIDED: Jordan, owner-delegated, 2026-11-11), followed by the owner's personal to-do list. Earlier recommendations in this file that differ from that table are superseded by it.
 
 ---
 
@@ -560,7 +551,7 @@ Costs:
 - Paddle fees: https://www.paddle.com/pricing
 - Lemon Squeezy fees: https://www.lemonsqueezy.com/pricing
 - Stripe and Stripe Managed Payments: https://stripe.com/pricing
-- PostGrid letter and certified prices, Starter cap: https://www.postgrid.com/pricing-print-mail/
+- PostGrid letter and certified prices, Starter cap: https://www.postgrid.com/pricing-print-mail/ (PostGrid publishes no retention terms, so Lob was chosen; OPS 3.1)
 - Lob plans: https://www.lob.com/pricing/print-mail
 - USPS July 2026 prices (Forever stamp 82¢, certified fee $5.55), context only: https://www.letterstream.com/blog/usps-july-2026-postage-rate-increase-what-businesses-need-to-know/
 - Cloudflare Workers: https://developers.cloudflare.com/workers/platform/pricing/ ; R2: https://developers.cloudflare.com/r2/pricing/
@@ -576,3 +567,5 @@ Benchmarks and law:
 - ABA Model Rule 7.2 (page returned 403 to us; *verify with the attorney*): https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_7_2_communications_concerning_a_lawyers_services_specific_rules/
 
 Internal: `docs/ROADMAP.md` section 2; `docs/roadmap/ROADMAP_TO_1.0.md` sections 2, 5, 7a and decisions; `docs/POSITIONING.md`; `docs/marketing/competitor-pricing.md`; branch `integrate/evidence-engine`: `docs/EVIDENCE_ENGINE.md`, `docs/roadmap/LEVERAGE.md`; `brokers/registry.yaml`; `docs/research/AUTOMATION_ROUTES.md`.
+
+Research files (each with its own dated source list), committed with this model: `docs/business/research/COMPETITORS.md`, `MARKET_AND_CUSTOMERS.md`, `CHANNELS.md`, `OPS_PAYMENTS_LEGAL.md`. Lob pricing, retention and SOC 2, Paddle and Stripe acceptable-use policies, Paddle Retain, state automatic-renewal windows, South Carolina LLC fees, insurance and trademark fees, RevenueCat, ChartMogul and Adapty benchmarks, and the local-first rivals are cited there.
