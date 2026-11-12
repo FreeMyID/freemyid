@@ -150,16 +150,21 @@ Method: each vendor's own pricing page, fetched 2026-11-11. Where the vendor pag
 | **OneRep** | $99.96/yr ($8.33/mo) or $14.95 monthly; Pro $191.40/yr (SECONDARY, checked by the source 2026-10-23; OneRep's own page returned 403 to us) | Family (6 people) $180/yr or $27.95 monthly; Family Pro $359.40/yr (SECONDARY) | 317 to 876 sites by plan (SECONDARY) | not stated | not checked |
 | **Permission Slip** | **Free**: opt-out and deletion requests, request tracking. "Permission Slip PLUS" adds automatic opt-outs from 100+ brokers and bulk requests; price not shown | n/a | 100+ brokers on PLUS | **Yes on PLUS**: "concierge requests" where agents fill in complex forms | n/a |
 | **Mozilla Monitor Plus** | **Discontinued**: Mozilla shut it down on 17 Dec 2025. Launch price in 2024 was $8.99/mo billed yearly. The free Mozilla Monitor breach-alert service continues. | n/a | n/a | n/a (it was run with OneRep, which Mozilla ended) | refunds were given to standalone subscribers |
+| **Redact** (local-first) | Premium $95.88/yr or $7.99/mo (2 profiles); Ultimate $179.88/yr (4 profiles); a lifetime option, price not shown | Ultimate covers 4 profiles | not specified | none stated | "runs most removal steps on your device"; email requests go through Redact and Mailgun (COMPETITORS 14) |
+| **Infobreaker** (local-first) | free for non-commercial use (public beta) | n/a | 57 tracked, 3 fully automated | none | "runs 100% locally", no account; macOS and Windows, needs Chrome (COMPETITORS 14) |
+| **Lacuna** (local-first) | $29 one-time | n/a | 25 | none | "100% local"; needs Python, technical users only (COMPETITORS 14) |
 
 **Changes since our 2026-11-07 table:**
 - **Permission Slip, Consumer Reports' free app, now redirects to DeleteMe** ("Permission Slip has joined DeleteMe!"); its free tier remains, with a paid PLUS tier. The page gives no date for the move.
 - **Mozilla Monitor Plus is gone** (shut down 17 Dec 2025), so one well-known mid-price option left the market.
 - Optery Core now says 375+ sites (was 380+). Incogni's monthly Standard price is $15.98.
 - New: OneRep's Family plan covers 6 people for about $180 a year (SECONDARY), the closest match to our 6-person Family.
+- **Local-first rivals exist** (Redact, Infobreaker, Lacuna; research file COMPETITORS section 14). We are not the only tool that runs on your computer.
+- Surfshark Group now owns Incogni and a majority of Optery; DeleteMe bought Block Party and Permission Slip (COMPETITORS section 13).
 
 **What the table tells us (internal, not for publication):**
 1. **Almost every big service uses human staff for its higher tiers** (DeleteMe, Incogni Unlimited, Optery Extended and Ultimate, Privacy Bee Pro and Signature, Permission Slip PLUS). Only EasyOptOuts says it is 100% automated, and it is the cheapest. Staff are why the human tiers cost $149 to $800 a year. Our zero-staff design (bar 9) is what lets us price low and still make a margin.
-2. **Every paid competitor holds your details on its servers** to act for you. Ours runs on your computer. We can state that structural difference only in those literal terms.
+2. **The big brands hold your details on their servers** to act for you, behind an account. Small local-first tools now exist too (Redact, Infobreaker, Lacuna), so "runs on your computer" is no longer unique. **Never say "the only".** What we found no one else combining: a Windows wizard built for older people, AGPL code with a paid signed feed, locally generated legal evidence, mailed letters, and a 6-person household plan under $100.
 3. **Free tiers exist, but they stop short of broker removals.** Optery Free is a report plus self-service tools. Permission Slip's free tier files opt-out and deletion requests to companies; its automatic broker opt-outs are on PLUS. Our Free sends real removal requests to the core set of about 60 people-search and broker sites. Before we say anything like this publicly, re-check both free tiers.
 4. **One-person yearly prices cluster at about $96 to $129** (Incogni, OneRep, DeleteMe), with Optery Core ($39) and EasyOptOuts ($19.99) below. **Families of 5 or 6 pay about $180 to $384** (OneRep, Incogni, DeleteMe, Aura).
 5. **Kanary already lists attorney-general escalation.** So we cannot say "nobody escalates." What we can say, once it ships, is the specific thing: a dated, tamper-evident evidence bundle the person controls, made on their own computer.
