@@ -389,6 +389,37 @@ def _reply_code(plain: str) -> ReplyCode:
     return "unknown"
 
 
+#: WO-625 (Kentucky, Maryland): a broker may satisfy deletion by SUPPRESSION or opt-out. A
+#: reply saying so is the "done" path (confirmed, then verified by a re-scan), never a denial.
+_SUPPRESSED = re.compile(
+    r"\b(?:your|the) (?:record|listing|profile|information|personal information|data|"
+    r"details) (?:has been|have been|was|were|is now|are now|is|are) (?:successfully |now )?"
+    r"(?:suppressed|opted out)\b|"
+    r"\bwe(?: have |'ve )(?:successfully )?(?:suppressed|opted out) your\b|"
+    r"\bsuppressed (?:from|in) (?:our|public|the) (?:search|site|results|database|records)\b",
+    re.IGNORECASE)
+_SUPPRESSION_NEGATED = re.compile(
+    r"\b(?:not|never|unable|cannot|can't|could not|couldn't|won't|will not|has not|"
+    r"hasn't|have not|haven't)\b.{0,40}\b(?:suppress|opt(?:ed)?[- ]?out)", re.IGNORECASE)
+
+
+def reports_suppression(text: str | bytes) -> bool:
+    """Pure: does this reply say the person's data was suppressed or opted out? Hedged or
+    negated wording ("we have not suppressed ...", "if ...") is False. Nothing is logged."""
+    raw = _reply_bytes(text)
+    if raw is None:
+        return False
+    try:
+        plain = _plain_text(raw if _looks_like_message(raw) else b"\n" + raw)
+    except _REPLY_ERRORS:
+        return False
+    for sentence in re.split(r"(?<=[.?!])\s+", plain):
+        if _SUPPRESSED.search(sentence) and not _SUPPRESSION_NEGATED.search(sentence) \
+                and not _HEDGE.search(sentence):
+            return True
+    return False
+
+
 _MESSAGE_HEADERS = frozenset({
     "from", "to", "cc", "subject", "date", "message-id", "content-type", "mime-version",
     "content-transfer-encoding", "received", "return-path", "reply-to", "sender",

@@ -71,7 +71,7 @@ from ..submitters.email import NOT_SENT
 from . import handoff as hmod
 from . import matcher, plugins, tiers
 from . import obstruction as obmod
-from .mail import DATE_SLACK, ReplyScan, asks_for_id, classify_reply
+from .mail import DATE_SLACK, ReplyScan, asks_for_id, classify_reply, reports_suppression
 from .outbox import OutboxError, dev_fixture_base
 
 if TYPE_CHECKING:
@@ -1010,8 +1010,14 @@ class Runner:
             sha = hashlib.sha256(raw).hexdigest()
             new = sha not in known
             code = classify_reply(raw)
+            suppressed = reports_suppression(raw)
+            if suppressed:
+                # KY/MD (WO-625): suppression or opt-out satisfies deletion, so it is the
+                # done path (re-scan verifies), never a denial
+                code = "confirmed"
             if new:
-                self._event(profile, broker.id, "reply_classified", code=code)
+                self._event(profile, broker.id, "reply_classified", code=code,
+                            suppressed=suppressed)
             if code == "denied":
                 self._reply_obstruction(profile, broker, st, "denied", at, vault.get(sha),
                                         agent=agent)
@@ -1065,7 +1071,9 @@ class Runner:
                 surface=surface, kind=kind, at=at,  # type: ignore[arg-type]
                 state=profile.state_of_residence, request_id=req.id if req else None,
                 request_sent_at=req.sent_at if req else None,
-                legal_due_on=end.date() if end else None, evidence_ids=evidence_ids)
+                legal_due_on=end.date() if end else None, evidence_ids=evidence_ids,
+                statute_ids=obmod.statute_ids_for(kind, profile.state_of_residence,
+                                                  surface))
         except ValueError:
             # e.g. no USPS state on file: the obstruction is still logged, PII-free
             self._event(profile, broker.id, "obstruction_unrecorded", kind=kind.value)
@@ -1357,11 +1365,11 @@ class Runner:
             return Todo(
                 profile_id=profile.id, broker_id=broker.id, kind=TodoKind.COMPLAINT,
                 title=f"{broker.name} blocked {profile.label}'s request: file a complaint",
-                body=("The site put up a barrier to a lawful removal request (for example a "
-                      "check that would not go away, a block page, or a demand for an "
-                      "account, a phone call or an ID). Free My ID did not try to get "
-                      "around it. It saved what the site showed as proof. You can report "
-                      "it to your state's consumer protection office with the links below."),
+                body=("Something stopped a removal request (for example a check that "
+                      "would not go away, a block page, or a demand for an account, a phone "
+                      "call or an ID). Free My ID did not try to get around it. It saved "
+                      "what was sent, what stopped it and when. You can report it to your "
+                      "state's consumer protection office with the links below."),
                 links=links, resume_token=f"complaint:{broker.id}")
         return Todo(profile_id=profile.id, broker_id=broker.id, kind=TodoKind.COMPLAINT,
                     title=f"{broker.name} ignored {profile.label}'s requests: file a complaint",

@@ -136,6 +136,8 @@ _ACCOUNT_MARKUP = re.compile(r"<input[^>]+type\s*=\s*[\"']?password", re.IGNOREC
 _ACCOUNT_TEXT = re.compile(r"((sign|log) in to (continue|submit|make|manage)|"
                            r"create an account to|you must (have|create|be logged into) an "
                            r"account|login required|please (sign|log) in)", re.IGNORECASE)
+# PHONE_REQUIRED records only that a call or SMS was demanded. Free My ID never records a
+# phone call (two-party-consent states, WO-625).
 _PHONE_TEXT = re.compile(r"(call (us|our [a-z ]{0,20}line) (at|to)|"
                          r"(we will|we'll) (call|text) you|verify (your )?(phone|mobile) "
                          r"number|sms (code|verification)|enter the (verification )?code we "
@@ -426,6 +428,18 @@ def capture(store: Store, profile_id: str, broker_id: str, surface: Surface,
 # ------------------------------------------------------------------ records
 
 
+def statute_ids_for(kind: ObstructionKind, state: str, surface: str) -> list[str]:
+    """Hook for the law data (brokers/obstruction_law.yaml, WO-625): the statute ids that
+    cover this obstruction in this state. Records state facts only (what was sent, what
+    stopped it, when) and never a legal conclusion, so nothing is hard-coded here: until
+    the law data maps a kind, the list stays empty. Known limits for that data: an express
+    friction rule exists only in CA (11 CCR 7004(a)(5)); agent DELETION rules exist only in
+    CA and RI (elsewhere agents cover opt-out only); no statute names "CAPTCHA"."""
+    del kind, state, surface
+    return []
+
+
+
 def _confidence(kind: ObstructionKind, times: list[datetime]) -> str:
     """Reply and clock kinds at once (the email or the calendar is the proof). Technical
     kinds need a second sighting >= 24h after the first; UNAVAILABLE needs >= 3 sightings
@@ -576,7 +590,9 @@ def record_sighting(store: Store, *, profile_id: str, broker_id: str, state: str
         existing, profile_id=profile_id, broker_id=broker_id, surface=surface,  # type: ignore
         kind=result.kind, at=obs.observed_at, state=state, request_id=request_id,
         vendor=result.vendor, http_status=obs.status, request_sent_at=request_sent_at,
-        legal_due_on=legal_due_on, statute_ids=statute_ids,
+        legal_due_on=legal_due_on,
+        statute_ids=statute_ids if statute_ids is not None
+        else statute_ids_for(result.kind, state, surface),
         evidence_ids=[e.id for e in evs], extra_times=extra)
     save_record(store, rec)
     return Sighting(result, rec, tuple(evs))

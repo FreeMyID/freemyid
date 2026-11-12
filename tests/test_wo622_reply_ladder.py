@@ -294,3 +294,39 @@ def test_a_confirmed_site_never_misses_its_deadline(store):
     _sent(store, p)
     _escalate(_runner(store, T0 + timedelta(days=60)), p, _status(p, state=S.CONFIRMED))
     assert not ob.records(store, p.id, B.id)
+
+
+# ------------------------------------------------------------------ WO-625 legal findings
+
+
+def test_suppression_reply_is_the_done_path_never_a_denial(store):
+    p = _person(store)
+    _sent(store, p)
+    msg = _mail("We were unable to locate your record for deletion. Your information has "
+                "been suppressed from our search results.", T0 + timedelta(days=2))
+    st = _verify(_runner(store, T0 + timedelta(days=3), [msg]), p, _status(p))
+    assert st.state == S.CONFIRMED
+    assert not ob.records(store, p.id, B.id)
+    ev = _events(store, p, "reply_classified")[0]
+    assert ev.detail == {"code": "confirmed", "suppressed": True}
+
+
+def test_reports_suppression_ignores_negated_and_hedged_wording():
+    from freemyid.engine.mail import reports_suppression
+    assert reports_suppression("We have opted out your profile.")
+    assert reports_suppression("Your record is now suppressed.")
+    assert not reports_suppression("Your record has not been suppressed yet.")
+    assert not reports_suppression("If you confirm, your data will be suppressed.")
+    assert not reports_suppression("Your record has been suppressed?")
+    assert not reports_suppression("")
+
+
+def test_records_carry_no_statute_ids_until_the_law_data_maps_them(store):
+    p = _person(store, ConsentBasis.AUTHORIZED_AGENT)
+    _sent(store, p)
+    _verify(_runner(store, T0 + timedelta(days=6),
+                    [_mail("Your request has been denied.", T0 + timedelta(days=5))]),
+            p, _status(p))
+    [rec] = ob.records(store, p.id, B.id)
+    assert rec.kind == K.AGENT_REFUSED and rec.statute_ids == []
+    assert ob.statute_ids_for(K.CAPTCHA_ON_REQUEST, "CA", "optout_form") == []
