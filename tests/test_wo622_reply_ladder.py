@@ -330,3 +330,45 @@ def test_records_carry_no_statute_ids_until_the_law_data_maps_them(store):
     [rec] = ob.records(store, p.id, B.id)
     assert rec.kind == K.AGENT_REFUSED and rec.statute_ids == []
     assert ob.statute_ids_for(K.CAPTCHA_ON_REQUEST, "CA", "optout_form") == []
+
+
+def _request_letter(store, p, req):
+    from freemyid.submitters import base as sbase
+    ev = sbase.evidence(p.id, B.id, EvidenceKind.LETTER, "txt", request_id=req.id,
+                        caption="opt_out letter")
+    return store.save_evidence(ev, b"Subject: fake letter\n\nbody")
+
+
+def test_new_records_list_the_requests_own_evidence_first(store):
+    p = _person(store)
+    req = _sent(store, p)
+    letter = _request_letter(store, p, req)
+    _verify(_runner(store, T0 + timedelta(days=6),
+                    [_mail("Your request has been denied.", T0 + timedelta(days=5))]),
+            p, _status(p))
+    [rec] = ob.records(store, p.id, B.id)
+    reply = next(e for e in store.list_evidence(p.id, B.id)
+                 if e.kind == EvidenceKind.EMAIL_RECEIVED)
+    assert rec.evidence_ids == [letter.id, reply.id]
+
+
+def test_deadline_missed_record_lists_the_request_evidence(store):
+    p = _person(store)
+    req = _sent(store, p)
+    letter = _request_letter(store, p, req)
+    _escalate(_runner(store, T0 + timedelta(days=46)), p,
+              _status(p, level=1, escalated=T0 + timedelta(days=28)))
+    [rec] = ob.records(store, p.id, B.id)
+    assert rec.kind == K.DEADLINE_MISSED and rec.evidence_ids == [letter.id]
+
+
+def test_page_sighting_record_lists_the_request_evidence(store):
+    p = _person(store)
+    req = _sent(store, p, method=Method.WEB_FORM)
+    letter = _request_letter(store, p, req)
+    s = ob.record_sighting(
+        store, profile_id=p.id, broker_id=B.id, state="IL", surface="optout_form",
+        request_id=req.id,
+        observation=ob.Observation(status=403, real_browser=True, observed_at=T0,
+                                   html="<h1>Access denied</h1>", screenshot=b"png"))
+    assert s.record.evidence_ids == [letter.id, *(e.id for e in s.evidence)]

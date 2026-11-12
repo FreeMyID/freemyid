@@ -1071,7 +1071,10 @@ class Runner:
                 surface=surface, kind=kind, at=at,  # type: ignore[arg-type]
                 state=profile.state_of_residence, request_id=req.id if req else None,
                 request_sent_at=req.sent_at if req else None,
-                legal_due_on=end.date() if end else None, evidence_ids=evidence_ids,
+                legal_due_on=end.date() if end else None,
+                evidence_ids=[*obmod.request_evidence_ids(
+                    self.store, profile.id, broker.id, req.id if req else None),
+                    *evidence_ids],
                 statute_ids=obmod.statute_ids_for(kind, profile.state_of_residence,
                                                   surface))
         except ValueError:

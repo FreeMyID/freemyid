@@ -428,6 +428,23 @@ def capture(store: Store, profile_id: str, broker_id: str, surface: Surface,
 # ------------------------------------------------------------------ records
 
 
+#: Evidence of the request itself (what was sent): WO-623 bundles exactly evidence_ids, so
+#: every record lists these first, then its block captures and replies.
+REQUEST_EVIDENCE = frozenset({EvidenceKind.EMAIL_SENT, EvidenceKind.LETTER, EvidenceKind.HTML,
+                              EvidenceKind.SCREENSHOT, EvidenceKind.USER_ATTESTATION,
+                              EvidenceKind.POSTAL_RECEIPT})
+
+
+def request_evidence_ids(store: Store, profile_id: str, broker_id: str,
+                         request_id: str | None) -> list[str]:
+    """Ids of the stored evidence of the request (sent email, letter, form pages, the
+    person's "I sent it"), oldest first. Empty when there is no request."""
+    if not request_id:
+        return []
+    return [e.id for e in store.list_evidence(profile_id, broker_id)
+            if e.request_id == request_id and e.kind in REQUEST_EVIDENCE]
+
+
 def statute_ids_for(kind: ObstructionKind, state: str, surface: str) -> list[str]:
     """Hook for the law data (brokers/obstruction_law.yaml, WO-625): the statute ids that
     cover this obstruction in this state. Records state facts only (what was sent, what
@@ -579,6 +596,7 @@ def record_sighting(store: Store, *, profile_id: str, broker_id: str, state: str
         return Sighting(result)
     if not result.is_obstruction or result.kind is None:
         return Sighting(result)
+    sent_ids = request_evidence_ids(store, profile_id, broker_id, request_id)   # before capture
     evs = capture(store, profile_id, broker_id, surface, obs, result, request_id=request_id)
     existing = find_record(store, profile_id, broker_id, surface, result.kind, request_id)
     extra: list[datetime] = []
@@ -593,7 +611,7 @@ def record_sighting(store: Store, *, profile_id: str, broker_id: str, state: str
         legal_due_on=legal_due_on,
         statute_ids=statute_ids if statute_ids is not None
         else statute_ids_for(result.kind, state, surface),
-        evidence_ids=[e.id for e in evs], extra_times=extra)
+        evidence_ids=[*sent_ids, *(e.id for e in evs)], extra_times=extra)
     save_record(store, rec)
     return Sighting(result, rec, tuple(evs))
 
