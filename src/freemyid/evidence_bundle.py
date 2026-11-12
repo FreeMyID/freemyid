@@ -45,6 +45,8 @@ import logging
 import os
 import re
 import zipfile
+import zlib
+from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -189,9 +191,10 @@ def build_bundle(store: Store, obstruction: ObstructionRecord, evidence: list[Ev
     """Build the hash-chained manifest for one obstruction's evidence.
 
     `evidence` must be exactly `obstruction.evidence_ids` (SEC-EE-4): every item listed
-    there, for the same person and broker, each once, and nothing else. Each file is decrypted and re-hashed; a hash that differs from
-    `Evidence.sha256` fails the build loudly (BundleError), because the stored file no
-    longer matches what was recorded when it was saved.
+    there, for the same person and broker, each once, and nothing else. Each file is
+    decrypted and re-hashed; a hash that differs from `Evidence.sha256` fails the build
+    loudly (BundleError), because the stored file no longer matches what was recorded when
+    it was saved.
 
     `timestamper` is the E2 hook (RFC 3161 over manifest_sha256). Leave it None: no
     network call is made by this module.
@@ -223,12 +226,13 @@ def build_bundle(store: Store, obstruction: ObstructionRecord, evidence: list[Ev
         prev = _link(prev, body)
 
     created = now or utcnow()
-    draft = {"version": 1, "bundle_id": new_id(), "obstruction_id": obstruction.id,
-             "created_at": created, "app_version": __version__, "entries": entries,
-             "chain_head": prev, "timestamp_token": None}
-    m_hash = _manifest_hash(to_jsonable(draft))
-    token = timestamper(m_hash) if timestamper is not None else None
-    manifest = BundleManifest(**{**draft, "manifest_sha256": m_hash, "timestamp_token": token})
+    manifest = BundleManifest(bundle_id=new_id(), obstruction_id=obstruction.id,
+                              created_at=created, app_version=__version__, entries=entries,
+                              chain_head=prev, manifest_sha256="0" * 64, timestamp_token=None)
+    # hash the finished, validated model (not a draft dict), token cleared
+    manifest.manifest_sha256 = _manifest_hash(to_jsonable(manifest))
+    if timestamper is not None:
+        manifest.timestamp_token = timestamper(manifest.manifest_sha256)
     store.log(Event(profile_id=obstruction.profile_id, broker_id=obstruction.broker_id,
                     actor=Actor.ENGINE, action="evidence_bundle_built",
                     detail={"bundle_id": manifest.bundle_id, "obstruction_id": obstruction.id,
@@ -255,14 +259,49 @@ def evidence_filename(seq: int, kind: EvidenceKind | str, relpath: str | None = 
 
 # --------------------------------------------------------------------------- verify
 
+#: SEC-623-4 limits, checked before anything is read.
+MAX_META_BYTES = 4 << 20          # manifest.json, SHA256SUMS.txt
+MAX_MEMBERS = 10_000
+MAX_TOTAL_BYTES = 2 << 30         # all members, uncompressed
+COMPLAINT_DIR = "complaint"       # reserved for WO-624 (the readable complaint)
+#: Folder mode only: files desktop systems drop into folders. Warned about, never BROKEN.
+_JUNK_NAMES = frozenset({".ds_store", "thumbs.db", "desktop.ini"})
+_JUNK_DIRS = ("__MACOSX/",)
+_COMPLAINT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+_ID32 = re.compile(r"^[0-9a-f]{32}$")
+_KIND_RE = re.compile(r"^[a-z_]{1,40}$")
+_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$")
+_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+_S_IFMT, _S_IFLNK = 0o170000, 0o120000
+_ENTRY_FIELDS = frozenset({"seq", "evidence_id", "kind", "created_at", "sha256", "prev_hash"})
+_MANIFEST_FIELDS = frozenset({"version", "bundle_id", "obstruction_id", "created_at",
+                              "app_version", "entries", "chain_head", "manifest_sha256",
+                              "timestamp_token"})
+#: Everything a hostile file can make the standard library raise while we read or hash it.
+_READ_ERRORS = (OSError, EOFError, zipfile.BadZipFile, zlib.error, RuntimeError,
+                NotImplementedError, UnicodeError, ValueError, TypeError, RecursionError,
+                OverflowError, KeyError)
+
+
+def _show(name: str) -> str:
+    """A member name safe to print: repr() when it has control/odd characters."""
+    shown = name if name.isprintable() else repr(name)
+    return shown if len(shown) <= 200 else shown[:197] + "..."
+
+
+def _printable(text: str) -> str:
+    return "".join(ch if ch.isprintable() else "?" for ch in text)
+
 
 @dataclass(frozen=True)
 class Problem:
-    code: str          # manifest_unreadable, manifest_hash, chain, chain_head, order, malformed,
-    #                    file_missing, file_hash, file_duplicate, file_unlisted, sums_mismatch
+    code: str
+    # manifest_unreadable, manifest_hash, manifest_not_canonical, chain, chain_head, order,
+    # malformed, file_missing, file_hash, file_duplicate, file_unlisted, bad_member,
+    # too_large, sums_mismatch, encrypted, internal
     message: str
     position: int | None = None   # index in manifest "entries"; None = the manifest/bundle
-    file: str | None = None
+    file: str | None = None       # already passed through _show()
 
 
 @dataclass
@@ -275,53 +314,166 @@ class VerifyReport:
     timestamp_token_present: bool = False   # present tokens are NOT checked yet (E2)
     first_broken: str | None = None         # plain words: which entry/file broke first
     first_broken_position: int | None = None
+    warnings: list[str] = field(default_factory=list)   # never make a bundle BROKEN
 
     def summary(self) -> str:
         if self.ok:
-            return (f"OK: {self.entries_checked} entries, every file and link matches "
-                    "the manifest.")
-        lines = [f"BROKEN: first problem at {self.first_broken}."]
-        lines += [f"- {p.message}" for p in self.problems]
-        return "\n".join(lines)
+            lines = [(f"OK: {self.entries_checked} entries, every file and link matches "
+                      "the manifest.")]
+        else:
+            lines = [f"BROKEN: first problem at {self.first_broken}."]
+            lines += [f"- {p.message}" for p in self.problems]
+        lines += [f"(note) {w}" for w in self.warnings]
+        return "\n".join(_printable(line) for line in lines)
+
+
+class _TooLarge(Exception):
+    pass
 
 
 class _Source:
-    """Read-only view of a bundle folder or zip, by bundle-relative POSIX name."""
+    """Read-only, size-capped view of a bundle folder or zip by bundle-relative POSIX name.
+
+    `names` holds only safe, allowlisted names (SEC-623-2); everything else becomes a
+    Problem in `problems` (or a warning, for desktop junk in folder mode).
+    """
 
     def __init__(self, path: Path, data: bytes | None = None) -> None:
         self.path = path
         self.zip: zipfile.ZipFile | None = None
+        self.prefix = ""
+        self.names: set[str] = set()
+        self.sizes: dict[str, int] = {}
+        self.problems: list[Problem] = []
+        self.warnings: list[str] = []
         if data is not None or path.is_file():
             self.zip = zipfile.ZipFile(io.BytesIO(data) if data is not None else path)
-            names = [n for n in self.zip.namelist() if not n.endswith("/")]
-            # tolerate one wrapping folder (some tools re-zip a folder)
-            tops = {n.split("/", 1)[0] for n in names}
-            self.prefix = ""
-            if MANIFEST_NAME not in names and len(tops) == 1:
-                top = next(iter(tops))
-                if f"{top}/{MANIFEST_NAME}" in names:
-                    self.prefix = top + "/"
-            self.names = {n[len(self.prefix):] for n in names if n.startswith(self.prefix)}
+            self._scan_zip(self.zip)
         else:
-            self.prefix = ""
-            self.names = {p.relative_to(path).as_posix() for p in path.rglob("*")
-                          if p.is_file()}
+            self._scan_dir(path)
 
-    def read(self, name: str) -> bytes:
+    # ---- structure checks
+    def _bad(self, code: str, raw: str, why: str) -> None:
+        self.problems.append(Problem(code, f"member {_show(raw)}: {why}", file=_show(raw)))
+
+    def _admit(self, raw: str, rel: str, size: int, seen: dict[str, str]) -> None:
+        """Name checks shared by zip and folder mode; `rel` is relative to the bundle."""
+        if "\\" in raw:
+            return self._bad("bad_member", raw, "backslash in the name")
+        if raw.startswith("/") or _DRIVE_RE.match(raw):
+            return self._bad("bad_member", raw, "absolute path")
+        parts = rel.split("/")
+        if any(p in ("", ".", "..") for p in parts) or not raw.isprintable():
+            return self._bad("bad_member", raw, "unsafe path")
+        folded = rel.replace("\\", "/").casefold()
+        if folded in seen:
+            return self._bad("file_duplicate", raw, "the same name appears twice (also "
+                             "counting capital letters), so extractors may show a different "
+                             "copy than the one checked")
+        seen[folded] = rel
+        top_ok = rel in (MANIFEST_NAME, SUMS_NAME, HOWTO_NAME)
+        ev_ok = (len(parts) == 2 and parts[0] == EVIDENCE_DIR and bool(_FILE_RE.match(parts[1])))
+        cp_ok = (len(parts) == 2 and parts[0] == COMPLAINT_DIR
+                 and bool(_COMPLAINT_RE.match(parts[1])))
+        if not (top_ok or ev_ok or cp_ok):
+            return self._bad("file_unlisted", raw, "not a file a bundle may contain")
+        self.names.add(rel)
+        self.sizes[rel] = size
+        return None
+
+    def _scan_zip(self, z: zipfile.ZipFile) -> None:
+        infos = z.infolist()
+        if len(infos) > MAX_MEMBERS:
+            raise _TooLarge(f"the zip has {len(infos)} members (limit {MAX_MEMBERS})")
+        if sum(i.file_size for i in infos) > MAX_TOTAL_BYTES:
+            raise _TooLarge("the zip unpacks to more than 2 GB")
+        raw_names = [i.filename for i in infos]
+        counts = Counter(raw_names)
+        for n in sorted(k for k, c in counts.items() if c > 1):
+            self._bad("file_duplicate", n, "the zip holds two members with this name")
+        # tolerate one wrapping folder (Windows "Send to compressed folder" on the folder)
+        tops = {n.split("/", 1)[0] for n in raw_names}
+        if MANIFEST_NAME not in raw_names and len(tops) == 1:
+            top = next(iter(tops))
+            if f"{top}/{MANIFEST_NAME}" in raw_names and _COMPLAINT_RE.match(top):
+                self.prefix = top + "/"
+        seen: dict[str, str] = {}
+        for i in infos:
+            n = i.filename
+            if (i.external_attr >> 16) & _S_IFMT == _S_IFLNK:
+                self._bad("bad_member", n, "symbolic link")
+                continue
+            rel = n.removeprefix(self.prefix)
+            if n.endswith("/"):
+                if rel in ("", EVIDENCE_DIR + "/", COMPLAINT_DIR + "/"):
+                    continue
+                self._bad("file_unlisted", n, "not a folder a bundle may contain")
+                continue
+            if counts[n] > 1:
+                continue   # already reported; never pick one copy to check
+            self._admit(n, rel, i.file_size, seen)
+
+    def _scan_dir(self, root: Path) -> None:
+        seen: dict[str, str] = {}
+        count = total = 0
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            base = Path(dirpath)
+            for d in list(dirnames):
+                rel = (base / d).relative_to(root).as_posix()
+                if (base / d).is_symlink():
+                    self._bad("bad_member", rel, "symbolic link")
+                    dirnames.remove(d)
+                elif rel + "/" in _JUNK_DIRS:
+                    self.warnings.append(f"ignored system folder {_show(rel)}/")
+                    dirnames.remove(d)
+            for f in filenames:
+                full = base / f
+                rel = full.relative_to(root).as_posix()
+                if f.casefold() in _JUNK_NAMES:
+                    self.warnings.append(f"ignored system file {_show(rel)}")
+                    continue
+                if full.is_symlink():
+                    self._bad("bad_member", rel, "symbolic link")
+                    continue
+                count += 1
+                size = full.stat().st_size
+                total += size
+                if count > MAX_MEMBERS:
+                    raise _TooLarge(f"the folder has more than {MAX_MEMBERS} files")
+                if total > MAX_TOTAL_BYTES:
+                    raise _TooLarge("the folder holds more than 2 GB")
+                self._admit(rel, rel, size, seen)
+
+    # ---- reads (callers catch _READ_ERRORS and _TooLarge)
+    def read_meta(self, name: str) -> bytes:
+        """Small text members only (manifest, sums), capped before reading."""
+        if name not in self.names:
+            raise KeyError(name)
+        if self.sizes[name] > MAX_META_BYTES:
+            raise _TooLarge(f"{name} is larger than {MAX_META_BYTES >> 20} MB")
         if self.zip is not None:
-            return self.zip.read(self.prefix + name)
-        return (self.path / name).read_bytes()
+            with self.zip.open(self.prefix + name) as f:
+                data = f.read(MAX_META_BYTES + 1)
+        else:
+            with open(self.path / name, "rb") as f:
+                data = f.read(MAX_META_BYTES + 1)
+        if len(data) > MAX_META_BYTES:
+            raise _TooLarge(f"{name} is larger than {MAX_META_BYTES >> 20} MB")
+        return data
 
     def sha(self, name: str) -> str:
         h = hashlib.sha256()
+        seen = 0
         if self.zip is not None:
-            with self.zip.open(self.prefix + name) as f:
-                for chunk in iter(lambda: f.read(1 << 20), b""):
-                    h.update(chunk)
+            ctx = self.zip.open(self.prefix + name)
         else:
-            with open(self.path / name, "rb") as f:
-                for chunk in iter(lambda: f.read(1 << 20), b""):
-                    h.update(chunk)
+            ctx = open(self.path / name, "rb")  # noqa: SIM115
+        with ctx as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                seen += len(chunk)
+                if seen > MAX_TOTAL_BYTES:
+                    raise _TooLarge(f"{name} unpacks to more than 2 GB")
+                h.update(chunk)
         return h.hexdigest()
 
     def close(self) -> None:
@@ -331,63 +483,121 @@ class _Source:
 
 def _entry_label(pos: int, e: Any, fname: str | None) -> str:
     seq = e.get("seq") if isinstance(e, dict) else None
-    s = f"entry {pos}" + (f" (seq {seq})" if seq is not None and seq != pos else "")
-    return s + (f", file {fname}" if fname else "")
+    shown = seq if isinstance(seq, int) and not isinstance(seq, bool) else None
+    s = f"entry {pos}" + (f" (seq {shown})" if shown is not None and shown != pos else "")
+    return s + (f", file {_show(fname)}" if fname else "")
+
+
+def _is_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _hex64(v: Any) -> bool:
+    return isinstance(v, str) and bool(_HEX64.match(v))
+
+
+def _entry_ok(e: Any) -> bool:
+    """Field types checked BEFORE anything is hashed (SEC-623-1)."""
+    return (isinstance(e, dict) and set(e) == _ENTRY_FIELDS and _is_int(e["seq"])
+            and 0 <= e["seq"] < 10**6
+            and isinstance(e["evidence_id"], str) and bool(_ID32.match(e["evidence_id"]))
+            and isinstance(e["kind"], str) and bool(_KIND_RE.match(e["kind"]))
+            and isinstance(e["created_at"], str) and bool(_TS_RE.match(e["created_at"]))
+            and _hex64(e["sha256"]) and _hex64(e["prev_hash"]))
+
+
+def _manifest_shape_problems(m: dict[str, Any]) -> list[Problem]:
+    out: list[Problem] = []
+    if set(m) != _MANIFEST_FIELDS:
+        out.append(Problem("malformed", "manifest.json has missing or unexpected fields"))
+    if m.get("version") != 1 or not _is_int(m.get("version")):
+        out.append(Problem("malformed", "unknown bundle version"))
+    for k in ("bundle_id", "obstruction_id"):
+        if not (isinstance(m.get(k), str) and _ID32.match(m[k])):
+            out.append(Problem("malformed", f"manifest field {k} is not a valid id"))
+    for k in ("chain_head", "manifest_sha256"):
+        if not _hex64(m.get(k)):
+            out.append(Problem("malformed", f"manifest field {k} is not a sha256"))
+    if not (isinstance(m.get("created_at"), str) and _TS_RE.match(m["created_at"])):
+        out.append(Problem("malformed", "manifest field created_at is not a UTC time"))
+    av = m.get("app_version")
+    if not (isinstance(av, str) and av.isprintable() and 0 < len(av) <= 64):
+        out.append(Problem("malformed", "manifest field app_version is not a version"))
+    tok = m.get("timestamp_token")
+    if tok is not None and not (isinstance(tok, str) and len(tok) <= 65536):
+        out.append(Problem("malformed", "manifest field timestamp_token is not text"))
+    return out
+
+
+Sha = Callable[[str], str]
 
 
 def _check_manifest(m: dict[str, Any], files: dict[int, list[str]] | None,
-                    src: _Source | None) -> tuple[list[Problem], dict[int, str], int]:
-    """Chain, order and (when `src` is given) file checks on a raw manifest dict."""
-    problems: list[Problem] = []
+                    sha: Sha | None) -> tuple[list[Problem], dict[int, str], int]:
+    """Shape, chain, order and (when `sha` is given) file checks on a raw manifest dict.
+    Never raises on hostile values: every hash input is type-checked first."""
+    problems = _manifest_shape_problems(m)
     labels: dict[int, str] = {}
-    if m.get("version") != 1:
-        problems.append(Problem("malformed", f"unknown bundle version {m.get('version')!r}"))
-    if not (isinstance(m.get("manifest_sha256"), str)
-            and m["manifest_sha256"] == _manifest_hash(m)):
+    try:
+        good_hash = (_hex64(m.get("manifest_sha256"))
+                     and m["manifest_sha256"] == _manifest_hash(m))
+    except _READ_ERRORS:
+        good_hash = False
+    if not good_hash:
         problems.append(Problem("manifest_hash", "manifest.json was changed after the bundle "
                                 "was built (manifest_sha256 does not match)."))
     entries = m.get("entries")
     if not isinstance(entries, list) or not entries:
         problems.append(Problem("malformed", "manifest has no entries list"))
         return problems, labels, 0
+    if len(entries) > 4096:
+        problems.append(Problem("too_large", f"manifest lists {len(entries)} entries "
+                                "(limit 4096)"))
+        return problems, labels, 0
     n = len(entries)
-    need = {"seq", "evidence_id", "kind", "created_at", "sha256", "prev_hash"}
     links: list[str | None] = []       # link(i), None when entry i is malformed
     seqs: list[Any] = []
     for pos, e in enumerate(entries):
-        ok = isinstance(e, dict) and set(e) == need and isinstance(e.get("prev_hash"), str)
-        seq = e.get("seq") if isinstance(e, dict) else None
+        ok = _entry_ok(e)
+        seq = e["seq"] if ok else None
         seqs.append(seq)
-        cands = files.get(seq, []) if (files is not None and isinstance(seq, int)) else []
+        cands = files.get(seq, []) if (files is not None and seq is not None) else []
         fname = cands[0] if len(cands) == 1 else None
         labels[pos] = _entry_label(pos, e, fname)
         if not ok:
             problems.append(Problem("malformed", f"{labels[pos]}: entry fields are wrong",
-                                    pos, fname))
+                                    pos, _show(fname) if fname else None))
             links.append(None)
             continue
         links.append(_link(e["prev_hash"], {k: v for k, v in e.items() if k != "prev_hash"}))
         if seq != pos:
             problems.append(Problem("order", f"{labels[pos]}: expected seq {pos}, found "
-                                    f"{seq!r} (an entry was moved, removed or added)",
-                                    pos, fname))
-        if src is None:
+                                    f"{seq} (an entry was moved, removed or added)",
+                                    pos, _show(fname) if fname else None))
+        if sha is None:
             continue
         if not cands:
             problems.append(Problem("file_missing", f"{labels[pos]}: its evidence file is "
                                     "missing", pos))
         elif len(cands) > 1:
             problems.append(Problem("file_duplicate", f"{labels[pos]}: more than one file "
-                                    f"has seq {seq}: {', '.join(cands)}", pos))
+                                    f"has seq {seq}: {', '.join(map(_show, cands))}", pos))
         else:
             in_name = _FILE_RE.match(cands[0].rsplit("/", 1)[-1])
-            if in_name and in_name.group(2) != e.get("kind"):
+            if in_name and in_name.group(2) != e["kind"]:
                 problems.append(Problem("file_hash", f"{labels[pos]}: file kind does not "
-                                        "match the manifest", pos, cands[0]))
-            elif src.sha(cands[0]) != e.get("sha256"):
-                problems.append(Problem("file_hash", f"{labels[pos]}: the file's sha256 does "
-                                        "not match the manifest (the file was changed)",
-                                        pos, cands[0]))
+                                        "match the manifest", pos, _show(cands[0])))
+                continue
+            try:
+                digest: str | None = sha(cands[0])
+                why = "the file's sha256 does not match the manifest (the file was changed)"
+            except _TooLarge as exc:
+                digest, why = None, f"too large to check ({exc})"
+            except _READ_ERRORS as exc:
+                digest, why = None, f"the file cannot be read ({type(exc).__name__})"
+            if digest != e["sha256"]:
+                problems.append(Problem("file_hash", f"{labels[pos]}: {why}", pos,
+                                        _show(cands[0])))
 
     # Chain links. Slot i < n checks entries[i].prev_hash; slot n checks chain_head.
     def recorded(i: int) -> Any:
@@ -420,43 +630,79 @@ def _check_manifest(m: dict[str, Any], files: dict[int, list[str]] | None,
     return problems, labels, n
 
 
-def _files_by_seq(names: Iterable[str]) -> tuple[dict[int, list[str]], list[str]]:
+def _files_by_seq(names: Iterable[str]) -> dict[int, list[str]]:
     by_seq: dict[int, list[str]] = {}
-    odd: list[str] = []
     for n in sorted(names):
         if not n.startswith(EVIDENCE_DIR + "/"):
             continue
         mt = _FILE_RE.match(n[len(EVIDENCE_DIR) + 1:])
-        if not mt:
-            odd.append(n)
-            continue
-        by_seq.setdefault(int(mt.group(1)), []).append(n)
-    return by_seq, odd
+        if mt:
+            by_seq.setdefault(int(mt.group(1)), []).append(n)
+    return by_seq
+
+
+def _no_dup_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError("duplicate key in manifest.json")
+        out[k] = v
+    return out
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not allowed in manifest.json")
+
+
+def _broken(problem: Problem, where: str) -> VerifyReport:
+    return VerifyReport(ok=False, problems=[problem], first_broken=where)
 
 
 def verify_bundle(dir_or_zip: str | os.PathLike[str], *,
                   passphrase: str | None = None) -> VerifyReport:
     """Re-derive every hash of an exported bundle from its files alone.
 
-    Needs no app key, store or FREEMYID_HOME (standard library only). Checks
-    manifest_sha256, each entry's position, the prev_hash chain and chain_head, each
-    evidence file's sha256, files the manifest does not list, and SHA256SUMS.txt.
-    `first_broken` names the first broken entry (or file, or the manifest). A present
-    timestamp_token is reported but not checked (owner decision E2). An encrypted bundle
-    (export_zip with a passphrase) is decrypted in memory first; it needs `passphrase`.
+    Needs no app key, store or FREEMYID_HOME (standard library only). Checks the member
+    names (allowlist, no duplicates or shadows, no links, SEC-623-2), sizes before reading
+    (SEC-623-4), that manifest.json is exactly canonical JSON (SEC-623-3), manifest_sha256,
+    each entry's position, the prev_hash chain and chain_head, each evidence file's sha256,
+    files the manifest does not list, and SHA256SUMS.txt. `first_broken` names the first
+    broken entry (or file, or the manifest). A present timestamp_token is reported but not
+    checked (owner decision E2). An encrypted bundle (export_zip with a passphrase) is
+    decrypted in memory first; it needs `passphrase`.
+
+    Fail-closed: this never raises on untrusted input (SEC-623-1). Anything unexpected is
+    a BROKEN report.
     """
-    path = Path(dir_or_zip)
+    try:
+        return _verify_path(Path(dir_or_zip), passphrase)
+    except Exception as exc:  # noqa: BLE001 - untrusted input must never raise
+        return _broken(Problem("internal", "the bundle could not be checked "
+                               f"({type(exc).__name__}); treat it as BROKEN"),
+                       "the bundle itself")
+
+
+def _verify_path(path: Path, passphrase: str | None) -> VerifyReport:
     try:
         data = None
         if is_encrypted_bundle(path):
             if passphrase is None:
-                p = Problem("encrypted", "this bundle is encrypted; a passphrase is needed")
-                return VerifyReport(ok=False, problems=[p], first_broken="the bundle itself")
+                return _broken(Problem("encrypted", "this bundle is encrypted; a passphrase "
+                                       "is needed"), "the bundle itself")
+            size = path.stat().st_size
+            if size > MAX_TOTAL_BYTES:
+                return _broken(Problem("too_large", "the encrypted bundle is larger than "
+                                       "2 GB"), "the bundle itself")
             data = decrypt_bundle_bytes(path.read_bytes(), passphrase)
         src = _Source(path, data)
-    except (OSError, zipfile.BadZipFile, BundleError) as exc:
-        p = Problem("manifest_unreadable", f"cannot open the bundle ({type(exc).__name__})")
-        return VerifyReport(ok=False, problems=[p], first_broken="the bundle itself")
+    except BundleError as exc:   # fixed, PII-free messages, e.g. a wrong passphrase
+        return _broken(Problem("manifest_unreadable", f"cannot open the bundle: {exc}"),
+                       "the bundle itself")
+    except _TooLarge as exc:
+        return _broken(Problem("too_large", f"too large to check: {exc}"), "the bundle itself")
+    except _READ_ERRORS as exc:
+        return _broken(Problem("manifest_unreadable", "cannot open the bundle "
+                               f"({type(exc).__name__})"), "the bundle itself")
     try:
         return _verify(src)
     finally:
@@ -464,58 +710,87 @@ def verify_bundle(dir_or_zip: str | os.PathLike[str], *,
 
 
 def _verify(src: _Source) -> VerifyReport:
+    problems: list[Problem] = list(src.problems)
     try:
-        m = json.loads(src.read(MANIFEST_NAME).decode("utf-8"))
+        raw = src.read_meta(MANIFEST_NAME)
+        m = json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dup_keys,
+                       parse_constant=_reject_constant)
         if not isinstance(m, dict):
             raise TypeError("not an object")
-    except (KeyError, OSError, TypeError, ValueError) as exc:
-        p = Problem("manifest_unreadable", f"manifest.json is missing or unreadable "
-                    f"({type(exc).__name__})", file=MANIFEST_NAME)
-        return VerifyReport(ok=False, problems=[p], first_broken=MANIFEST_NAME)
-    files, odd = _files_by_seq(src.names)
-    problems, labels, n = _check_manifest(m, files, src)
-    listed = {e["seq"] for e in m.get("entries") or [] if isinstance(e, dict)
-              and isinstance(e.get("seq"), int)}
+    except _TooLarge as exc:
+        problems.insert(0, Problem("too_large", f"too large to check: {exc}",
+                                   file=MANIFEST_NAME))
+        return VerifyReport(ok=False, problems=problems, first_broken=MANIFEST_NAME,
+                            warnings=src.warnings)
+    except _READ_ERRORS as exc:
+        problems.insert(0, Problem("manifest_unreadable", "manifest.json is missing or "
+                                   f"unreadable ({type(exc).__name__})", file=MANIFEST_NAME))
+        return VerifyReport(ok=False, problems=problems, first_broken=MANIFEST_NAME,
+                            warnings=src.warnings)
+    try:
+        canonical_ok = raw == canonical(m) + b"\n"
+    except _READ_ERRORS:
+        canonical_ok = False
+    if not canonical_ok:
+        problems.append(Problem("manifest_not_canonical", "manifest.json is not in the exact "
+                                "form the app writes (it was edited or rewritten)",
+                                file=MANIFEST_NAME))
+    files = _files_by_seq(src.names)
+    entry_problems, labels, n = _check_manifest(m, files, src.sha)
+    problems += entry_problems
+    entries = m.get("entries") if isinstance(m.get("entries"), list) else []
+    listed = {e["seq"] for e in entries if _entry_ok(e)}
     for seq in sorted(set(files) - listed):
         for f in files[seq]:
-            problems.append(Problem("file_unlisted", f"file {f} is not in the manifest "
-                                    "(an entry was removed, or a file was added)", file=f))
-    for f in odd:
-        problems.append(Problem("file_unlisted", f"file {f} is not in the manifest", file=f))
-    if SUMS_NAME in src.names:
-        try:
-            sums = _parse_sums(src.read(SUMS_NAME).decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            sums = None
-        if sums is None:
-            problems.append(Problem("sums_mismatch", f"{SUMS_NAME} is unreadable",
-                                    file=SUMS_NAME))
-        else:
-            for name, digest in sorted(sums.items()):
-                if name not in src.names:
-                    problems.append(Problem("sums_mismatch", f"{SUMS_NAME} names a file that "
-                                            f"is not in the bundle: {name}", file=SUMS_NAME))
-                elif src.sha(name) != digest:
-                    problems.append(Problem("sums_mismatch", f"{SUMS_NAME}: the line for "
-                                            f"{name} does not match the file (one of the two "
-                                            "was changed)", file=name))
+            problems.append(Problem("file_unlisted", f"file {_show(f)} is not in the manifest "
+                                    "(an entry was removed, or a file was added)",
+                                    file=_show(f)))
+    problems += _check_sums(src)
 
     report = VerifyReport(ok=not problems, problems=problems, entries_checked=n,
-                          bundle_id=m.get("bundle_id") if isinstance(m.get("bundle_id"), str)
-                          else None,
-                          obstruction_id=m.get("obstruction_id")
-                          if isinstance(m.get("obstruction_id"), str) else None,
-                          timestamp_token_present=bool(m.get("timestamp_token")))
+                          bundle_id=m["bundle_id"] if isinstance(m.get("bundle_id"), str)
+                          and _ID32.match(m["bundle_id"]) else None,
+                          obstruction_id=m["obstruction_id"]
+                          if isinstance(m.get("obstruction_id"), str)
+                          and _ID32.match(m["obstruction_id"]) else None,
+                          timestamp_token_present=bool(m.get("timestamp_token")),
+                          warnings=src.warnings)
     if problems:
         at_entry = [p for p in problems if p.position is not None]
         if at_entry:
-            first = min(at_entry, key=lambda p: p.position)  # type: ignore[arg-type,return-value]
-            report.first_broken_position = first.position
-            report.first_broken = labels.get(first.position, f"entry {first.position}")  # type: ignore[arg-type]
+            first = min(at_entry, key=lambda p: p.position or 0)
+            pos = first.position or 0
+            report.first_broken_position = pos
+            report.first_broken = labels.get(pos, f"entry {pos}")
         else:
-            first = problems[0]
-            report.first_broken = first.file or MANIFEST_NAME
+            report.first_broken = problems[0].file or MANIFEST_NAME
     return report
+
+
+def _check_sums(src: _Source) -> list[Problem]:
+    if SUMS_NAME not in src.names:
+        return []
+    try:
+        sums = _parse_sums(src.read_meta(SUMS_NAME).decode("utf-8"))
+    except _TooLarge as exc:
+        return [Problem("too_large", f"too large to check: {exc}", file=SUMS_NAME)]
+    except _READ_ERRORS:
+        return [Problem("sums_mismatch", f"{SUMS_NAME} is unreadable", file=SUMS_NAME)]
+    out: list[Problem] = []
+    for name, digest in sorted(sums.items()):
+        if name not in src.names:
+            out.append(Problem("sums_mismatch", f"{SUMS_NAME} names a file that is not in "
+                               f"the bundle: {_show(name)}", file=SUMS_NAME))
+            continue
+        try:
+            same = src.sha(name) == digest
+        except (_TooLarge, *_READ_ERRORS):
+            same = False
+        if not same:
+            out.append(Problem("sums_mismatch", f"{SUMS_NAME}: the line for {_show(name)} "
+                               "does not match the file (one of the two was changed)",
+                               file=_show(name)))
+    return out
 
 
 def _parse_sums(text: str) -> dict[str, str]:
@@ -524,7 +799,7 @@ def _parse_sums(text: str) -> dict[str, str]:
         if not line.strip() or line.startswith("#"):
             continue
         digest, _, name = line.partition("  ")
-        if not _HEX64.match(digest) or not name:
+        if not _HEX64.match(digest) or not name or name.strip() in out:
             raise ValueError("bad line")
         out[name.strip()] = digest
     return out
@@ -616,7 +891,8 @@ FOR TECHNICAL REVIEWERS: CHECKING THE CHAIN (format version 1)
 
 def export_zip(store: Store, manifest: BundleManifest, dest: str | os.PathLike[str], *,
                evidence: list[Evidence] | None = None,
-               passphrase: str | None = None) -> Path:
+               passphrase: str | None = None,
+               obstruction: ObstructionRecord | None = None) -> Path:
     """Write the bundle zip: manifest.json, SHA256SUMS.txt, HOW_TO_VERIFY.txt and the
     decrypted evidence files named `evidence/<seq>_<kind><ext>`.
 
@@ -643,6 +919,9 @@ def export_zip(store: Store, manifest: BundleManifest, dest: str | os.PathLike[s
       still decrypted personal data once opened, so it is not a substitute for care.
     The zip is built in memory; no staging copy touches the disk, and a failed write
     removes the partial file.
+
+    Pass `obstruction` (the send screen always should) to refuse a manifest whose
+    obstruction id or evidence ids differ from that record.
     """
     dest = Path(dest)
     raw = to_jsonable(manifest)
@@ -651,6 +930,10 @@ def export_zip(store: Store, manifest: BundleManifest, dest: str | os.PathLike[s
         raise BundleError(f"bundle {manifest.bundle_id}: manifest does not verify "
                           f"({', '.join(sorted({p.code for p in problems}))})")
     want = {en.evidence_id for en in manifest.entries}
+    if obstruction is not None and (manifest.obstruction_id != obstruction.id
+                                    or want != set(obstruction.evidence_ids)):
+        raise BundleError(f"bundle {manifest.bundle_id}: does not match obstruction "
+                          f"{obstruction.id} (its id or evidence_ids differ)")
     if evidence is not None:
         rows = {e.id: e for e in evidence if e.id in want}
     else:
@@ -786,17 +1069,31 @@ def decrypt_bundle(src: str | os.PathLike[str], passphrase: str,
 
 def _main(argv: list[str] | None = None) -> int:
     """`python -m freemyid.evidence_bundle verify <bundle.zip|folder>` (asks for the
-    passphrase of an encrypted bundle), or `... decrypt <bundle.enc> <out.zip>`."""
+    passphrase of an encrypted bundle), or `... decrypt <bundle.enc> <out.zip>`.
+    Exits non-zero with a one-line message, never a traceback (SEC-623-1)."""
+    import sys
+    try:
+        return _cli(sys.argv[1:] if argv is None else argv)
+    except KeyboardInterrupt:
+        print("stopped", file=sys.stderr)
+        return 130
+    except Exception as exc:  # noqa: BLE001 - a person runs this; no tracebacks
+        msg = str(exc) if isinstance(exc, BundleError) else type(exc).__name__
+        print(f"cannot check the bundle: {_printable(msg)}", file=sys.stderr)
+        return 1
+
+
+def _cli(args: list[str]) -> int:
     import getpass
     import sys
-    args = sys.argv[1:] if argv is None else argv
     if len(args) == 3 and args[0] == "decrypt":
         try:
             decrypt_bundle(args[1], getpass.getpass("Bundle passphrase: "), args[2])
         except (BundleError, OSError) as exc:
-            print(f"cannot decrypt: {exc}", file=sys.stderr)
+            msg = str(exc) if isinstance(exc, BundleError) else type(exc).__name__
+            print(f"cannot decrypt: {_printable(msg)}", file=sys.stderr)
             return 1
-        print(f"wrote {args[2]}")
+        print(f"wrote {_show(args[2])}")
         return 0
     if len(args) != 2 or args[0] != "verify":
         print("usage: python -m freemyid.evidence_bundle verify <bundle.zip|folder>\n"
