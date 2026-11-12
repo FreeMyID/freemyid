@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PII = ("Jane", "Testperson", "Springfield", "217-555", "jane.testperson@example.com",
        "Evergreen")
 T0 = datetime(2026, 10, 1, 9, 30, 0, 123456, tzinfo=UTC)
+HOWTO_V1_SHA256 = "80a47b1df457d1d28c51dcf2a6d5659fd1c613a1d24095f98754ea44e9854ea9"
 
 
 def _save(store, pid, bid, kind, body, *, at, request_id=None, ext="txt"):
@@ -619,10 +620,43 @@ def test_symlink_member_is_broken(built, tmp_path):
     assert not r.ok and "bad_member" in {p.code for p in r.problems}
 
 
-def test_reserved_complaint_folder_is_allowed(built, tmp_path):
-    ok = _rebuild(built["zip"], tmp_path / "c.zip",
-                  [("complaint/", b""), ("complaint/complaint.txt", b"Dear regulator")])
-    assert eb.verify_bundle(ok).ok
+def test_complaint_folder_is_refused_until_it_is_hashed(built, tmp_path):
+    """SEC-623-6: complaint/ stays reserved for WO-624; until its files are manifest
+    entries, an unhashed complaint file never passes as OK."""
+    bad = _rebuild(built["zip"], tmp_path / "c.zip",
+                   [("complaint/", b""), ("complaint/complaint.txt", b"Dear regulator")])
+    r = eb.verify_bundle(bad)
+    assert not r.ok
+    assert {p.code for p in r.problems} == {"file_unlisted"}
+
+
+def test_how_to_verify_must_match_the_manifest(built):
+    d = built["dir"]
+    howto = (d / eb.HOWTO_NAME).read_bytes()
+    assert eb.verify_bundle(d).ok
+    (d / eb.HOWTO_NAME).write_bytes(howto.replace(b"\r\n", b"\n"))   # line endings only
+    r = eb.verify_bundle(d)
+    assert not r.ok and "howto_mismatch" in {p.code for p in r.problems}
+    (d / eb.HOWTO_NAME).unlink()
+    r = eb.verify_bundle(d)
+    assert not r.ok and r.first_broken == eb.HOWTO_NAME
+
+
+def test_howto_text_is_frozen_for_version_1(built):
+    """verify rebuilds HOW_TO_VERIFY.txt from the manifest: the template is part of the
+    format, so this pins its hash for a fixed input. Changing the text needs a new bundle
+    version (and this golden value)."""
+    b = eb._howto_bytes("0" * 32, "2026-01-01T00:00:00.000000Z", "0.0.0", False, None)
+    assert b.count(b"\r\n") > 50 and b"\n" not in b.replace(b"\r\n", b"")
+    assert hashlib.sha256(b).hexdigest() == HOWTO_V1_SHA256
+
+
+def test_zip_junk_gets_a_mac_hint(built, tmp_path):
+    bad = _rebuild(built["zip"], tmp_path / "m.zip",
+                   [("__MACOSX/", b""), ("__MACOSX/._manifest.json", b"\x00"),
+                    (".DS_Store", b"\x00")])
+    r = eb.verify_bundle(bad)
+    assert not r.ok and "re-zipped on a Mac" in r.summary()
 
 
 def test_too_many_members_refused_before_reading(built, tmp_path, monkeypatch):
