@@ -287,6 +287,34 @@ Known risks to review before shipping (for Marcus):
 - Optional all-sites access for GPC is a large grant. Keep the rule validator
   (`validate_gpc_rules`) strict: one rule, one header, no redirect, no block.
 
+Reviewed by Marcus Webb (qa-security), 2026-11-13, pairing and form help
+(`tests/test_extension_link_review.py`, `tests/test_extension_background_js.py`, the last test
+in `tests/test_extension_fill_browser.py`):
+
+- Fixed: the bridge answers at most 6 fill plans a minute and 30 an hour (`FILL_LIMITS`, then
+  `busy`), so a paired extension that asks broker after broker cannot collect the person's
+  details in one go (EXT-R1). It still gets whatever those brokers' listings show over time:
+  the app cannot see which tab asked, so a compromised extension stays a serious risk. Store
+  publishing must protect the signing keys.
+- Fixed: the boxes to fill come from the content script's own scan, never from
+  `data-freemyid-field` attributes the page wrote (EXT-R2); the scan reports the host it ran on
+  and the background refuses a fill when that is no longer the broker the person clicked for
+  (EXT-R8); the launcher script is never written from a bad developer id and quotes its paths
+  (EXT-R3); the bridge drops a connection that does not send its request within 10 seconds
+  (EXT-R4); non-ASCII secrets and codes are refused instead of crashing (EXT-R5); "Remove me"
+  clicks during a run are run straight after it (EXT-R6).
+- Open: **filling is disclosing.** A page can read what is in its boxes the moment they are
+  filled, before anyone presses Send. "You check the form and press the site's button" is about
+  the request, not about privacy: the values the app allowed for that broker reach that broker
+  at the click. With no confirmed listing there, that is the name and the removal mailbox (plus
+  city and state when the broker asks for them).
+- Open: a hostile listed page can make the banner transparent or cover it (it sits in the
+  page) and trick a click on **Fill in the form for me**. The worst result is the bullet above,
+  for that same broker. Offering form help only in the popup would close it.
+- Open: after a crash `bridge.json` can name a port the app no longer holds. Another account on
+  the same computer could listen there and get the host's request (form layout, no personal
+  details) and answer with a fake plan of short text. The app removes the file on a clean exit.
+
 ## 6. Global Privacy Control (stub, off by default)
 
 Global Privacy Control (GPC) is a browser signal that says "do not sell or share my
