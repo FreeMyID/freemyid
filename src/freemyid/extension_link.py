@@ -29,8 +29,11 @@ import logging
 import os
 import re
 import secrets
+import shlex
 import sys
 import threading
+import time
+from collections import deque
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -54,11 +57,17 @@ MAX_PAIRED = 8                 # browsers / profiles one person may connect
 MAX_INBOX = 50                 # removal requests waiting at most (a page cannot flood us)
 MAX_BRIDGE_BODY = 128 * 1024
 BRIDGE_TIMEOUT_S = 8.0
+# A connection that has not sent its whole request by then is dropped, so a local process that
+# opens connections and sends nothing cannot hold the bridge's threads (review EXT-R4).
+BRIDGE_READ_TIMEOUT_S = 10.0
+# Fill plans per (window in seconds, most allowed). A person fills one form per click; a paired
+# extension that asks for broker after broker is walking the person's details (review EXT-R1).
+FILL_LIMITS: tuple[tuple[float, int], ...] = ((60.0, 6), (3600.0, 30))
 
 # chrome-extension://<32 letters a-p>/  (Chrome, Edge)   or   firefox:<add-on id>
 ORIGIN_RE = re.compile(r"chrome-extension://[a-p]{32}/|firefox:[A-Za-z0-9@._-]{3,80}")
 BROKER_ID_RE = re.compile(r"[a-z0-9_]{1,64}")
-CODE_RE = re.compile(r"\d{6}")
+CODE_RE = re.compile(r"[0-9]{6}")   # ASCII only: \d would also take other scripts' digits
 
 # Most urgent first: what the banner should react to when several people share a computer.
 URGENCY = ("reappeared", "found", "needs_human", "error", "awaiting_verification", "submitted",
@@ -153,7 +162,10 @@ def confirm_pairing(code: str, now: datetime | None = None) -> str | None:
     pending = pending_pairing(now)
     if pending is None:
         return None
-    if not (isinstance(code, str) and hmac.compare_digest(code.strip(), pending["code"])):
+    typed = code.strip() if isinstance(code, str) else ""
+    # Bytes, not str: compare_digest raises on non-ASCII text (review EXT-R5).
+    if not (CODE_RE.fullmatch(typed)
+            and hmac.compare_digest(typed.encode("ascii"), pending["code"].encode("ascii"))):
         raw = data.get("pending")
         stored = raw if isinstance(raw, dict) else {}
         attempts = int(stored.get("attempts", 0)) + 1
@@ -410,6 +422,8 @@ class Bridge:
         self.server: ThreadingHTTPServer | None = None
         self.thread: threading.Thread | None = None
         self._inbox_lock = threading.Lock()
+        self._fill_lock = threading.Lock()
+        self._fill_times: deque[float] = deque()
 
     @property
     def port(self) -> int:
@@ -420,6 +434,7 @@ class Bridge:
 
         class Handler(_BridgeHandler):
             owner = bridge
+            timeout = BRIDGE_READ_TIMEOUT_S
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.server.daemon_threads = True
@@ -450,10 +465,25 @@ class Bridge:
 
     # -- handlers (run on the server's threads)
 
+    def _fill_allowed(self) -> bool:
+        """Count one fill plan against FILL_LIMITS. False when a window is already full."""
+        now = time.monotonic()
+        longest = max(w for w, _ in FILL_LIMITS)
+        with self._fill_lock:
+            while self._fill_times and self._fill_times[0] <= now - longest:
+                self._fill_times.popleft()
+            for window, most in FILL_LIMITS:
+                if sum(1 for t in self._fill_times if t > now - window) >= most:
+                    return False
+            self._fill_times.append(now)
+            return True
+
     def fill(self, body: dict[str, Any]) -> dict[str, Any]:
         bid = body.get("broker_id")
         if not isinstance(bid, str) or not BROKER_ID_RE.fullmatch(bid):
             return {"ok": False, "error": "bad_request"}
+        if not self._fill_allowed():
+            return {"ok": False, "error": "busy"}
         st = self.store_factory()
         try:
             plan = plan_fill(st, self.registry_loader(), bid, body.get("controls"))
@@ -470,7 +500,11 @@ class Bridge:
         def job() -> None:
             st = self.store_factory()
             try:
-                process_inbox(st, self.registry_loader(), dry_run=self.dry_run())
+                # Again until the inbox is empty: requests that came in while a run was going
+                # were told "ok" by the branch above and are taken here (review EXT-R6).
+                for _ in range(MAX_INBOX):
+                    if not process_inbox(st, self.registry_loader(), dry_run=self.dry_run()):
+                        break
             except Exception as e:  # noqa: BLE001
                 log.warning("extension removal run failed: %s", type(e).__name__)
             finally:
@@ -514,8 +548,9 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         # fetch always sends one), no secret, or not JSON are all refused before reading.
         if (self.headers.get("Host") != f"127.0.0.1:{o.port}" or self.headers.get("Origin")
                 or self.headers.get("Content-Type") != "application/json"
-                or not hmac.compare_digest(self.headers.get("Authorization", ""),
-                                           f"Bearer {o.token}")):
+                or not hmac.compare_digest(
+                    self.headers.get("Authorization", "").encode("latin-1", "replace"),
+                    f"Bearer {o.token}".encode("ascii"))):
             self._send(403, {"ok": False, "error": "not_allowed"})
             return
         try:
@@ -600,6 +635,7 @@ WINDOWS_KEYS = {"chrome": r"Software\Google\Chrome\NativeMessagingHosts\org.free
                 "edge": r"Software\Microsoft\Edge\NativeMessagingHosts\org.freemyid.host",
                 "firefox": r"Software\Mozilla\NativeMessagingHosts\org.freemyid.host"}
 BROWSERS = ("chrome", "edge", "firefox")
+_CHROME_ID_RE = re.compile(r"[a-p]{32}")
 
 
 def _platform() -> str:
@@ -610,6 +646,9 @@ def _platform() -> str:
 def host_program(chrome_ids: tuple[str, ...]) -> Path:
     """The program the browser starts. A browser passes no arguments of ours, so a small
     launcher fixes the interpreter (and the developer extension ids, when there are any)."""
+    if bad := [i for i in chrome_ids if not _CHROME_ID_RE.fullmatch(i)]:
+        # Checked before anything is written: an id goes into a script (review EXT-R3).
+        raise ValueError(f"{len(bad)} extension id(s) are not 32 letters a to p")
     d = _dir()
     frozen = Path(sys.executable).with_name(
         "freemyid-native-host.exe" if _platform() == "windows" else "freemyid-native-host")
@@ -623,8 +662,9 @@ def host_program(chrome_ids: tuple[str, ...]) -> Path:
                      encoding="utf-8")
     else:
         p = d / "native-host.sh"
-        env = f"FREEMYID_EXTENSION_IDS='{ids}' " if ids else ""
-        p.write_text(f"#!/bin/sh\n{env}exec '{sys.executable}' -m freemyid.native_host \"$@\"\n",
+        env = f"FREEMYID_EXTENSION_IDS={shlex.quote(ids)} " if ids else ""
+        p.write_text(f"#!/bin/sh\n{env}exec {shlex.quote(sys.executable)} -m freemyid.native_host "
+                     '"$@"\n',
                      encoding="utf-8")
         p.chmod(0o700)
     return p
