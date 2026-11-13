@@ -74,11 +74,19 @@ def test_generator_mix_is_realistic():
 
 
 def test_registry_load_and_validate_budget(tmp_path):
+    from freemyid import registry
+
+    def cold(p):
+        registry._memo.clear()          # measure a real parse + validate, not a memo hit
+        return load_registry(p)
     p1, p2 = _write_registry(tmp_path, N), _write_registry(tmp_path, 2 * N)
-    t1 = _secs(lambda: load_registry(p1), tries=2)
+    t1 = _secs(lambda: cold(p1), tries=2)
     assert t1 < 3.0, f"registry load+validate took {t1:.2f}s at {N} brokers"
-    t2 = _secs(lambda: load_registry(p2), tries=2)
+    t2 = _secs(lambda: cold(p2), tries=2)
     assert t2 / t1 < MAX_GROWTH, f"registry load grows {t2 / t1:.1f}x for 2x brokers"
+    first = load_registry(p2)
+    assert _secs(lambda: load_registry(p2), tries=3) < 0.05      # unchanged file: memo hit
+    assert load_registry(p2) is first
 
 
 def test_netpolicy_budget():

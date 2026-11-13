@@ -10,7 +10,15 @@ against the pydantic model + JSON Schema, optionally pinned by sha256, then atom
 swapped in. A failed validation never replaces the working copy.
 If the preferred registry is unreadable or invalid, `load_registry()` falls back to the next
 source (so a bad update never leaves the app with no broker list) and records a warning in
-`load_warnings`. YAML aliases are refused (alias-expansion "billion laughs" protection).
+`load_warnings`. YAML aliases to lists/maps are refused and scalar aliases are capped in
+number and expanded size (alias-expansion "billion laughs" protection).
+
+Memo (roadmap 0.7): a registry file is parsed and validated once per file version, keyed by
+(source, resolved path, mtime_ns, size, inode, ctime_ns). `load_registry()` returns the
+SAME Registry object to every caller while the file is unchanged, so callers must treat it
+as read-only (use `model_copy(update=...)` for a changed copy). Failures are never memoised,
+and the size cap is checked on every call. YAML is parsed with libyaml (CSafeLoader) when
+PyYAML has it, else the pure-Python SafeLoader.
 """
 from __future__ import annotations
 
@@ -18,10 +26,14 @@ import hashlib
 import json
 import logging
 import re
+import threading
 from pathlib import Path
+from typing import Any
 
 import httpx
 import jsonschema
+import jsonschema.exceptions
+import jsonschema.validators
 import yaml
 
 from . import config, paths
@@ -46,6 +58,44 @@ class _NoAliasLoader(yaml.SafeLoader):
             if not isinstance(self.anchors.get(anchor), yaml.ScalarNode):
                 raise yaml.YAMLError("YAML aliases to lists or maps are not allowed in a registry")
         return super().compose_node(parent, index)
+
+
+#: libyaml-backed loader (about 5x faster than SafeLoader at 1,000 brokers), or None.
+_FAST_LOADER: type | None = getattr(yaml, "CSafeLoader", None) \
+    if getattr(yaml, "__with_libyaml__", False) else None
+#: Scalar aliases a registry may use (the real one uses none; a few reuse a source URL).
+MAX_YAML_ALIASES = 10_000
+_ALIAS_ERR = "YAML aliases to lists or maps are not allowed in a registry"
+
+
+def _check_aliases(text: str) -> None:
+    """Event scan before loading (the C composer can't be hooked like `_NoAliasLoader`):
+    refuse aliases to lists/maps, more than MAX_YAML_ALIASES aliases, or aliases that would
+    expand past MAX_REGISTRY_BYTES. A text with no anchor ('&') can hold no valid alias."""
+    if "&" not in text:
+        return
+    anchors: dict[str, int | None] = {}     # anchor -> scalar length, None for list/map
+    n = grown = 0
+    for ev in yaml.parse(text, Loader=_FAST_LOADER or yaml.SafeLoader):
+        if isinstance(ev, yaml.AliasEvent):
+            if ev.anchor not in anchors:
+                raise yaml.YAMLError("YAML alias to an undefined anchor")
+            size = anchors[ev.anchor]
+            if size is None:
+                raise yaml.YAMLError(_ALIAS_ERR)
+            n += 1
+            grown += size
+            if n > MAX_YAML_ALIASES or grown > MAX_REGISTRY_BYTES:
+                raise yaml.YAMLError("too many YAML aliases in a registry")
+        elif isinstance(ev, yaml.ScalarEvent) and ev.anchor:
+            anchors[ev.anchor] = len(ev.value)
+        elif isinstance(ev, yaml.CollectionStartEvent) and ev.anchor:
+            anchors[ev.anchor] = None
+
+
+def _parse_yaml(text: str) -> object:
+    _check_aliases(text)
+    return yaml.load(text, Loader=_FAST_LOADER or _NoAliasLoader)   # both are safe loaders
 
 
 SOURCE_UPDATE, SOURCE_FAMILY, SOURCE_FULL, SOURCE_SAMPLE = "update", "family", "full", "sample"
@@ -116,28 +166,67 @@ def json_schema() -> dict:
     return Registry.model_json_schema()
 
 
+_validator_cache: tuple[str, Any] | None = None     # (schema text, checked validator)
+
+
+def _schema_validator() -> Any:
+    """The JSON Schema validator, checked once per schema text (jsonschema.validate would
+    re-check the schema itself on every call)."""
+    global _validator_cache
+    sp = schema_path()
+    raw = sp.read_text(encoding="utf-8") if sp.exists() else json.dumps(json_schema())
+    if _validator_cache is None or _validator_cache[0] != raw:
+        schema = json.loads(raw)
+        cls = jsonschema.validators.validator_for(schema)
+        cls.check_schema(schema)
+        _validator_cache = (raw, cls(schema))
+    return _validator_cache[1]
+
+
 def validate_text(text: str) -> Registry:
     try:
-        raw = yaml.load(text, Loader=_NoAliasLoader)
+        raw = _parse_yaml(text)
     except yaml.YAMLError as e:
         raise RegistryError(f"registry is not valid YAML: {e}") from e
-    sp = schema_path()
-    schema = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else json_schema()
     try:
-        jsonschema.validate(json.loads(json.dumps(raw, default=str)), schema)
+        err = jsonschema.exceptions.best_match(
+            _schema_validator().iter_errors(json.loads(json.dumps(raw, default=str))))
+        if err is not None:
+            raise err
         return Registry.model_validate(raw)
     except (jsonschema.ValidationError, ValueError) as e:
         raise RegistryError(f"registry failed validation: {e}") from e
 
 
-def _load_file(path: Path) -> Registry:
+_MemoKey = tuple[str, str, int, int, int, int]
+_memo: dict[_MemoKey, Registry] = {}
+_memo_lock = threading.Lock()
+_MEMO_MAX = 4
+
+
+def _load_file(path: Path, source: str = "path") -> Registry:
+    """Read + validate one file, memoised per file version (see the module docstring)."""
     try:
-        if path.stat().st_size > MAX_REGISTRY_BYTES:
+        st = path.stat()
+        if st.st_size > MAX_REGISTRY_BYTES:
             raise RegistryError(f"registry is larger than {MAX_REGISTRY_BYTES} bytes; refusing")
+        key = (source, str(path.resolve()), st.st_mtime_ns, st.st_size, st.st_ino,
+               st.st_ctime_ns)
+        with _memo_lock:
+            hit = _memo.get(key)
+        if hit is not None:
+            return hit
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         raise RegistryError(f"registry could not be read: {e}") from e
-    return validate_text(text)
+    reg = validate_text(text)
+    with _memo_lock:
+        for k in [k for k in _memo if k[:2] == key[:2]]:
+            del _memo[k]                      # an older version of the same file
+        while len(_memo) >= _MEMO_MAX:
+            del _memo[next(iter(_memo))]
+        _memo[key] = reg
+    return reg
 
 
 def load_registry(path: Path | None = None) -> Registry:
@@ -150,7 +239,7 @@ def load_registry(path: Path | None = None) -> Registry:
     cands = _candidates()
     for source, p in cands:
         try:
-            reg = _load_file(p)
+            reg = _load_file(p, source)
         except RegistryError as e:
             msg = f"{source} registry unusable, trying the next one: {e}"
             log.warning(msg)

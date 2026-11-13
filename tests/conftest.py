@@ -397,6 +397,7 @@ def freemyid_env(tmp_path, monkeypatch):
     monkeypatch.setattr(BrowserManager, "persistent_context", _no_real_window)
     from freemyid import registry
     monkeypatch.setattr(registry, "_loaded", None)        # no fallback state across tests
+    monkeypatch.setattr(registry, "_memo", {})            # no memoised registry either
     monkeypatch.setattr(registry, "load_warnings", [])
     if full_registry_path() is None:
         real_full = registry.bundled_full_registry_path
