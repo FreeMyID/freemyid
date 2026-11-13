@@ -11,9 +11,14 @@ Public API (stable; other modules use only this):
     .save_listing(l) / .list_listings(pid, bid=None)
     .save_request(r) / .get_request(id) / .list_requests(pid=None, bid=None, status=None)
     .save_evidence(e, plaintext: bytes) / .read_evidence(e) / .list_evidence(pid, bid=None)
-    .save_todo(t) / .list_todos(pid=None, open_only=True) / .complete_todo(id)
-    .log(event)  (append-only) / .events(pid=None, bid=None, limit=500)
+    .save_todo(t) / .list_todos(pid=None, open_only=True, *, broker_ids=None)
+    .complete_todo(id)
+    .log(event)  (append-only) / .events(pid=None, bid=None, limit=500, *, action=None)
     .transaction()  context manager
+
+Schema changes are additive: `_DDL` (CREATE ... IF NOT EXISTS) runs on every open, so an
+older database gets new indexes the next time it is opened. SCHEMA_VERSION changes only when
+a table or column changes shape.
 """
 from __future__ import annotations
 
@@ -21,7 +26,7 @@ import json
 import re
 import sqlite3
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -84,7 +89,12 @@ CREATE TRIGGER IF NOT EXISTS events_no_replace BEFORE INSERT ON events
 CREATE INDEX IF NOT EXISTS ix_listings_pb ON listings_found(profile_id, broker_id);
 CREATE INDEX IF NOT EXISTS ix_requests_pb ON requests(profile_id, broker_id);
 CREATE INDEX IF NOT EXISTS ix_events_pb ON events(profile_id, broker_id);
+CREATE INDEX IF NOT EXISTS ix_events_pas ON events(profile_id, action, seq);
+CREATE INDEX IF NOT EXISTS ix_todos_pb ON todos(profile_id, broker_id);
 """
+
+# SQLite's default bound-parameter limit is 999 on older builds; stay well under it.
+_IN_CHUNK = 500
 
 
 def _ts(d: datetime | None) -> str | None:
@@ -341,15 +351,28 @@ class Store:
              self._enc("todos", t.id, t)),
         )
 
-    def list_todos(self, pid: str | None = None, open_only: bool = True) -> list[Todo]:
-        q, a = "SELECT id, data FROM todos WHERE 1=1", []
+    def list_todos(self, pid: str | None = None, open_only: bool = True, *,
+                   broker_ids: Iterable[str] | None = None) -> list[Todo]:
+        """To-dos in created_at order. `broker_ids` keeps only those sites' to-dos (read
+        through ix_todos_pb, so only their rows are decrypted); to-dos with no broker never
+        match it. An empty `broker_ids` returns []."""
+        q, a = "SELECT id, data, created_at FROM todos WHERE 1=1", []
         if pid:
             q += " AND profile_id=?"
             a.append(pid)
         if open_only:
             q += " AND done_at IS NULL"
-        q += " ORDER BY created_at"
-        return [self._dec("todos", i, d, Todo) for i, d in self._x(q, tuple(a)).fetchall()]
+        if broker_ids is None:
+            rows = self._x(q + " ORDER BY created_at", tuple(a)).fetchall()
+        else:
+            ids = sorted(set(broker_ids))
+            rows = []
+            for n in range(0, len(ids), _IN_CHUNK):
+                part = ids[n:n + _IN_CHUNK]
+                rows += self._x(f"{q} AND broker_id IN ({','.join('?' * len(part))})",
+                                (*a, *part)).fetchall()
+            rows.sort(key=lambda r: r[2])
+        return [self._dec("todos", i, d, Todo) for i, d, _ in rows]
 
     def complete_todo(self, tid: str) -> Todo | None:
         row = self._x("SELECT data FROM todos WHERE id=?", (tid,)).fetchone()
@@ -370,10 +393,12 @@ class Store:
         )
 
     def events(self, pid: str | None = None, bid: str | None = None,
-               limit: int = 500) -> list[Event]:
+               limit: int = 500, *, action: str | None = None) -> list[Event]:
+        """Newest first. `action` keeps only that event action (with `pid`, read through
+        ix_events_pas, so a rare action is found however many other events came later)."""
         q = "SELECT id, data FROM events WHERE 1=1"
         a: list[str | int] = []
-        for col, val in (("profile_id", pid), ("broker_id", bid)):
+        for col, val in (("profile_id", pid), ("broker_id", bid), ("action", action)):
             if val:
                 q += f" AND {col}=?"
                 a.append(val)
