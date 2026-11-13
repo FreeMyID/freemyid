@@ -50,7 +50,8 @@ def resume_token(todo: Todo) -> str:
 
 
 def _existing_open(store: Store, todo: Todo) -> Todo | None:
-    for t in store.list_todos(todo.profile_id):
+    ids = None if todo.broker_id is None else [todo.broker_id]
+    for t in store.list_todos(todo.profile_id, broker_ids=ids):
         if t.broker_id == todo.broker_id and t.kind == todo.kind and t.request_id == \
                 todo.request_id:
             return t

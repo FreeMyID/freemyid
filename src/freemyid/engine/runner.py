@@ -25,7 +25,7 @@ import logging
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from .. import config as cfgmod
 from ..consent import consent_ok
@@ -70,7 +70,6 @@ from . import matcher, plugins, tiers
 from .mail import DATE_SLACK, ReplyScan
 from .outbox import OutboxError, SendPaced, dev_fixture_base
 from .pacing import RETRY_AFTER, SendPacer, daily_cap
-from .todo_cache import TodoCachingStore
 
 if TYPE_CHECKING:
     from ..storage import Store
@@ -377,8 +376,9 @@ class Runner:
                  browser: BrowserManager | None = None,
                  state_laws: dict[str, StateLaw] | None = None, now: datetime | None = None,
                  cfg: cfgmod.Config | None = None, practice_notices: bool = False) -> None:
-        # roadmap 0.7: list_todos is served from memory for the run (engine/todo_cache.py)
-        self.store: Store = cast("Store", TodoCachingStore(store))
+        # roadmap 0.7: per-site to-do checks use Store.list_todos(broker_ids=...), an index,
+        # so a run reads each site's own to-dos instead of every to-do of the person
+        self.store: Store = store
         self.registry = registry
         self._policy: Any = None      # one NetPolicy per run, built on first use
         #: WO-609: label every notice "Practice run: ..." (run() sets it for dry runs)
@@ -527,8 +527,7 @@ class Runner:
         tcounts: Counter[Tier] = Counter()
         if not self.scan_only:
             self._drop_first(profile)
-        with cast(TodoCachingStore, self.store).cached():
-            presumed = await self._loop(profile, counts, tcounts)
+        presumed = await self._loop(profile, counts, tcounts)
         self.report.per_profile[profile.id] = dict(counts)
         self.report.tiers[profile.id] = dict(tcounts)
         self.report.presumed[profile.id] = presumed
@@ -689,8 +688,8 @@ class Runner:
             # queue the real email, so the letter the person can send stays put
             return st
         tok = assisted.manual_email_token(broker.id)
-        mine = [t for t in self.store.list_todos(profile.id)
-                if t.broker_id == broker.id and t.kind != TodoKind.REVIEW_MATCH]
+        mine = [t for t in self.store.list_todos(profile.id, broker_ids=[broker.id])
+                if t.kind != TodoKind.REVIEW_MATCH]
         manual = [t for t in mine if t.resume_token == tok]
         if not manual or len(manual) != len(mine):
             return st
@@ -811,14 +810,13 @@ class Runner:
 
     def _open_manual_letter(self, profile: Profile, broker: Broker) -> bool:
         tok = assisted.manual_email_token(broker.id)
-        return any(t.broker_id == broker.id and t.resume_token == tok
-                   for t in self.store.list_todos(profile.id))
+        return any(t.resume_token == tok
+                   for t in self.store.list_todos(profile.id, broker_ids=[broker.id]))
 
     def _open_human_todo(self, profile: Profile, broker: Broker) -> bool:
         target = tiers.submit_target(broker, self.registry)
-        ids = {broker.id, target.id}
-        return any(t.broker_id in ids and t.kind != TodoKind.REVIEW_MATCH
-                   for t in self.store.list_todos(profile.id))
+        return any(t.kind != TodoKind.REVIEW_MATCH for t in self.store.list_todos(
+            profile.id, broker_ids={broker.id, target.id}))
 
     def _review_todo(self, profile: Profile, broker: Broker, li: Listing, n: int) -> None:
         review_todo(self.store, profile, broker, li, n)
@@ -984,9 +982,9 @@ class Runner:
 
     def _id_hold(self, profile: Profile, target: Broker) -> bool:
         """An open ID-request to-do pauses every new letter/form to that site."""
-        return any(t.kind == TodoKind.ID_UPLOAD and t.broker_id == target.id
+        return any(t.kind == TodoKind.ID_UPLOAD
                    and (t.resume_token or "").startswith(ID_REQUEST_REASON)
-                   for t in self.store.list_todos(profile.id))
+                   for t in self.store.list_todos(profile.id, broker_ids=[target.id]))
 
     async def _click(self, profile: Profile, broker: Broker, url: str) -> bool:
         from ..netpolicy import host_of
@@ -1180,7 +1178,8 @@ class Runner:
                 profile.id, broker.id, status=RequestStatus.QUEUED_FOR_APPROVAL)):
             return "awaiting_approval"
         tok = assisted.manual_email_token(broker.id) + ":"
-        if any((t.resume_token or "").startswith(tok) for t in self.store.list_todos(profile.id)):
+        if any((t.resume_token or "").startswith(tok)
+               for t in self.store.list_todos(profile.id, broker_ids=[broker.id])):
             return "awaiting_manual_letter"
         return None
 
