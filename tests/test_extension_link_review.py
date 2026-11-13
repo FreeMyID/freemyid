@@ -182,3 +182,20 @@ def test_the_extension_rechecks_boxes_with_the_apps_own_helpers() -> None:
     js = (ROOT / "extension" / "src" / "content" / "assisted-fill.js").read_text(encoding="utf-8")
     block = js.split("const HELPERS = (() => {")[1].split("return { captchaOrHidden, trulyVisible };")[0]
     assert block.strip() == filler._JS_HELPERS.strip()
+
+
+# ------------------------------------- the host checks the form layout before relaying it
+
+@pytest.mark.parametrize("controls", [[{"key": "f0", "value": "typed text"}],
+                                      [{"key": "f0", "label": "x" * 201}],
+                                      [{"key": "f0", "visible": "yes"}]])
+def test_host_refuses_a_bad_layout_without_asking_the_app(controls, monkeypatch) -> None:
+    from freemyid import native_host
+    _pair()
+    asked: list[str] = []
+    monkeypatch.setattr(el, "bridge_call", lambda path, payload, **kw: asked.append(path))
+    reply = native_host.handle_message(
+        {"v": 1, "type": "fill_plan", "id": "3f2c9d1e-0000-4000-8000-000000000009",
+         "broker_id": "fakepeople", "controls": controls}, origin=FF)
+    assert reply["ok"] is False and reply["error"] == "bad_request"
+    assert asked == []
