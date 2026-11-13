@@ -201,12 +201,9 @@ def test_today_page_and_cli_json_budget(store, tmp_path):
     assert t < 3.0, f"status --json took {t:.2f}s at {N} brokers"
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "FINDING (roadmap 0.7): engine/exposure.py _scan_events reads only the newest 5,000 "
-    "events (Store.events has no action filter), so a person's last exposure scan "
-    "disappears from the dashboard once later events pass 5,000. One first run at 2,000 "
-    "brokers writes 7,368. Needs CHANGE REQUEST Store.events(action=...)."))
 def test_latest_exposure_survives_a_big_run(store):
+    """Roadmap 0.7 finding (fixed by Store.events(action=...)): the last exposure scan used
+    to vanish once later events passed 5,000; one first run at 2,000 brokers writes 7,368."""
     from freemyid.models import Actor, Event
     reg = registry_gen.registry(N)
     prof = make_profile()

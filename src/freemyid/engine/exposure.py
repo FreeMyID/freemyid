@@ -770,7 +770,9 @@ def _save(store: Store, res: ExposureResult) -> None:
 
 
 def _scan_events(store: Store, profile_id: str, limit: int = 5000) -> list[Event]:
-    return [ev for ev in store.events(profile_id, limit=limit) if ev.action == EVENT_ACTION]
+    """The person's stored exposure scans, newest first. Filtered by action in the store
+    (an index), so later events of other kinds never push the last scan out of reach."""
+    return store.events(profile_id, limit=limit, action=EVENT_ACTION)
 
 
 def _from_event(store: Store, profile: Profile, ev: Event,
