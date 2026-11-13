@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import string
 import uuid
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -21,6 +22,7 @@ from pydantic import (
     ConfigDict,
     Field,
     HttpUrl,
+    PrivateAttr,
     field_validator,
     model_validator,
 )
@@ -648,15 +650,36 @@ class StateLaw(_Base):
     last_verified: date | None = None
 
 
+class _IdIndex:
+    """Registry.get's id -> position index (not data). Every index compares equal, so a
+    Registry that has served a lookup still equals one that has not."""
+    __slots__ = ("brokers", "n", "pos")
+    __hash__ = None  # type: ignore[assignment]
+
+    def __init__(self) -> None:
+        self.brokers: list[Broker] | None = None    # the list the index was built from
+        self.n = 0
+        self.pos: dict[str, int] = {}
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _IdIndex)
+
+    def build(self, brokers: list[Broker]) -> dict[str, int]:
+        self.brokers, self.n = brokers, len(brokers)
+        self.pos = {b.id: i for i, b in enumerate(brokers)}
+        return self.pos
+
+
 class Registry(_Base):
     version: str
     updated: date
     brokers: list[Broker]
+    _ids: _IdIndex = PrivateAttr(default_factory=_IdIndex)
 
     @model_validator(mode="after")
     def _unique_ids(self) -> Registry:
         ids = [b.id for b in self.brokers]
-        dupes = {i for i in ids if ids.count(i) > 1}
+        dupes = {i for i, n in Counter(ids).items() if n > 1}
         if dupes:
             raise ValueError(f"duplicate broker ids: {sorted(dupes)}")
         known = set(ids)
@@ -668,10 +691,17 @@ class Registry(_Base):
         return self
 
     def get(self, broker_id: str) -> Broker:
-        for b in self.brokers:
-            if b.id == broker_id:
-                return b
-        raise KeyError(broker_id)
+        """The broker with this id, else KeyError. O(1): an id index built on first use and
+        rebuilt when `brokers` is replaced, grows or shrinks, or a hit/miss looks stale
+        (an in-place change), so it always answers what a scan of `brokers` would."""
+        bs, idx = self.brokers, self._ids
+        fresh = idx.brokers is not bs or idx.n != len(bs)
+        i = (idx.build(bs) if fresh else idx.pos).get(broker_id)
+        if not fresh and (i is None or bs[i].id != broker_id):
+            i = idx.build(bs).get(broker_id)
+        if i is None:
+            raise KeyError(broker_id)
+        return bs[i]
 
 
 class StateLawRegistry(_Base):
