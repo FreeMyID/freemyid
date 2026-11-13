@@ -27,8 +27,21 @@ def _norm(host: str) -> str:
 
 
 def _host_ok(host: str, allowed: set[str]) -> bool:
+    """`host` is an allowed entry or a subdomain of one: host == a or host ends with "." + a.
+
+    Walks the host's own suffixes (after each ".") and looks each up in the set, so the cost
+    follows the host's label count, not the allowlist's size (2,000+ broker domains)."""
     host = _norm(host)
-    return bool(host) and any(host == a or host.endswith("." + a) for a in allowed)
+    if not host:
+        return False
+    if host in allowed:
+        return True
+    i = host.find(".")
+    while i != -1:
+        if host[i + 1:] in allowed:
+            return True
+        i = host.find(".", i + 1)
+    return False
 
 
 def _is_loopback(host: str) -> bool:
