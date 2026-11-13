@@ -89,6 +89,7 @@ markers = [
     "browser: needs Playwright Chromium",
     "web_dist: reads the built website web/dist (auto for tests/test_web_*.py; skips if not built)",
     "real_scheduler: touches the real OS scheduler; CI=true only, needs an OS marker",
+    "scale: registry-at-scale time budgets on synthetic 1,000/2,000-broker registries (tests/scale; in the normal suite, deselect with -m 'not scale')",
 ]
 
 [tool.ruff]

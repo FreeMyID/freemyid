@@ -120,12 +120,6 @@ def on_ci() -> bool:
     return os.environ.get("CI", "").strip().lower() == "true"
 
 
-def pytest_configure(config):
-    config.addinivalue_line(
-        "markers", f"{REAL_SCHEDULER}: installs/removes a real scheduled job; runs only with "
-                   "CI=true and needs an OS marker (CR: register in pyproject.toml)")
-
-
 # Tests in tests/test_web_*.py read the built website (web/dist). The Python CI job does not
 # build it, so they are auto-marked web_dist and skip when web/dist is missing; pages.yml runs
 # them right after its build with FREEMYID_REQUIRE_WEB_DIST=1, which turns the skip into a failure.
