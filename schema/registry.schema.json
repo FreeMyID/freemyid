@@ -565,7 +565,8 @@
         "email",
         "postal",
         "phone",
-        "account_required"
+        "account_required",
+        "unknown"
       ],
       "title": "Method",
       "type": "string"

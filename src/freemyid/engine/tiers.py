@@ -8,6 +8,10 @@
     ASSISTED   everything else: the user does it in their own browser with copy buttons
                (or sends the prepared letter themselves when there is no mailbox).
 
+`method: unknown` brokers (listed, no removal route sourced yet) are never actionable: no
+email route, never automatic, so always ASSISTED, where the card says "check this site by
+hand" (submitters/assisted.todo_for). Their tier_reason is `no_email_route`.
+
 `covered_by` brokers never get their own submission: `submit_target` names the parent and
 `tier_for(..., registry=...)` reports the parent's tier.
 
@@ -57,8 +61,14 @@ def browser_automation_allowed(cfg: Config | None) -> bool:
     return bool(getattr(cfg, "browser_automation", True)) if cfg is not None else True
 
 
+def route_known(broker: Broker) -> bool:
+    """False for `method: unknown`: no removal route has been sourced, so nothing is sent,
+    queued, drafted or filled in for this site, whatever else its entry holds."""
+    return broker.method != Method.UNKNOWN
+
+
 def has_email_route(broker: Broker) -> bool:
-    return bool(broker.opt_out_email) and (
+    return route_known(broker) and bool(broker.opt_out_email) and (
         broker.method == Method.EMAIL or Method.EMAIL in broker.alt_methods)
 
 
@@ -84,6 +94,8 @@ def has_real_form(broker: Broker) -> bool:
 
 def _automatic_block(broker: Broker, profile: Profile, cfg: Config | None) -> str | None:
     """First failed automatic check, or None when every check passes."""
+    if not route_known(broker):
+        return "no_route"
     if not has_real_form(broker):
         return "no_form"
     if broker.verification_status != VerificationStatus.VERIFIED:

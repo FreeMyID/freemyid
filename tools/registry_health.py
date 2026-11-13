@@ -7,7 +7,9 @@ Offline (default, no network at all):
   * ERROR: any URL value that is not https, a malformed opt_out_email, a domain listed twice
     in one broker, an unreadable/invalid file;
   * WARN: no source_urls (missing citation), last_verified missing or older than --max-age-days
-    (default 180), the file's `updated` date that old, a domain claimed by two brokers.
+    (default 180), the file's `updated` date that old, a domain claimed by two brokers,
+    `method: unknown` (listed, no removal route sourced yet: users only get a "check by
+    hand" card, so it is research to do, not a broken entry).
 
 Online (--online): one polite HEAD per enabled broker's opt-out page (falls back to a GET whose
 body is never read when HEAD is refused). Every URL, and every redirect hop, must be https and
@@ -133,6 +135,8 @@ def check_offline(path: Path, *, today: date | None = None,
             add(ERROR, bid, "email", f"opt_out_email is not a valid address: {str(email)[:80]}")
         if not b.get("source_urls"):
             add(WARN, bid, "citation", "no source_urls")
+        if b.get("method") == "unknown":
+            add(WARN, bid, "no_route", "method is unknown: no removal route sourced yet")
         lv = b.get("last_verified")
         if not isinstance(lv, date):
             add(WARN, bid, "stale", "no last_verified date")

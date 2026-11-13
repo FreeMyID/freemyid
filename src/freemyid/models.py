@@ -101,6 +101,9 @@ class Method(StrEnum):
     POSTAL = "postal"
     PHONE = "phone"
     ACCOUNT_REQUIRED = "account_required"
+    #: listed; no removal route sourced yet. Never actionable: no form, email or letter;
+    #: the person gets a "check this site by hand" card (engine/tiers.py, assisted.todo_for)
+    UNKNOWN = "unknown"
 
 
 class BrokerCategory(StrEnum):
@@ -628,6 +631,12 @@ class Broker(_Base):
             raise ValueError(f"{self.id}: method=phone requires phone")
         if self.method in (Method.WEB_FORM, Method.ACCOUNT_REQUIRED) and not self.opt_out_url:
             raise ValueError(f"{self.id}: method={self.method} requires opt_out_url")
+        # UNKNOWN needs no route fields; it is not a route, so never an alternative to one
+        if Method.UNKNOWN in self.alt_methods:
+            raise ValueError(f"{self.id}: alt_methods cannot list unknown")
+        if self.method == Method.UNKNOWN and self.alt_methods:
+            raise ValueError(f"{self.id}: method=unknown cannot have alt_methods; "
+                             "make the known route the method")
         return self
 
 

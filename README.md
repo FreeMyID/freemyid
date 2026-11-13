@@ -229,7 +229,7 @@ Most brokers need only a YAML entry. Python is for sites a declarative form can'
   domains: [examplepeople.test]    # every host the opt-out flow touches (feeds the allowlist)
   search_url_pattern: "https://www.examplepeople.test/name/{first}-{last}/{state}"  # only if you've seen the real shape
   opt_out_url: https://www.examplepeople.test/optout
-  method: web_form                 # web_form | email | postal | phone | account_required
+  method: web_form                 # web_form | email | postal | phone | account_required | unknown
   alt_methods: [email]
   opt_out_email: privacy@examplepeople.test
   required_fields: [full_name, listing_url, email]

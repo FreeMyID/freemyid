@@ -24,7 +24,7 @@ The schema also has `verification_status`, `verification_notes`, `last_verified`
 
 ## 4. Choose a submission method
 
-The schema supports `web_form`, `email`, `postal`, `phone`, and `account_required` methods (`schema/registry.schema.json:562-571`). It also defines form steps with actions such as `goto`, `fill`, `click`, `submit`, and `human` (`schema/registry.schema.json:482-500`). Describe only steps that the public instructions support (`schema/registry.schema.json:266-274,482-500`).
+The schema supports `web_form`, `email`, `postal`, `phone`, and `account_required` methods, plus `unknown` for a listed broker whose removal route is not sourced yet (users only get a "check by hand" card; `tools/registry_health.py` warns on it) (`schema/registry.schema.json:562-573`). It also defines form steps with actions such as `goto`, `fill`, `click`, `submit`, and `human` (`schema/registry.schema.json:482-500`). Describe only steps that the public instructions support (`schema/registry.schema.json:266-274,482-500`).
 
 For a custom submitter, the schema exposes an optional `submitter` field in `module:Class` form (`schema/registry.schema.json:390-402`). The schema shows the field shape; for implementation and registration guidance, see [Optional custom submitter](../../README.md#2-optional-custom-submitter).
 

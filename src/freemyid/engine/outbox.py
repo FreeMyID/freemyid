@@ -375,6 +375,8 @@ def queue_email(store, profile: Profile, broker: Broker, listings: list[Listing]
     """
     if not broker.opt_out_email:
         raise OutboxError("broker has no opt-out email address")
+    if broker.method == Method.UNKNOWN:      # listed, no removal route sourced: never mail
+        raise OutboxError("broker has no known removal route")
     now = now or utcnow()
     existing = _open_request(store, profile.id, broker.id, kind, dry_run)
     if existing:
