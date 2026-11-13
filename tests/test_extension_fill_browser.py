@@ -141,3 +141,26 @@ def test_values_are_forgotten_after_one_apply(page) -> None:
     again = page.evaluate(
         "() => window.__ask({type: 'fmid.apply', assignments: [{key: 'f0', value: 'Again'}]})")
     assert again == {"ok": True, "filled": 0, "skipped": 1}
+
+
+def test_a_page_cannot_plant_its_own_box_markers(page) -> None:
+    """EXT-R2 (review 2026-11-13): the boxes to fill come from the extension's own scan, never
+    from data-freemyid-field attributes the page wrote, and the scan says which host it ran on
+    so the background can check it is still the broker the person clicked for (EXT-R8)."""
+    page.reload(wait_until="load")
+    page.add_script_tag(content=SCRIPT)
+    page.evaluate("""() => {
+        const decoy = document.createElement('button');
+        decoy.type = 'button';
+        decoy.textContent = 'decoy';
+        decoy.setAttribute('data-freemyid-field', 'f0');
+        document.body.prepend(decoy);
+    }""")
+    scan = page.evaluate("() => window.__ask({type: 'fmid.scan'})")
+    assert scan["ok"] is True and scan["host"] == "fakepeople.example"
+    first = next(c["key"] for c in scan["controls"] if c["name"] == "first")
+    done = page.evaluate(
+        "(k) => window.__ask({type: 'fmid.apply', assignments: [{key: k, value: 'Jane'}]})", first)
+    assert done == {"ok": True, "filled": 1, "skipped": 0}
+    assert page.evaluate("() => document.querySelector('input[name=first]').value") == "Jane"
+    assert page.evaluate("() => document.querySelector('button').getAttribute('value')") is None

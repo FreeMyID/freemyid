@@ -238,16 +238,25 @@
   }
 
   function scan() {
+    // The same list, in the same order, that scanControls walks. The page can write
+    // data-freemyid-field on any element it likes, so the attribute is only used to check that
+    // the n-th box really got key "f<n>"; a box that did not is left out (review EXT-R2).
+    const boxes = Array.from(document.querySelectorAll("input, select, textarea"));
     const controls = scanControls();
     scanned = new Map();
-    for (const el of document.querySelectorAll("[data-freemyid-field]")) {
-      const key = el.getAttribute("data-freemyid-field") || "";
-      if (KEY.test(key) && !scanned.has(key)) scanned.set(key, /** @type {any} */ (el));
-    }
+    controls.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
+      const el = boxes[i];
+      if (el && c.key === `f${i}` && el.getAttribute("data-freemyid-field") === c.key) {
+        scanned.set(c.key, /** @type {any} */ (el));
+      }
+    });
     clearTimeout(forget);
     forget = setTimeout(() => { scanned = new Map(); }, 60000);
     return {
       ok: true,
+      // Where this scan ran, from the browser's own location: the background checks it is
+      // still the broker the person clicked for before asking the app (review EXT-R8).
+      host: location.hostname.toLowerCase(),
       controls: controls.slice(0, 200).map((/** @type {any} */ c) => ({
         key: c.key, tag: c.tag, type: c.type, name: c.name.slice(0, 200), id: c.id.slice(0, 200),
         label: c.label.slice(0, 200), labelledby: c.labelledby.slice(0, 200),

@@ -111,6 +111,12 @@ async function fillTab(brokerId, tabId) {
   if (!scan?.ok || !Array.isArray(scan.controls) || scan.controls.length === 0) {
     return { ok: false, error: ErrorCode.NO_FORM };
   }
+  // The tab may have moved on since the click (the page can navigate itself). The scan says
+  // where it ran; a form on any other site never gets this broker's details (review EXT-R8).
+  const scannedOn = await lookupHost(typeof scan.host === "string" ? scan.host : "");
+  if (scannedOn === null || scannedOn.id !== brokerId) {
+    return { ok: false, error: ErrorCode.NOT_ALLOWED };
+  }
   const plan = await fillPlan(brokerId, scan.controls);
   if (!plan.ok) return { ok: false, error: plan.error ?? ErrorCode.BAD_REPLY };
   const assignments = Array.isArray(plan.assignments) ? plan.assignments : [];
