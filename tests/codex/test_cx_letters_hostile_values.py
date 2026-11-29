@@ -195,3 +195,9 @@ def test_postal_address_keeps_lines_without_carriage_returns() -> None:
     text = render("postal_letter", **values)
     assert "\r" not in text
     assert "Fake Broker\nPO Box 1\nSpringfield IL 62704" in text
+
+
+def test_postal_letter_addresses_privacy_team_when_broker_has_no_postal_address() -> None:
+    text = render("postal_letter", **_template_values())
+
+    assert text.splitlines()[2:4] == ["Fake Broker", "Attn: Privacy / Opt-Out"]
