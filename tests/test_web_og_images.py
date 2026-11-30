@@ -142,7 +142,11 @@ def test_developer_pages_have_their_own_og_alt_in_pages_yaml() -> None:
 @pytest.mark.skipif(not (DIST / "index.html").is_file(), reason="web/dist not built")
 def test_wo178_step_art_on_how_it_works() -> None:
     doc = (DIST / "how-it-works/index.html").read_text(encoding="utf-8")
-    assert "<script src" not in doc
+    # The step art adds no script. Site-wide AdSense (web/scripts/ads.mjs) is the only script allowed.
+    no_ads = re.sub(r'<script src="[^"]*ads-config\.js"></script>'
+                    r'|<script async src="https://pagead2\.googlesyndication\.com/[^"]*"[^>]*></script>',
+                    "", doc)
+    assert "<script src" not in no_ads and "<script async src" not in no_ads
     for n in ("step-1-who", "step-2-sent", "step-3-checked"):
         assert f'assets/art/{n}-dark.svg" media="(prefers-color-scheme: dark)"' in doc, n
         assert re.search(rf'<img src="[^"]*assets/art/{n}-light\.svg"[^>]*width="320" height="250"[^>]*alt="[^"]+"', doc), n

@@ -6,7 +6,7 @@
 // JSON-LD blocks are data, not scripts, and need no hash. Deterministic.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { adDirectives, isAdPage, markLinks } from "./ads.mjs";
 
 const dist = process.argv[2] || "dist";
@@ -36,7 +36,7 @@ for (const f of htmlFiles(dist)) {
     .split(";").map((d) => d.trim()).filter(Boolean)
     .filter((d) => !/^(script-src|style-src)\b/.test(d));
   // Ad pages (scripts/ads.mjs): Google's ad hosts for scripts, frames and requests; every other page stays strict.
-  const ad = isAdPage(relative(dist, f));
+  const ad = isAdPage(html);
   const ruled = ad
     ? policy.filter((d) => !/^(frame-src|connect-src|img-src)\b/.test(d)).concat(adDirectives(["'self'", ...new Set(inline)].join(" ")))
     : policy.concat([`script-src ${scriptSrc}`, `style-src ${styleSrc}`]);

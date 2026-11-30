@@ -10,6 +10,8 @@ header alone would block the ad code. This script:
 
 Usage: python tools/cloudflare_ads_headers.py            dry run (prints the change, writes nothing)
        python tools/cloudflare_ads_headers.py --apply    save a backup, then PUT the rules
+       add --everywhere for site-wide auto ads (owner, 2026-11-30): one rule on every path with the
+       ad-page header CSP; run again without it to go back to download-page-only ads
        python tools/cloudflare_headers.py --rollback FILE   PUT the rules saved in FILE back
 Idempotent: re-running updates the download rule in place. Token handling as in cloudflare_headers.py.
 """
@@ -20,6 +22,7 @@ import sys
 import time
 
 from cloudflare_headers import CFG, PHASE, ZONE, api, errs
+from cloudflare_headers import CSP as STRICT_CSP
 
 # /download/ and the A/B/C test arm copies /x/<arm>/download/ (free-plan functions only, no regex)
 DOWNLOAD = ('(http.request.uri.path in {"/download" "/download/" "/download/index.html"} or '
@@ -44,13 +47,19 @@ def main() -> None:
     if len(base) != 1:
         sys.exit(f"expected exactly one security-header rule, found {len(base)}; not changing anything")
     base = base[0]
-    base["expression"] = f"not {DOWNLOAD}"
-    ad = copy.deepcopy(base)
-    ad.pop("id", None)
-    ad["description"] = AD_DESC
-    ad["expression"] = DOWNLOAD
-    ad["action_parameters"]["headers"]["Content-Security-Policy"] = {"operation": "set", "value": AD_CSP}
-    new.append(ad)
+    if "--everywhere" in sys.argv:
+        # every page loads AdSense: its meta CSP does the work; the header keeps frame-ancestors etc.
+        base["expression"] = "true"
+        base["action_parameters"]["headers"]["Content-Security-Policy"] = {"operation": "set", "value": AD_CSP}
+    else:
+        base["expression"] = f"not {DOWNLOAD}"
+        base["action_parameters"]["headers"]["Content-Security-Policy"] = {"operation": "set", "value": STRICT_CSP}
+        ad = copy.deepcopy(base)
+        ad.pop("id", None)
+        ad["description"] = AD_DESC
+        ad["expression"] = DOWNLOAD
+        ad["action_parameters"]["headers"]["Content-Security-Policy"] = {"operation": "set", "value": AD_CSP}
+        new.append(ad)
     for r in new:
         hdrs = r["action_parameters"]["headers"]
         print(f"rule: {r.get('description')}\n  when: {r['expression']}\n  CSP: "
