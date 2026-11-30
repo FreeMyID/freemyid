@@ -20,6 +20,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+ADSENSE_SRC = (
+    "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1256414073678403"
+)
+
+
+def _csp(page: Path) -> str:
+    m = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', page.read_text("utf-8"))
+    return m.group(1) if m else ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dist", type=Path)
@@ -35,6 +45,15 @@ def main() -> int:
     kept = []
     for e in errors:
         page, _, msg = e.partition(": ")
+        # Second knowing difference: the download page carries Google AdSense (web/scripts/ads.mjs,
+        # owner decision 2026-11-30). check-site.mjs checks its exact script URL and CSP; here only the
+        # AdSense loader and the ad page's inline-style allowance are let through, nothing else.
+        if re.sub(r"^x/[a-z]+/", "", page) == "download/index.html" and (
+            msg == f"asset from another origin: {ADSENSE_SRC}"
+            or msg == "CSP must not allow unsafe-inline/unsafe-eval"
+            and "unsafe-" not in re.sub(r"style-src [^;]*", "", _csp(a.dist / page))
+        ):
+            continue
         if msg == "inline <script> that is not JSON-LD":
             html = (a.dist / page).read_text(encoding="utf-8")
             if "<astro-island" in html:

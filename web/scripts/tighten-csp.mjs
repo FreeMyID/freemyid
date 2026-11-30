@@ -6,7 +6,8 @@
 // JSON-LD blocks are data, not scripts, and need no hash. Deterministic.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
+import { adDirectives, isAdPage } from "./ads.mjs";
 
 const dist = process.argv[2] || "dist";
 const sha = (s) => `'sha256-${createHash("sha256").update(s, "utf8").digest("base64")}'`;
@@ -33,11 +34,15 @@ for (const f of htmlFiles(dist)) {
   const styleSrc = ["'self'", ...new Set(styles)].join(" ");
   const policy = m[1]
     .split(";").map((d) => d.trim()).filter(Boolean)
-    .filter((d) => !/^(script-src|style-src)\b/.test(d))
-    .concat([`script-src ${scriptSrc}`, `style-src ${styleSrc}`])
-    .join("; ");
+    .filter((d) => !/^(script-src|style-src)\b/.test(d));
+  // Ad pages (scripts/ads.mjs): Google's ad hosts for scripts, frames and requests; every other page stays strict.
+  const ad = isAdPage(relative(dist, f));
+  const ruled = ad
+    ? policy.filter((d) => !/^(frame-src|connect-src|img-src)\b/.test(d)).concat(adDirectives(["'self'", ...new Set(inline)].join(" ")))
+    : policy.concat([`script-src ${scriptSrc}`, `style-src ${styleSrc}`]);
+  const policyText = ruled.join("; ");
   // SEC-66: the policy goes directly after <meta charset>, before any <link>, JSON-LD or other <meta>.
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${policyText}">`;
   const charset = '<meta charset="utf-8">';
   if (!html.includes(charset)) throw new Error(`${f}: no <meta charset="utf-8"> to anchor the CSP after`);
   html = html.replace(m[0], "").replace(charset, charset + meta);
