@@ -148,6 +148,8 @@ for (const f of htmlFiles) {
     const cspScripts = ad ? csp.replace(/style-src [^;]*/, "") : csp;
     if (/unsafe-inline|unsafe-eval/.test(cspScripts)) err(f, "CSP allows unsafe-inline/unsafe-eval");
     if (!ad && /googlesyndication|doubleclick/.test(html)) err(f, "ad code on a page that isn't an ad page (scripts/ads.mjs)");
+    if (ad) for (const [a] of html.matchAll(/<a(?=[\s>])[^>]*>/gi))
+      if (!/\sdata-google-vignette="false"/.test(a)) err(f, `link without data-google-vignette="false" on an ad page: ${a.slice(0, 80)}`);
     for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"])
       if (!csp.includes(d)) err(f, `CSP lacks ${d}`);
     const directives = csp.split(";").map((d) => d.trim().split(/\s+/)).filter((d) => d[0]);

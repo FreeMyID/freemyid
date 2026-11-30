@@ -73,3 +73,12 @@ def test_free_answer_says_the_app_has_no_ads(page: str) -> None:
     text = text_of(built(page))
     assert "The app is free and open source, and it has no ads." in text
     assert "our download page shows ads from Google" in text
+
+
+def test_every_link_on_ad_pages_opts_out_of_vignette_ads() -> None:
+    for page in sorted(DIST.rglob("download/index.html")):
+        links = re.findall(r"<a(?=[\s>])[^>]*>", page.read_text(encoding="utf-8"))
+        assert links, page
+        for link in links:
+            assert 'data-google-vignette="false"' in link, (page, link)
+    assert 'data-google-vignette' not in built("index.html")

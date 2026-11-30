@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { adDirectives, isAdPage } from "./ads.mjs";
+import { adDirectives, isAdPage, markLinks } from "./ads.mjs";
 
 const dist = process.argv[2] || "dist";
 const sha = (s) => `'sha256-${createHash("sha256").update(s, "utf8").digest("base64")}'`;
@@ -46,6 +46,7 @@ for (const f of htmlFiles(dist)) {
   const charset = '<meta charset="utf-8">';
   if (!html.includes(charset)) throw new Error(`${f}: no <meta charset="utf-8"> to anchor the CSP after`);
   html = html.replace(m[0], "").replace(charset, charset + meta);
+  if (ad) html = markLinks(html); // no vignette ads when leaving an ad page (scripts/ads.mjs)
   writeFileSync(f, html);
   changed++;
 }

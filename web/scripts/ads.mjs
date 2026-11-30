@@ -34,3 +34,10 @@ export function adDirectives(scriptSrc) {
     "style-src 'self' 'unsafe-inline'",
   ];
 }
+
+// Google's documented per-link opt-out from vignette (full-screen) ads: data-google-vignette="false" on every
+// link of an ad page, so leaving the download page never pops a full-screen ad
+// (https://support.google.com/adsense/answer/17016693). Anchor (pinned bar) ads have no code opt-out; they are
+// switched off in AdSense > Auto ads > Overlay formats. Never hide ads with CSS (AdSense policy).
+export const markLinks = (html) =>
+  html.replace(/<a(?=[\s>])(?![^>]*\sdata-google-vignette=)/gi, '<a data-google-vignette="false"');
