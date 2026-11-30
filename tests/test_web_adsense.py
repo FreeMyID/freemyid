@@ -66,3 +66,10 @@ def test_ads_txt_and_account_meta() -> None:
 
 def test_old_blanket_no_cookies_footer_claim_is_gone() -> None:
     assert "No tracking, no cookies." not in text_of(built("index.html"))
+
+
+@pytest.mark.parametrize("page", ["index.html", "faq/index.html"])
+def test_free_answer_says_the_app_has_no_ads(page: str) -> None:
+    text = text_of(built(page))
+    assert "The app is free and open source, and it has no ads." in text
+    assert "our download page shows ads from Google" in text
