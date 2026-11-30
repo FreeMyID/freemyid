@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
+import { ADSENSE_SRC, AD_HOSTS, isAdPage } from "./ads.mjs";
 
 const dist = process.argv[2] || "dist";
 // Origin and base path come from site_src/site.yaml (same source as astro.config.mjs and the v2 build).
@@ -142,7 +143,13 @@ for (const f of htmlFiles) {
   else if (!/<head>\s*<meta charset="utf-8">\s*<meta http-equiv="Content-Security-Policy"/.test(html))
     err(f, "CSP meta is not directly after <meta charset> (SEC-66)");
   else {
-    if (/unsafe-inline|unsafe-eval/.test(csp)) err(f, "CSP allows unsafe-inline/unsafe-eval");
+    const ad = isAdPage(f);
+    // Ad pages (scripts/ads.mjs) may allow inline *styles* for the ad slots; scripts never.
+    const cspScripts = ad ? csp.replace(/style-src [^;]*/, "") : csp;
+    if (/unsafe-inline|unsafe-eval/.test(cspScripts)) err(f, "CSP allows unsafe-inline/unsafe-eval");
+    if (!ad && /googlesyndication|doubleclick/.test(html)) err(f, "ad code on a page that isn't an ad page (scripts/ads.mjs)");
+    if (ad) for (const [a] of html.matchAll(/<a(?=[\s>])[^>]*>/gi))
+      if (!/\sdata-google-vignette="false"/.test(a)) err(f, `link without data-google-vignette="false" on an ad page: ${a.slice(0, 80)}`);
     for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"])
       if (!csp.includes(d)) err(f, `CSP lacks ${d}`);
     const directives = csp.split(";").map((d) => d.trim().split(/\s+/)).filter((d) => d[0]);
@@ -150,7 +157,10 @@ for (const f of htmlFiles) {
     // A/B/C test arm copies (dist/x/<arm>/, docs/AB_TEST.md) follow the same rule as the page they copy.
     const want = SCRIPT_PAGES.has(f.replace(/^x\/[a-z]+\//, "")) ? "'self'" : "'none'";
     if (scriptSrc.length !== 1) err(f, `CSP has ${scriptSrc.length} script-src directives (want exactly one)`);
-    else if (scriptSrc[0].length !== 2 || scriptSrc[0][1].toLowerCase() !== want)
+    else if (ad) {
+      if (scriptSrc[0].slice(1).join(" ") !== ["'self'", ...AD_HOSTS].join(" "))
+        err(f, `CSP script-src is "${scriptSrc[0].slice(1).join(" ")}", want 'self' plus the AdSense hosts in scripts/ads.mjs`);
+    } else if (scriptSrc[0].length !== 2 || scriptSrc[0][1].toLowerCase() !== want)
       err(f, `CSP script-src is "${scriptSrc[0].slice(1).join(" ")}", want exactly ${want}`);
     for (const d of directives)
       if (/^script-src-(elem|attr)$/i.test(d[0])) err(f, `CSP has ${d[0]} (it overrides script-src)`);
@@ -177,7 +187,8 @@ for (const f of htmlFiles) {
     // third-party assets: src / srcset / link href must be local
     const ext = (u) => /^\s*(https?:)?\/\//i.test(decodeAttr(u || ""));
     if (ASSET_TAGS.has(t.name) || t.name === "picture") {
-      if (ext(at.get("src"))) err(f, `third-party asset ${at.get("src")}`);
+      const adScript = isAdPage(f) && t.name === "script" && decodeAttr(at.get("src") || "") === ADSENSE_SRC;
+      if (ext(at.get("src")) && !adScript) err(f, `third-party asset ${at.get("src")}`);
       for (const part of (at.get("srcset") || "").split(",")) if (ext(part.trim())) err(f, `third-party asset ${part.trim()}`);
     }
     if (t.name === "link" && !/^canonical$/i.test(at.get("rel") || "") && ext(at.get("href"))) err(f, `third-party <link> ${at.get("href")}`);
