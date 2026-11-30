@@ -1,4 +1,5 @@
-// Google AdSense on the download page only (owner decision 2026-11-30: ads pay for development).
+// Google AdSense auto ads on every page built from Base.astro (owner decision 2026-11-30: ads pay for development;
+// site-wide for a baseline while traffic is low; first it was the download page only).
 // One source of truth for which pages carry ads and what their CSP allows. Used by tighten-csp.mjs
 // (writes the policy) and check-site.mjs (checks it). The app itself has no ads; every other page
 // keeps the strict policy (script-src 'none' or 'self', no third-party requests).
@@ -8,8 +9,9 @@
 export const ADSENSE_CLIENT = "ca-pub-1256414073678403";
 export const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 
-// dist-relative paths of pages that load AdSense (A/B/C arm copies under x/<arm>/ included)
-export const isAdPage = (rel) => rel.replace(/\\/g, "/").replace(/^x\/[a-z]+\//, "") === "download/index.html";
+// A page is an ad page when it loads the AdSense loader (Base.astro `ads` prop, on by default). Redirect stubs
+// and anything not built from Base stay strict.
+export const isAdPage = (html) => html.includes(ADSENSE_SRC);
 
 // Hosts AdSense loads scripts, frames and requests from (Google's AdSense CSP guidance).
 export const AD_HOSTS = [

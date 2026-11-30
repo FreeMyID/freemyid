@@ -143,7 +143,7 @@ for (const f of htmlFiles) {
   else if (!/<head>\s*<meta charset="utf-8">\s*<meta http-equiv="Content-Security-Policy"/.test(html))
     err(f, "CSP meta is not directly after <meta charset> (SEC-66)");
   else {
-    const ad = isAdPage(f);
+    const ad = isAdPage(html);
     // Ad pages (scripts/ads.mjs) may allow inline *styles* for the ad slots; scripts never.
     const cspScripts = ad ? csp.replace(/style-src [^;]*/, "") : csp;
     if (/unsafe-inline|unsafe-eval/.test(cspScripts)) err(f, "CSP allows unsafe-inline/unsafe-eval");
@@ -187,7 +187,7 @@ for (const f of htmlFiles) {
     // third-party assets: src / srcset / link href must be local
     const ext = (u) => /^\s*(https?:)?\/\//i.test(decodeAttr(u || ""));
     if (ASSET_TAGS.has(t.name) || t.name === "picture") {
-      const adScript = isAdPage(f) && t.name === "script" && decodeAttr(at.get("src") || "") === ADSENSE_SRC;
+      const adScript = isAdPage(html) && t.name === "script" && decodeAttr(at.get("src") || "") === ADSENSE_SRC;
       if (ext(at.get("src")) && !adScript) err(f, `third-party asset ${at.get("src")}`);
       for (const part of (at.get("srcset") || "").split(",")) if (ext(part.trim())) err(f, `third-party asset ${part.trim()}`);
     }
