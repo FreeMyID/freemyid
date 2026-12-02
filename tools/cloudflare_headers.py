@@ -73,6 +73,9 @@ def main():
     if len(hits) != 1:
         sys.exit(f"expected exactly one rule setting X-Frame-Options, found {len(hits)}; not changing anything")
     hits[0]["action_parameters"]["headers"]["Content-Security-Policy"] = {"operation": "set", "value": CSP}
+    # Every path except /tools/: the free tools there are served by the owner's tools router with
+    # their own strict CSP, which this rule's "set" would otherwise overwrite (2026-12-01).
+    hits[0]["expression"] = 'not starts_with(http.request.uri.path, "/tools/")'
     for r in old:
         print("existing rule:", r.get("description"), "headers:", sorted(r.get("action_parameters", {}).get("headers", {})))
     if not apply:
