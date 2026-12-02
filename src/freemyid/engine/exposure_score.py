@@ -83,17 +83,22 @@ class SitePoints:
         return self.base + self.extra + self.contact
 
 
+def _count(value: object) -> int:
+    """Ignore missing or invalid counts from older data and injected fetchers."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
+
+
 def site_points(e: ExposureEntry, weighted: bool = True) -> SitePoints | None:
     """None when the site adds nothing (not found, or nothing known)."""
     pct = weight(e.category) if weighted else 100
     if e.match_level == MatchLevel.CONFIRMED:
-        conf = [li for li in e.listings if li.match_level == MatchLevel.CONFIRMED]
+        conf = [li for li in (e.listings or []) if li.match_level == MatchLevel.CONFIRMED]
         n_extra = max(0, min(MAX_EXTRA_PER_SITE, len(conf) - 1))
         contact = any(li.contact_shown for li in conf)
         return SitePoints(entry=e, confirmed=True, base=_w(W_CONFIRMED_SITE, pct),
                           extra=_w(W_EXTRA_LISTING * n_extra, pct), extra_n=n_extra,
                           contact=_w(W_CONTACT, pct) if contact else 0,
-                          relatives=sum(li.relatives_shown for li in conf))
+                          relatives=sum(_count(li.relatives_shown) for li in conf))
     if e.match_level == MatchLevel.POSSIBLE:
         return SitePoints(entry=e, confirmed=False, base=_w(W_POSSIBLE_SITE, pct), extra=0,
                           extra_n=0, contact=0, relatives=0)
@@ -147,6 +152,11 @@ def score_entries(entries: list[ExposureEntry],
         lines.append(ScoreLine(points=0, text=(
             f"{_plural(hand, 'site', 'sites')} could not be checked automatically; open "
             f"{'it' if hand == 1 else 'them'} yourself (not counted)")))
+    uncertain = sum(1 for e in entries if e.status == "found" and e.match_level is None)
+    if uncertain:
+        lines.append(ScoreLine(points=0, text=(
+            f"{_plural(uncertain, 'site may', 'sites may')} show you; please check "
+            "whether the listings are you (not counted yet)")))
     if not lines:
         lines.append(ScoreLine(points=0, text="No listings of you were found on the sites "
                                               "we could check"))
@@ -183,7 +193,8 @@ def drivers(entries: list[ExposureEntry], weighted: bool = True) -> list[ScoreDr
 
 
 def band(score: int, cov: Coverage) -> ScoreBand:
-    if score == 0 and cov.sites_checked == 0 and cov.found == 0 and cov.uncertain == 0:
+    if score == 0 and cov.found == 0 and (
+            cov.sites_checked == 0 or (cov.uncertain > 0 and cov.not_found == 0)):
         return "not_checked"
     if score < BAND_LOW:
         return "none_found"
@@ -200,15 +211,26 @@ def headline(score: int, cov: Coverage) -> str:
     b = band(score, cov)
     if cov.sites_total == 0:
         return "No sites could be searched for you yet, so there is no score yet."
+    if b == "not_checked" and cov.uncertain:
+        out = (f"{_plural(cov.uncertain, 'site may', 'sites may')} show you; please check "
+               "whether the listings are you. There is no score yet.")
+        if cov.check_by_hand:
+            out += (f" {_plural(cov.check_by_hand, 'site was', 'sites were')} not checked, "
+                    "so there may be more.")
+        return out
     if b == "not_checked":
         return ("We could not check any sites automatically, so this score tells you "
                 "nothing yet. Please check the sites listed below by hand.")
     where = (f"on the {_plural(cov.sites_checked, 'site', 'sites')} we could check"
              if cov.sites_checked else "on the sites we could check")
     if b == "none_found":
-        out = f"We found no listings of you {where}."
+        what = "no confirmed listings" if cov.uncertain else "no listings"
+        out = f"We found {what} of you {where}."
     else:
         out = f"Your exposure is {b} {where}."
+    if cov.uncertain:
+        out += (f" {_plural(cov.uncertain, 'site may', 'sites may')} show you; please "
+                "check whether the listings are you.")
     if cov.check_by_hand:
         out += (f" {_plural(cov.check_by_hand, 'site was', 'sites were')} not checked, so "
                 "there may be more.")
