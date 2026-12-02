@@ -4,6 +4,8 @@ Prepared 2026-11-07 at the user's request. Recipient: Morgan Reyes, Claude proje
 
 These are proposals, not work orders or claims that paths are available. Claude chooses priorities, verifies current ownership, and issues WO-1xx assignments with a prepared worktree. Current implementation and delivery states are recorded in the candidate table below; allocation history is in CLAUDE-003. Existing work-order status lines may be stale; CLAUDE-001 and subsequent owner messages take precedence.
 
+Shared lifecycle, ticket fields, icebox handling and vendor coordination: [WORKFLOW.md](WORKFLOW.md).
+
 ## Coordination and reservations
 
 - **Existing Codex delivery:** WO-101 changes `web/src/pages/index.astro`, `web/src/pages/safety/index.astro`, `site_src/data/faq.yaml`, `site_src/templates/pages/home.html`, `site_src/templates/pages/safety.html`, and `tests/test_web_privacy_wording.py`. Delivered for review; do not edit those same paths on another branch without coordinating its base and merge order.
@@ -19,20 +21,32 @@ These are proposals, not work orders or claims that paths are available. Claude 
 | --- | --- | --- | --- | --- |
 | CP-01 | Homepage hero wrapping and alignment | Open WR-53; web-qa handoff | After WO-101 accepted | Queued WO-103 by CLAUDE-002; do not start yet |
 | CP-02 | Checksum copy failure feedback | CopyHash.tsx silently clears success on clipboard rejection | Small independent UI task | WO-104 delivered for review, CODEX-011 |
-| CP-03 | Navigation keyboard and narrow-screen regression coverage | WR-50/51 fixes exist; protect them from regressions | Test-only, after owner overlap check | Allocated to Elena and specialists, owner-numbered WO-0xx |
-| CP-04 | Protection-guide print usability | Existing public guides have print affordances; audit rather than assume defect | Audit first | Allocated to Elena and specialists, owner-numbered WO-0xx |
+| CP-03 | Navigation keyboard and narrow-screen regression coverage | WR-50/51 fixes exist; protect them from regressions | Test-only, after owner overlap check | WO-115 merged locally PR #31; final run passed; owner push pending |
+| CP-04 | Protection-guide print usability | Existing public guides have print affordances; audit rather than assume defect | Audit first | Held by Morgan this wave because in-house may touch the guide template; no active WO |
 | CP-05 | Missing-page recovery regression tests | Existing 404 has home/guide links and noindex | Small independent tests | WO-105 delivered for review, CODEX-012 |
 | CP-06 | Exposure-card review follow-ups | Explicit CLAUDE-001 feedback: hide zero manual count, cap explanations | After WO-005 acceptance | Assigned WO-106, channel session; after PR #10 merges |
-| CP-07 | Printable-summary visual verification | WO-006 covers HTML; physical layout checks remain separate | After WO-006 acceptance | Allocated to Elena and specialists, owner-numbered WO-0xx |
-| CP-08 | v0.2 CLI documentation consistency audit | Current release priority in ROADMAP section 6 | Read-only audit first | Allocated to Elena and specialists, owner-numbered WO-0xx |
-| CP-09 | Families/helper page accessibility audit | Existing helper journey serves older readers | Audit first | Allocated to Elena and specialists, owner-numbered WO-0xx |
+| CP-07 | Printable-summary visual verification | WO-006 covers HTML; physical layout checks remain separate | After WO-006 acceptance | Delivered as WO-116 under option (a); four 320px overflow failures documented; SUM-320 assigned in-house |
+| CP-08 | v0.2 CLI documentation consistency audit | Current release priority in ROADMAP section 6 | Read-only audit first | WO-117 merged locally PR #32; final run passed; owner push pending |
+| CP-09 | Families/helper page accessibility audit | Existing helper journey serves older readers | Audit first | WO-118 merged locally PR #33; final run passed; owner push pending |
 | CP-10 | Safety illustration cleanup | Open WR-55 plus WO-101 source-title follow-up | WO-102, Codex channel session | WO-102 source/visual QA delivered; awaiting WO-101 integration |
 
 | CP-14 | Reconcile developer-page release status copy | release.yaml says v0.2.0 published; developer page still says unreleased | After WO-107 merge; feature-by-feature verification | Delivered in WO-111; 13 targeted tests and build/site/content/Ruff pass |
 | CP-15 | Browser checks for wizard-step accessibility | wizard-packager handoff says wizard pages lack browser checks/keyboard pass | Test-only; fake values | Delivered in WO-112; 183 pass, 4 strict xfails track in-house SEC-98 until its fix |
-| CP-16 | Regression test per-person Protect progress on Today | server/dashboard render per-profile counts, with no two-profile assertion found | Test-only; fake profiles | Proposed; unallocated |
-| CP-17 | Narrow TypeScript hardening for public checklist parser | web/src/lib/protect.ts has `any` at untrusted YAML record/list boundaries despite unknown helper signatures | Audit first; one parser only | Queued as WO-113 after WO-111/112 merge (CLAUDE-012/014) |
+| CP-16 | Regression test per-person Protect progress on Today | server/dashboard render per-profile counts, with no two-profile assertion found | Test-only; fake profiles | Declined in CLAUDE-011; existing QA coverage addresses this case |
+| CP-17 | Narrow TypeScript hardening for public checklist parser | web/src/lib/protect.ts has `any` at untrusted YAML record/list boundaries despite unknown helper signatures | Audit first; one parser only | WO-113 merged locally PR #30; final run passed; owner push pending |
 | CP-18 | Frontend dependency upgrade planning (owner-run) | web-v3/qa-security handoffs identify SEC-67 pnpm audit/Dependabot as open and audit was skipped offline | In-house owner first; Codex may help with compatibility notes after approved versions are supplied | Owner referral; not a vendor implementation assignment |
+| CP-19 | Prior redirect-test idea | Superseded by CLAUDE-021 lane map; candidate is outside CX | — | Withdrawn from active queue; see CX-only proposals CP-24 onward |
+| CP-20 | Prior forced-colors idea | Superseded by CLAUDE-021 lane map; candidate is outside CX | — | Withdrawn from active queue; see CX-only proposals CP-24 onward |
+| CP-21 | Prior app task-card idea | Superseded by CLAUDE-021 lane map; candidate is outside CX | — | Withdrawn from active queue; see CX-only proposals CP-24 onward |
+| CP-22 | Prior address-policy audit | Superseded by CLAUDE-021 lane map; candidate is outside CX | — | Withdrawn from active queue; see CX-only proposals CP-24 onward |
+| CP-23 | Prior profile-label test idea | Superseded by CLAUDE-021 lane map; candidate is outside CX | — | Withdrawn from active queue; see CX-only proposals CP-24 onward |
+| CP-24 | Profile-removal cancellation regression test | CLI asks for confirmation unless `--yes`; cancellation case not found in existing test coverage | New `tests/codex/` test | Proposed; test-only |
+| CP-25 | Invalid report-format regression test | CLI rejects formats before opening store; invalid-format guard not found in tests | New `tests/codex/` test | Proposed; test-only |
+| CP-26 | Local testing guide for developers | CONTRIBUTING has broad commands; CI defines browser and platform-specific behavior | New `docs/dev/` guide | Proposed; cite source lines |
+| CP-27 | Model-to-schema workflow guide | CONTRIBUTING and schema generator describe a generation step without a dedicated developer guide | New `docs/dev/` guide | Proposed; source citations, no schema edits |
+| CP-28 | Developer site testing page | `/developers/` has no test workflow page; local commands and CI detail are split across files | New `/developers/testing/` subpage + CX test | Proposed; no index edit |
+| CP-29 | Developer site scheduling page | Existing developer overview has only a short scheduler excerpt | New `/developers/scheduling/` subpage + CX test | Proposed; scope to supported OSes |
+| CP-30 | Translation review checklist | Spanish UI is planned, but string extraction/catalogue is still an in-house prerequisite | New `docs/i18n/` guide | Proposed conditionally after WO-136 and BL-IN-29 |
 
 Each candidate below is intended to fit one or two vendor sessions. Existing browser tooling must be available; missing browser/assistive-technology checks are reported unverified, never replaced by a claimed pass.
 
@@ -231,3 +245,131 @@ Prepared after WO-103/106 delivery, 2026-11-07. Owner allocation required; all p
 **Deliverable if owner later scopes vendor support:** a reviewable upgrade matrix naming package, current and approved target version, source/advisory, compatibility check and rollback owner. No packages changed by this proposal.
 
 **Collision/dependency:** dependency policy, package installation and security review are in-house-only under `docs/VENDOR.md` and CLAUDE-005. Codex must not edit `package.json`, lockfiles, Dependabot or workflow files, install packages, run network audits or claim packages need updates without owner-approved evidence.
+
+## Prior proposals CP-19 through CP-23 — withdrawn after the lane split
+
+These proposals were drafted before CLAUDE-021 defined the three-team lane split. They include paths outside CX, are retained here for history, and are withdrawn from the active queue. Do not dispatch them. The CX-only suggestions begin at CP-24.
+
+### CP-19 — Check configured legacy redirects in built output (Kai Nakamura, web-builder)
+
+**Evidence:** `site_src/site.yaml:16-21` declares five legacy routes. `web/src/pages/[...old].ts:12-41` maps each route, requires a valid target, and emits a canonical link, noindex, meta refresh, and human-readable link. No test file named for legacy redirects was found. This is a coverage gap, not a reported broken redirect.
+
+**Proposed allowed paths:** new `tests/test_web_legacy_redirects.py`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** build the site and verify each configured legacy route has built output whose target, canonical URL, noindex directive, meta refresh, and fallback link agree with the configured destination. Confirm the response remains static HTML; do not claim HTTP 301/302 behavior or test remote redirects. Use existing build/test fixtures only.
+
+**Collision/dependency:** no overlap with WO-123..126 or current Codex work. Confirm Morgan has no parallel reservation on the legacy route map before issuing a work order. No source edits or route additions.
+
+### CP-20 — Check keyboard focus in forced-colors mode (Amara Okoye, web-designer/accessibility)
+
+**Evidence:** the WO-122 contrast audit (`docs/vendor/web-contrast-audit.md`, CA-6) records Windows forced-colors behavior as unverified and notes focus styling in `web/src/styles/global.css:38-45` uses both an outline and an inner box shadow. This is an unverified browser-mode concern, not a confirmed defect.
+
+**Proposed allowed paths:** new `tests/test_web_forced_colors_focus.py`; `web/src/styles/global.css` only if the test shows the current focus indicator is lost or insufficient; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** first confirm the existing offline browser harness can emulate `forced-colors: active`; exercise representative links and buttons in focus-visible state and check that the indicator uses visible system colors. Make only a narrowly scoped forced-colors CSS adjustment if needed. Report actual Windows high-contrast and assistive-technology behavior as unverified unless tested on Windows.
+
+**Collision/dependency:** no overlap with WO-125 button-variant paths or SUM-320. If the existing harness cannot emulate this mode, report the limitation rather than add tooling.
+
+### CP-21 — Test long task-card text at narrow widths (Felix Grant, app-ui)
+
+**Evidence:** `tests/test_wizard_a11y_browser.py:39-53` seeds an ordinary short task, and its browser sweep covers common wizard pages at narrow widths. `tests/test_wizard_dashboard.py:118-121` covers escaped task-title text but not card layout with long instructions. This suggests a layout coverage gap; no clipping defect is asserted.
+
+**Proposed allowed paths:** new `tests/test_wizard_dashboard_task_card_layout.py`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** with obviously fake long task text, check the Today task card at 320px and 640px in light and dark themes for visible text, no horizontal overflow, keyboard-reachable actions, and applicable 44px targets. Reuse existing browser and fixture support; do not submit requests or use real personal data. Describe 640px as modeled reflow, not Windows zoom validation.
+
+**Collision/dependency:** test-only new path, separate from Hannah's proposed profile-label escaping checks. Do not edit app CSS, `summary_page`, or any summary files during SUM-320.
+
+### CP-22 — Audit how profiles handle multiple current addresses (Ravi Menon, app-features)
+
+**Evidence:** `src/freemyid/models.py:334-337` derives state of residence from the first address marked current. The model tests (`tests/test_models.py:26-33`) cover ordinary residence and address-required cases but do not establish the intended behavior when multiple addresses are marked current. Existing-profile compatibility and intended policy are unknown, so no behavior change is proposed.
+
+**Proposed allowed paths:** new `docs/vendor/current-address-audit.md`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** read-only trace of how current-address flags are created, edited, imported, and consumed by the app. Cite code paths and tests, state whether multiple-current profiles can arise, identify compatibility implications, and ask Morgan to choose a policy before any validator or migration is proposed. No test or product changes.
+
+**Collision/dependency:** no known Copilot path overlap and no summary/style edits. This is an audit only; any model validation, migration, or user-facing correction needs a separate work order and explicit owner policy.
+
+### CP-23 — Test escaping for profile labels on Today (Hannah Cole, test-quality)
+
+**Evidence:** `src/freemyid/wizard/dashboard.py:177-181, 227-231` escapes profile labels in consent notices and Today links. `tests/test_wizard_dashboard.py:118-121` checks task-title escaping and `:139-149` checks outbox release values, but no profile-label case was found. This is a regression-coverage proposal, not a claimed vulnerability.
+
+**Proposed allowed paths:** new `tests/test_wizard_dashboard_profile_escaping.py`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** use a fake profile label containing HTML-sensitive characters, render the Today page and assert escaped text, no injected element, and intact profile/summary links. Use existing store/client fixtures, make no real submissions, and add a consent-notice case only if fixtures support it without changing consent behavior.
+
+**Collision/dependency:** test-only new path, separate from Felix's task-card layout proposal. Does not overlap Copilot reservations or SUM-320. No product edits.
+
+## CX-lane ideas CP-24 through CP-30
+
+Prepared after CLAUDE-021 on 2026-11-08. All candidate files stay inside the Codex lane (`tests/codex/`, `docs/dev/`, `docs/i18n/`, or a new `/developers/` subpage). Each is a proposal only; Morgan must accept it and issue an exact work order before work starts. CP-30 is conditional on the in-house string catalogue.
+
+### CP-24 — Test that declining profile removal keeps the profile (test-quality)
+
+**Evidence:** `src/freemyid/cli.py:550-563` prompts before removing a profile unless `--yes` is used. `tests/test_consent.py:171-204` covers profile selection and removal-related cases but no decline of this confirmation was found. This is a test gap, not a behavior defect.
+
+**Proposed allowed paths:** new `tests/codex/test_cx_profile_remove_cancel.py`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** use a fake profile and the existing CLI runner to answer “no”; assert the command exits calmly, the profile remains, and no dependent data is deleted. Do not test force-removal or consent semantics here. Run the focused suite and Ruff.
+
+**Collision/dependency:** no overlap with WO-127..133 paths or in-house code edits. Confirm how the current CLI prompts before fixing exact expected output.
+
+### CP-25 — Guard invalid report-format handling (test-quality)
+
+**Evidence:** `src/freemyid/cli.py:496-505` validates report formats before opening the store. `tests/test_cli_json_headless.py:163-170` covers successful JSON report output but not the invalid-format branch. This is a coverage proposal.
+
+**Proposed allowed paths:** new `tests/codex/test_cx_report_format_validation.py`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** with a temporary home path, pass an unsupported report format and assert the documented usage exit, a calm error, and no store/report side effect. Do not pin unrelated JSON formatting or report contents. Run focused pytest and Ruff.
+
+**Collision/dependency:** distinct from WO-131's all-read-command JSON contract suite; ensure the new case remains focused on pre-storage input validation.
+
+### CP-26 — Document local test and browser setup for developers (web-builder)
+
+**Evidence:** `CONTRIBUTING.md:28-38` lists broad development commands, while `.github/workflows/build.yml:18-20,37-48,79-83` contains OS-specific and browser-test details. `docs/ROADMAP.md:198` calls for cross-OS end-to-end/accessibility/fuzz coverage. The facts currently require readers to assemble across files.
+
+**Proposed allowed paths:** new `docs/dev/TESTING.md`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** source-cited guide to local pytest/Ruff use, browser prerequisites, relevant test markers and what local runs do not reproduce across operating systems. Do not repeat CONTRIBUTING wholesale or promise that local browser emulation equals Windows/assistive-technology validation. Every claim cites a source line.
+
+**Collision/dependency:** separate from WO-134 architecture and WO-135 broker contribution docs. Do not edit CI or test configuration.
+
+### CP-27 — Explain the model-to-schema generation workflow (web-builder)
+
+**Evidence:** `CONTRIBUTING.md:38` says regenerate schemas after model changes; `tools/gen_schema.py:1-16` writes the checked-in schemas. `docs/CLI.md:323-340` describes `setup --from` consuming the YAML shape. A developer workflow note could connect those steps.
+
+**Proposed allowed paths:** new `docs/dev/SCHEMA_WORKFLOW.md`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** document the current checked-in schema generation/checking steps with citations and a fake, non-secret example. Keep details to the public schema workflow; do not document secret internals or propose changes to models, schema files, generator, CLI, or policy.
+
+**Collision/dependency:** distinct from WO-138's user-facing web schema reference and WO-134's architecture map. Confirm exact generator invocation before a work order is issued.
+
+### CP-28 — Add a developer testing reference page (web-builder)
+
+**Evidence:** the current `/developers/` overview has setup and CLI examples but no dedicated testing page. `CONTRIBUTING.md`, `pyproject.toml`, and the CI workflow hold the source facts in separate places.
+
+**Proposed allowed paths:** new `web/src/pages/developers/testing/index.astro`, new `tests/codex/test_cx_dev_testing_page.py`, and own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** static page with source-cited local test commands and browser prerequisites; test the built output against the current supported Python and command configuration. Build, content check and focused test must pass. No client JavaScript.
+
+**Collision/dependency:** new subpage is separate from WO-137 CLI and WO-138 config pages. Link from `developers/index.astro` is an in-house follow-up because that file is outside CX's new-subpage lane.
+
+### CP-29 — Expand the developer scheduling guide (web-builder)
+
+**Evidence:** `web/src/pages/developers/index.astro` contains a short scheduler excerpt; `src/freemyid/scheduler/` and `docs/CLI.md` contain the implementation/command details. A focused guide can cover deployment patterns without repeating the command reference.
+
+**Proposed allowed paths:** new `web/src/pages/developers/scheduling/index.astro`, new `tests/codex/test_cx_dev_scheduling_page.py`, and own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** source-cited static guide limited to supported scheduler behavior and OS-specific install/status/remove steps. Do not imply Windows or package-manager support unless current source confirms it. Build, content check and focused test pass; no client JavaScript.
+
+**Collision/dependency:** separate from WO-137's CLI reference if limited to operating-system scheduling patterns. Link from the existing developers index only in a later in-house work order.
+
+### CP-30 — Prepare a translation review checklist (app-ui; conditional)
+
+**Evidence:** `docs/ROADMAP.md:70,208` lists Spanish UI in v0.5. WO-136 is tasked with the first string inventory and glossary, while the IN lane owns the actual i18n catalogue extraction (BL-IN-29).
+
+**Proposed allowed paths:** new `docs/i18n/TRANSLATION_REVIEW.md`; own worktree `VENDOR_STATUS.md`.
+
+**Deliverable:** after WO-136 and BL-IN-29 establish the catalogue, record review checks for placeholders/plurals, usted register, privacy and consent wording, and glossary consistency. No translated product strings or claims that Spanish is available.
+
+**Collision/dependency:** do not start until the in-house catalogue and WO-136 glossary exist; this guide must not invent catalogue mechanics or duplicate the glossary.
