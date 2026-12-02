@@ -4,10 +4,10 @@
 # docs/PLAN_V1.md, docs/POSITIONING.md.
 - id: free
   home: true
-  # source: teardown section 11 Q1 (no paid-tier hint: D8); ads on the website, never the app (owner decision 2026-11-30, web/scripts/ads.mjs)
+  # source: teardown section 11 Q1 (no paid-tier hint: D8)
   q: 'Is it really free?'
   a: |-
-    <p>Yes. There is no trial, no card and no account. The app is free and open source, and it has no ads. To help pay for the work, our website shows ads from Google. <a href="{{ url('safety/#this-website') }}">About the ads</a>.</p>
+    <p>Yes. There is no trial, no card and no account. The app is free and open source.</p>
 - id: scam
   home: true
   # source: teardown section 11 Q2; POSITIONING.md rule 4; LICENSE (public code); download page SHA256SUMS check
