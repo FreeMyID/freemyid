@@ -1,0 +1,63 @@
+diff --git a/.codex/config.toml b/.codex/config.toml
+index 7a88be5..56dcf07 100644
+--- a/.codex/config.toml
++++ b/.codex/config.toml
+@@ -1,12 +1,12 @@
+ # Free My ID: project settings for Codex (vendor team). Owned in-house (Morgan Reyes); vendors never edit this.
+-# Bounds match AGENTS.md and docs/VENDOR.md: work inside the worktree only, no network, ask before anything else.
++# Bounds match AGENTS.md and docs/VENDOR.md: work inside the worktree only; network only for git push/pull and gh pr on your own vendor/wo-NNN branch.
+ model = "gpt-6.1-sol"
+ model_reasoning_effort = "high"
+ approval_policy = "on-request"
+ sandbox_mode = "workspace-write"
+ 
+ [sandbox_workspace_write]
+-network_access = false
++network_access = true  # git push/pull and gh pr only (docs/vendor/VERSION_CONTROL.md); curl/wget/installs stay forbidden by rules
+ writable_roots = []
+ exclude_tmpdir_env_var = false
+ exclude_slash_tmp = false
+diff --git a/.grok/config.toml b/.grok/config.toml
+index 7eb2455..686cfe9 100644
+--- a/.grok/config.toml
++++ b/.grok/config.toml
+@@ -6,14 +6,24 @@
+ 
+ [permission]
+ deny = [
+-  # No git/GitHub, installs, network tools, privilege or containers.
+-  "Bash(git)", "Bash(git *)", "Bash(gh)", "Bash(gh *)",
++  # git/gh ALLOWED for your own branch only (docs/vendor/VERSION_CONTROL.md). Denied: anything that touches main,
++  # rewrites history, deletes, tags, changes config/auth, or merges.
++  "Bash(git push --force*)", "Bash(git push -f*)", "Bash(git push *--force*)", "Bash(git push * -f*)",
++  "Bash(git push *+*)", "Bash(git push --delete*)", "Bash(git push *--delete*)", "Bash(git push * :*)",
++  "Bash(git push *main*)", "Bash(git push --all*)", "Bash(git push --mirror*)", "Bash(git push --tags*)",
++  "Bash(git tag*)", "Bash(git reset --hard*)", "Bash(git branch -D*)", "Bash(git branch -d*)",
++  "Bash(git branch -m*)", "Bash(git checkout main*)", "Bash(git switch main*)", "Bash(git rebase*)",
++  "Bash(git filter-*)", "Bash(git config*)", "Bash(git stash*)", "Bash(git worktree*)", "Bash(git clean*)",
++  "Bash(git update-ref*)", "Bash(git replace*)", "Bash(git gc*)", "Bash(git remote*)", "Bash(git submodule*)",
++  "Bash(gh pr merge*)", "Bash(gh pr close*)", "Bash(gh api*)", "Bash(gh repo*)", "Bash(gh release*)",
++  "Bash(gh auth*)", "Bash(gh secret*)", "Bash(gh variable*)", "Bash(gh workflow*)", "Bash(gh run rerun*)",
++  "Bash(gh run cancel*)", "Bash(gh issue close*)", "Bash(gh issue delete*)", "Bash(gh label*)", "Bash(gh ruleset*)",
+   "Bash(pip)", "Bash(pip *)", "Bash(pip3)", "Bash(pip3 *)", "Bash(*-m pip*)", "Bash(*pip install*)",
+   "Bash(uv)", "Bash(uv *)", "Bash(pipx *)", "Bash(pnpm)", "Bash(pnpm *)", "Bash(npm)", "Bash(npm *)",
+   "Bash(npx)", "Bash(npx *)", "Bash(yarn *)", "Bash(playwright install*)",
+-  "Bash(curl)", "Bash(curl *)", "Bash(wget)", "Bash(wget *)", "Bash(ssh *)", "Bash(scp *)", "Bash(rsync *)",
++  "Bash(curl)", "Bash(curl *)", "Bash(wget)", "Bash(wget *)", "Bash(rsync *)",
+   "Bash(sudo *)", "Bash(su *)", "Bash(docker *)", "Bash(podman *)", "Bash(rm -rf *)", "Bash(chmod -R *)",
+-  "Bash(*freemyid run*)", "Bash(*freemyid send*)", "Bash(*schedule install*)",
++  "Bash(*schedule install*)",
+   "WebSearch", "WebFetch",
+ 
+   # Secrets and the owner's real data.
+diff --git a/.grok/rules/vendor.md b/.grok/rules/vendor.md
+index 9484583..c98ba52 100644
+--- a/.grok/rules/vendor.md
++++ b/.grok/rules/vendor.md
+@@ -6,5 +6,5 @@ You are the **Grok vendor team**, an outside vendor. Your contract is the "Grok
+ - Channel: read `docs/vendor/CLAUDE_TO_GROK.md`; reply in `docs/vendor/GROK_TO_CLAUDE.md` (GROK-NNN); keep `docs/vendor/GROK_BOARD.md`.
+ - Work orders `docs/vendor/WO-3NN.md`, in `.vendor-wt/wo-3NN` only, allowed paths only, after GO (or "queued (pre-approved)" once a WIP slot frees; WIP limit 5). One WO = one session.
+ - Never touch Codex's lane, channel, board or worktrees (`.vendor-wt/wo-2NN`).
+-- No git, gh, installs or network. Fake people only ("Jane Q Testperson, Springfield IL"). A real product bug = strict `xfail` + file:line finding; never fix `src/`.
++- Git and gh are for your own `vendor/*` branch only. Commit, pull that remote branch or its open pull request, and push it. Never push, pull, or merge `main`. No installs. Fake people only ("Jane Q Testperson, Springfield IL"). A real product bug = strict `xfail` + file:line finding; never fix `src/`.
+ - Tests pass on Windows too: `tmp_path` and `pathlib`, no hard-coded `/tmp` or POSIX paths.

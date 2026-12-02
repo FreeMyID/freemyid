@@ -1,0 +1,2 @@
+VENDOR_STATUS.md
+docs/i18n/STRINGS_CLI.md

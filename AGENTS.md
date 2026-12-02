@@ -41,6 +41,7 @@ Codex and Grok get real backend and full-stack code, not only tests and docs. **
 5. A real product bug in your code lane: fix it with a regression test, inside your WO paths. Outside your lane: mark the test a strict `xfail` with the reason and report the defect as a finding with file:line. Never edit in-house paths.
 6. Text for users follows `docs/POSITIONING.md`: plain words for older, non-technical readers; no fear selling; no "guarantee", "erase", "100%", "nothing is sent"; say "requested"/"confirmed".
 7. Code: Python 3.11+, typed, ruff-clean, fake data only. Facts need a source URL or a plain "not sure".
+8. Show your work as you go, so the owner can follow along live. At the start of every work order, write a step-by-step plan with your plan/todo tool (Codex: the plan tool, shown as "Updated Plan"; Grok: the todo list, Ctrl+T pane). Keep exactly one step in progress, mark each step done the moment it is finished, and add new steps when the work grows. Before each edit or command, say in one short line what you are about to do and why.
 
 ## Running tests (SEC-124)
 - In a worktree, tests refuse to run unless `PYTHONPATH` points at that worktree's `src`: `PYTHONPATH=$PWD/src ../../.venv/bin/pytest -q <paths>` and `../../.venv/bin/ruff check tests/codex`.

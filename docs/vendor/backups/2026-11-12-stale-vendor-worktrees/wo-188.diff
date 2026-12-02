@@ -1,0 +1,13 @@
+diff --git a/docs/dev/CONTRIBUTING_BROKERS.md b/docs/dev/CONTRIBUTING_BROKERS.md
+index 685b545..2cb7e5d 100644
+--- a/docs/dev/CONTRIBUTING_BROKERS.md
++++ b/docs/dev/CONTRIBUTING_BROKERS.md
+@@ -26,7 +26,7 @@ The schema also has `verification_status`, `verification_notes`, `last_verified`
+ 
+ The schema supports `web_form`, `email`, `postal`, `phone`, and `account_required` methods (`schema/registry.schema.json:536-546`). It also defines form steps with actions such as `goto`, `fill`, `click`, `submit`, and `human` (`schema/registry.schema.json:456-474`). Describe only steps that the public instructions support (`schema/registry.schema.json:240-247,456-474`).
+ 
+-For a custom submitter, the schema exposes an optional `submitter` field in `module:Class` form (`schema/registry.schema.json:364-375`). The public schema does not explain how to implement or register that class, so this guide cannot give implementation steps.
++For a custom submitter, the schema exposes an optional `submitter` field in `module:Class` form (`schema/registry.schema.json:364-375`). The schema shows the field shape; for implementation and registration guidance, see [Optional custom submitter](../../README.md#2-optional-custom-submitter).
+ 
+ ## Review checklist
+ 

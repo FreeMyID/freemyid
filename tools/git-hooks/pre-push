@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Free My ID pre-push guard. Installed into the shared .git/hooks, so every worktree uses it.
+# Vendors (Codex, Grok) may push only their own work branches, fast-forward only:
+#   refs/heads/vendor/wo-NNN   (create or fast-forward; never delete, never force)
+# Everything else (main, tags, inhouse/*, release/*) needs FREEMYID_INHOUSE_PUSH=1, which only in-house sets.
+# Install or refresh (owner, once): tools/git-hooks/install.sh
+set -u
+zero=0000000000000000000000000000000000000000
+rc=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "${remote_ref:-}" ] && continue
+  [ "${FREEMYID_INHOUSE_PUSH:-}" = "1" ] && continue
+  case "$remote_ref" in
+    refs/heads/vendor/wo-[0-9]*)
+      if [ "$local_sha" = "$zero" ]; then
+        echo "pre-push: deleting $remote_ref is in-house only." >&2; rc=1; continue
+      fi
+      if [ "$remote_sha" != "$zero" ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+        echo "pre-push: $remote_ref is not a fast-forward. Never force-push; merge origin/main or the remote branch instead." >&2
+        rc=1; continue
+      fi
+      base="$remote_sha"; [ "$base" = "$zero" ] && base="origin/main"
+      bad=$(git log --format='%ae' "$base..$local_sha" 2>/dev/null | grep -v -E '@users\.noreply\.github\.com$' | head -1)
+      if [ -n "$bad" ]; then
+        echo "pre-push: a commit uses a non-noreply email ($bad). Use 242299803+GrayManSam@users.noreply.github.com." >&2
+        rc=1
+      fi
+      ;;
+    *)
+      echo "pre-push: pushing $remote_ref is in-house only (vendors push refs/heads/vendor/wo-NNN only)." >&2
+      rc=1 ;;
+  esac
+done
+exit $rc

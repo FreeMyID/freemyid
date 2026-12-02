@@ -1,0 +1,23 @@
+diff --git a/docs/dev/ARCHITECTURE.md b/docs/dev/ARCHITECTURE.md
+index f6a0096..9bd997a 100644
+--- a/docs/dev/ARCHITECTURE.md
++++ b/docs/dev/ARCHITECTURE.md
+@@ -70,6 +70,18 @@ The storage module describes itself as an encrypted SQLite store. It says model
+ 
+ The vendor rules reserve security, storage, network policy, consent and real sending to the in-house team; vendor work is appropriate for documentation, tests and other specifically scoped paths (`docs/VENDOR.md:13-17`). This architecture guide documents those boundaries at a high level; it does not authorize changes to those modules or describe their sensitive internals.
+ 
++## Windows desktop launch and splash lifecycle
++
++The windowed Windows executable first enables multiprocessing support and quiet output streams. With no command-line arguments, it starts the splash and then calls the desktop launcher with the splash close callback; arguments are passed to the regular CLI instead (`packaging/windows/launcher_gui.py:19-30`). The splash is started only on Windows (`packaging/windows/splash_win.py:92-98`).
++
++The desktop launcher checks for an existing instance before starting a local server. If one is alive, the new launch asks it to focus its window (or opens its local page in the browser if that request fails), then exits. Otherwise it starts the server, writes the instance record, and starts the tray integration (`src/freemyid/wizard/desktop.py:47-54,74-84,164-197`).
++
++When a native window is available, the launcher registers for pywebview's page-loaded event and closes the splash only after that event. Older pywebview versions without the event use window creation as the fallback. If the native window cannot be used, it opens the local page in the default browser and closes the splash then (`src/freemyid/wizard/desktop.py:126-162,199-222`).
++
++The splash shows a starting message while the page loads. After 120 seconds, it changes to a still-starting message and stops staying above other windows; the wait continues until the launcher closes the splash (`packaging/windows/splash_win.py:20-45,80-98`).
++
++On shutdown, the desktop launcher calls the splash callback, stops the tray if it started, clears this instance's record, and stops the local server. The tray's quit action closes native windows and signals the wait loop to exit (`src/freemyid/wizard/desktop.py:189-197,216-229`).
++
+ ## Example convention
+ 
+ If an example is needed in a future edit, use obviously fake details such as “Jane Q Testperson, Springfield IL.” Never copy data from a real profile (`AGENTS.md:14-16`; `docs/vendor/WO-134.md`, “Acceptance criteria”).

@@ -55,3 +55,6 @@ docs/marketing/seo/.bluesky-queue.md.lock
 # raw state data-broker registry exports: inputs to tools/import_registries.py, never committed
 docs/research/registries/*
 !docs/research/registries/README.md
+
+# Saved third-party competitor pages: private research input, never committed (copyright, size, trackers)
+docs/competitors/

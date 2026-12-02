@@ -1,0 +1,770 @@
+# Held out of brokers/registry.yaml on 2026-11-13 by the orchestrator: these entries were
+# mid-batch (no opt_out_url yet, or an opt-out URL on a parent host not in `domains`) and
+# made the registry fail validation. Finish them here, then move them back above the
+# BEGIN generated marker. Private research file (backed up by tools/backup.sh).
+brokers:
+- id: criminalsearches
+  name: CriminalSearches
+  url: https://criminalsearches.com/
+  category: people_search
+  domains:
+  - criminalsearches.com
+  method: web_form
+  source_urls:
+  - https://criminalsearches.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: criminalsearches.com redirected to peoplefinders.com behind a security
+    challenge (HTTP 403) on 2026-11-12; not worked around. Possibly the same operator as PeopleFinders;
+    unconfirmed. Nothing was submitted.'
+  priority: 15
+- id: localpeoplesearch
+  name: LocalPeopleSearch
+  url: https://localpeoplesearch.com/
+  category: people_search
+  domains:
+  - localpeoplesearch.com
+  method: web_form
+  source_urls:
+  - https://localpeoplesearch.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: localpeoplesearch.com redirected to peoplefinders.com behind a security
+    challenge (HTTP 403) on 2026-11-12; not worked around. Possibly the same operator as PeopleFinders;
+    unconfirmed. Nothing was submitted.'
+  priority: 15
+- id: peoplelookup
+  name: PeopleLookup
+  url: https://peoplelookup.com/
+  category: people_search
+  domains:
+  - peoplelookup.com
+  method: web_form
+  feeds_from:
+  - ussearch
+  source_urls:
+  - https://peoplelookup.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: peoplelookup.com redirected to ussearch.com behind a Cloudflare challenge
+    (HTTP 403) on 2026-11-12; not worked around. US Search is covered by the PeopleConnect opt-out in
+    this registry, so this is probably the same family; unconfirmed. Nothing was submitted.'
+  priority: 15
+- id: anywho
+  name: AnyWho
+  url: https://anywho.com/
+  category: people_search
+  domains:
+  - anywho.com
+  method: web_form
+  source_urls:
+  - https://anywho.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: classmates
+  name: Classmates
+  url: https://classmates.com/
+  category: people_search
+  domains:
+  - classmates.com
+  method: web_form
+  source_urls:
+  - https://classmates.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: arrests_org
+  name: Arrests.org
+  url: https://arrests.org/
+  category: background_check
+  domains:
+  - arrests.org
+  method: web_form
+  source_urls:
+  - https://arrests.org/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: cocofinder
+  name: CocoFinder
+  url: https://cocofinder.com/
+  category: people_search
+  domains:
+  - cocofinder.com
+  method: web_form
+  source_urls:
+  - https://cocofinder.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: fastpeoplefinder
+  name: FastPeopleFinder
+  url: https://fastpeoplefinder.com/
+  category: people_search
+  domains:
+  - fastpeoplefinder.com
+  method: web_form
+  source_urls:
+  - https://fastpeoplefinder.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: peoplesearchexpert
+  name: PeopleSearchExpert
+  url: https://peoplesearchexpert.com/
+  category: people_search
+  domains:
+  - peoplesearchexpert.com
+  method: web_form
+  source_urls:
+  - https://peoplesearchexpert.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: kiwisearches
+  name: Kiwi Searches
+  url: https://kiwisearches.com/
+  category: people_search
+  domains:
+  - kiwisearches.com
+  method: web_form
+  source_urls:
+  - https://kiwisearches.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: neighbor_report
+  name: Neighbor.report
+  url: https://neighbor.report/
+  category: people_search
+  domains:
+  - neighbor.report
+  method: web_form
+  source_urls:
+  - https://neighbor.report/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: voterrecords
+  name: VoterRecords.com
+  url: https://voterrecords.com/
+  category: people_search
+  domains:
+  - voterrecords.com
+  method: web_form
+  source_urls:
+  - https://voterrecords.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: yellowpages
+  name: YellowPages
+  url: https://yellowpages.com/
+  category: people_search
+  domains:
+  - yellowpages.com
+  method: web_form
+  source_urls:
+  - https://yellowpages.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: manta
+  name: Manta
+  url: https://manta.com/
+  category: data_broker
+  domains:
+  - manta.com
+  method: web_form
+  source_urls:
+  - https://manta.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: jailbase
+  name: JailBase
+  url: https://jailbase.com/
+  category: background_check
+  domains:
+  - jailbase.com
+  method: web_form
+  source_urls:
+  - https://jailbase.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: countyoffice
+  name: CountyOffice.org
+  url: https://countyoffice.org/
+  category: background_check
+  domains:
+  - countyoffice.org
+  method: web_form
+  source_urls:
+  - https://countyoffice.org/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: homefacts
+  name: Homefacts
+  url: https://homefacts.com/
+  category: other
+  domains:
+  - homefacts.com
+  method: web_form
+  source_urls:
+  - https://homefacts.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Plain fetch of the home page was blocked by bot protection (Cloudflare
+    or similar challenge, HTTP 403); not worked around. Opt-out route not confirmed; needs a real browser.
+    Nothing was submitted.'
+  priority: 25
+- id: neighborwho
+  name: NeighborWho
+  url: https://neighborwho.com/
+  category: people_search
+  domains:
+  - neighborwho.com
+  method: web_form
+  source_urls:
+  - https://neighborwho.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but its /optout page returned HTTP 403 (bot
+    protection); not worked around. Needs a real browser. Nothing was submitted.'
+  priority: 25
+- id: 800notes
+  name: 800notes
+  url: https://800notes.com/
+  category: phone_lookup
+  domains:
+  - 800notes.com
+  method: web_form
+  source_urls:
+  - https://800notes.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: whocallsme
+  name: WhoCallsMe
+  url: https://whocallsme.com/
+  category: phone_lookup
+  domains:
+  - whocallsme.com
+  method: web_form
+  source_urls:
+  - https://whocallsme.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: okcaller
+  name: OkCaller
+  url: https://okcaller.com/
+  category: phone_lookup
+  domains:
+  - okcaller.com
+  method: web_form
+  source_urls:
+  - https://okcaller.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: numpi
+  name: Numpi
+  url: https://numpi.com/
+  category: phone_lookup
+  domains:
+  - numpi.com
+  method: web_form
+  source_urls:
+  - https://numpi.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: zlookup
+  name: ZLookup
+  url: https://zlookup.com/
+  category: phone_lookup
+  domains:
+  - zlookup.com
+  method: web_form
+  source_urls:
+  - https://zlookup.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: persopo
+  name: Persopo
+  url: https://persopo.com/
+  category: people_search
+  domains:
+  - persopo.com
+  method: web_form
+  source_urls:
+  - https://persopo.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: publicrecordsnow
+  name: PublicRecordsNow
+  url: https://publicrecordsnow.com/
+  category: people_search
+  domains:
+  - publicrecordsnow.com
+  method: web_form
+  source_urls:
+  - https://publicrecordsnow.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: webmii
+  name: Webmii
+  url: https://webmii.com/
+  category: people_search
+  domains:
+  - webmii.com
+  method: web_form
+  source_urls:
+  - https://webmii.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: mugshotsonline
+  name: Mugshots Online
+  url: https://mugshotsonline.com/
+  category: background_check
+  domains:
+  - mugshotsonline.com
+  method: web_form
+  source_urls:
+  - https://mugshotsonline.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: usmugshots
+  name: US Mugshots
+  url: https://usmugshots.com/
+  category: background_check
+  domains:
+  - usmugshots.com
+  method: web_form
+  source_urls:
+  - https://usmugshots.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: arrestrecords
+  name: ArrestRecords.com
+  url: https://arrestrecords.com/
+  category: background_check
+  domains:
+  - arrestrecords.com
+  method: web_form
+  source_urls:
+  - https://arrestrecords.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: arrestfacts
+  name: ArrestFacts
+  url: https://arrestfacts.com/
+  category: background_check
+  domains:
+  - arrestfacts.com
+  method: web_form
+  source_urls:
+  - https://arrestfacts.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: reverse_lookup
+  name: Reverse-Lookup.com
+  url: https://reverse-lookup.com/
+  category: phone_lookup
+  domains:
+  - reverse-lookup.com
+  method: web_form
+  source_urls:
+  - https://reverse-lookup.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: shouldianswer
+  name: Should I Answer
+  url: https://shouldianswer.com/
+  category: phone_lookup
+  domains:
+  - shouldianswer.com
+  method: web_form
+  source_urls:
+  - https://shouldianswer.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: robokiller
+  name: Robokiller
+  url: https://robokiller.com/
+  category: phone_lookup
+  domains:
+  - robokiller.com
+  method: web_form
+  source_urls:
+  - https://robokiller.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads (HTTP 200) but no opt-out or privacy-request page could
+    be found by plain fetch (common paths and footer links were tried). Needs a real browser or a person
+    to find the route. Nothing was submitted.'
+  priority: 20
+- id: v411locate
+  name: 411Locate
+  url: https://411locate.com/
+  category: people_search
+  domains:
+  - 411locate.com
+  method: web_form
+  source_urls:
+  - https://411locate.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: mugshot_com
+  name: Mugshot.com
+  url: https://mugshot.com/
+  category: background_check
+  domains:
+  - mugshot.com
+  method: web_form
+  source_urls:
+  - https://mugshot.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: callername
+  name: CallerName
+  url: https://callername.com/
+  category: phone_lookup
+  domains:
+  - callername.com
+  method: web_form
+  source_urls:
+  - https://callername.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: ownerwho
+  name: OwnerWho
+  url: https://ownerwho.com/
+  category: people_search
+  domains:
+  - ownerwho.com
+  method: web_form
+  source_urls:
+  - https://ownerwho.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: whocalledme
+  name: WhoCalledMe
+  url: https://whocalledme.com/
+  category: phone_lookup
+  domains:
+  - whocalledme.com
+  method: web_form
+  source_urls:
+  - https://whocalledme.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: peoplefinderfree
+  name: PeopleFinderFree
+  url: https://peoplefinderfree.com/
+  category: people_search
+  domains:
+  - peoplefinderfree.com
+  method: web_form
+  source_urls:
+  - https://peoplefinderfree.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: peoplesearchdirectory
+  name: PeopleSearchDirectory
+  url: https://peoplesearchdirectory.com/
+  category: people_search
+  domains:
+  - peoplesearchdirectory.com
+  method: web_form
+  source_urls:
+  - https://peoplesearchdirectory.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: peopleseek
+  name: PeopleSeek
+  url: https://peopleseek.com/
+  category: people_search
+  domains:
+  - peopleseek.com
+  method: web_form
+  source_urls:
+  - https://peopleseek.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: usaoldpeople
+  name: USAOldPeople
+  url: https://usaoldpeople.com/
+  category: people_search
+  domains:
+  - usaoldpeople.com
+  method: web_form
+  source_urls:
+  - https://usaoldpeople.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: reportnumber
+  name: ReportNumber
+  url: https://reportnumber.com/
+  category: phone_lookup
+  domains:
+  - reportnumber.com
+  method: web_form
+  source_urls:
+  - https://reportnumber.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: intelligator
+  name: Intelligator
+  url: https://intelligator.com/
+  category: people_search
+  domains:
+  - intelligator.com
+  method: web_form
+  source_urls:
+  - https://intelligator.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200, no readable text), so the opt-out route cannot be read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: peoplesearch123
+  name: PeopleSearch123
+  url: https://peoplesearch123.com/
+  category: people_search
+  domains:
+  - peoplesearch123.com
+  method: web_form
+  parent_company: Private Records LLC
+  source_urls:
+  - https://peoplesearch123.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Private Records LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: backgroundcheckers
+  name: BackgroundCheckers
+  url: https://backgroundcheckers.net/
+  category: people_search
+  domains:
+  - backgroundcheckers.net
+  method: web_form
+  parent_company: Private Records LLC
+  source_urls:
+  - https://backgroundcheckers.net/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Private Records LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: personsearchers
+  name: PersonSearchers
+  url: https://personsearchers.com/
+  category: people_search
+  domains:
+  - personsearchers.com
+  method: web_form
+  parent_company: Private Records LLC
+  source_urls:
+  - https://personsearchers.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Private Records LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: secretinfo
+  name: SecretInfo
+  url: https://secretinfo.org/
+  category: people_search
+  domains:
+  - secretinfo.org
+  method: web_form
+  parent_company: The People Searchers LLC
+  source_urls:
+  - https://secretinfo.org/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with The People Searchers LLC in the California CPPA data broker registry filing (see
+    docs/research/broker_candidates.md); the shared shell suggests one platform. No opt-out route of its
+    own was read. Needs a real browser. Nothing was submitted.'
+  priority: 20
+- id: truthrecord
+  name: TruthRecord
+  url: https://truthrecord.org/
+  category: people_search
+  domains:
+  - truthrecord.org
+  method: web_form
+  parent_company: We Inform LLC
+  source_urls:
+  - https://truthrecord.org/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with We Inform LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: sealedrecords
+  name: SealedRecords
+  url: https://sealedrecords.net/
+  category: background_check
+  domains:
+  - sealedrecords.net
+  method: web_form
+  parent_company: Truth Now LLC
+  source_urls:
+  - https://sealedrecords.net/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Truth Now LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: peoplesearchusa
+  name: PeopleSearchUSA
+  url: https://peoplesearchusa.org/
+  category: people_search
+  domains:
+  - peoplesearchusa.org
+  method: web_form
+  parent_company: Truth Now LLC
+  source_urls:
+  - https://peoplesearchusa.org/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Truth Now LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: inmatesearcher
+  name: InmateSearcher
+  url: https://inmatesearcher.com/
+  category: background_check
+  domains:
+  - inmatesearcher.com
+  method: web_form
+  parent_company: Truth Now LLC
+  source_urls:
+  - https://inmatesearcher.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page loads; its /control/privacy page lists privacy@media.net
+    and a personal address, neither recorded here. Listed with Truth Now LLC in the California CPPA data
+    broker registry filing. Opt-out route for this site not confirmed. Nothing was submitted.'
+  priority: 20
+- id: mugshotlook
+  name: MugshotLook
+  url: https://mugshotlook.com/
+  category: background_check
+  domains:
+  - mugshotlook.com
+  method: web_form
+  parent_company: Infomatics LLC
+  source_urls:
+  - https://mugshotlook.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Infomatics LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20
+- id: publicsearcher
+  name: PublicSearcher
+  url: https://publicsearcher.com/
+  category: people_search
+  domains:
+  - publicsearcher.com
+  method: web_form
+  parent_company: Infomatics LLC
+  source_urls:
+  - https://publicsearcher.com/
+  verification_status: unverified
+  verification_notes: '2026-11-12: Home page returns an empty JavaScript shell to a plain fetch (HTTP
+    200). Listed with Infomatics LLC in the California CPPA data broker registry filing (see docs/research/broker_candidates.md);
+    the shared shell suggests one platform. No opt-out route of its own was read. Needs a real browser.
+    Nothing was submitted.'
+  priority: 20

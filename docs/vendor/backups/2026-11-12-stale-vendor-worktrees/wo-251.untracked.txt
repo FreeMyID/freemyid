@@ -1,0 +1,2 @@
+VENDOR_STATUS.md
+tests/codex/test_cx_glossary_es_consistency.py
