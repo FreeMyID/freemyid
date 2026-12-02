@@ -28,9 +28,10 @@ BUILD="${XDG_STATE_HOME:-$HOME/.local/state}/freemyid-builders"
 DESK="$BUILD/copilot-desk"
 export GIT_CEILING_DIRECTORIES="$BUILD"
 
-# Same in-house-only list as the other vendors: read from tools/vendor.sh so there is one source of truth.
-mapfile -t DENY < <(awk '/^DENY_PREFIXES=\(/{f=1} f{print} f&&/\)/{exit}' "$ROOT/tools/vendor.sh" \
-  | sed -E 's/^DENY_PREFIXES=\(//; s/\)$//' | tr ' ' '\n' | sed '/^$/d')
+# Same in-house-only list as the other vendors: `lanes:` in tools/agent_routing.yaml via tools/route.py (one source,
+# CODEX-149 #4). Fail closed if it cannot be read.
+mapfile -t DENY < <("$ROOT/.venv/bin/python" "$ROOT/tools/route.py" lanes --deny 2>/dev/null)
+[ "${#DENY[@]}" -ge 10 ] || { echo "cannot read the in-house-only list (tools/route.py lanes --deny)" >&2; exit 2; }
 DENY+=(tools/copilot.sh .github/ $VD/WO- $VD/BOARD.md $VD/COPILOT.md $VD/AGENT_CHANNEL.md $VD/CLAUDE_TO_CODEX.md $VD/CODEX_
        $VD/CLAUDE_TO_COPILOT.md $VD/COPILOT_TO_CLAUDE.md $VD/COPILOT_PROPOSALS.md $VD/copilot-team/)
 

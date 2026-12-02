@@ -91,6 +91,39 @@ kinds:
     agent: orchestrator
     read_first: [docs/PLAN_V1.md, docs/ROADMAP.md, src/freemyid/interfaces.py]
 
+# Vendor lanes (CODEX-149 #4; owner lane change 2026-11-09). The ONE source for what a vendor may be given:
+# tools/route.py enforces it (`route.py check`, `route.py lane-check`), and tools/vendor.sh and tools/copilot.sh read
+# it through route.py. A work order whose Vendor: is not in-house fails when any allowed path is in in_house_only
+# (deny wins, for every vendor), or, for a vendor listed under vendors:, is outside that vendor's lane.
+# Entries ending in "/" cover everything under them; other entries are exact files (deny entries match as prefixes).
+lanes:
+  in_house_only:
+    prefixes: [web/, src/freemyid/wizard/, src/freemyid/templates/, brand/, packaging/, .github/, tools/, schema/,
+      src/freemyid/storage/, storage/, pyproject.toml, .codex/, .grok/, .claude/,
+      src/freemyid/crypto.py, src/freemyid/secrets.py, src/freemyid/secret_backends.py, src/freemyid/netpolicy.py,
+      src/freemyid/consent.py, src/freemyid/logging_setup.py, src/freemyid/models.py, src/freemyid/interfaces.py,
+      src/freemyid/state.py, src/freemyid/registry.py, src/freemyid/cli.py, src/freemyid/config.py,
+      src/freemyid/paths.py, src/freemyid/engine/browser.py,
+      tests/conftest.py, brokers/registry, docs/research/, AGENTS.md, GEMINI.md, CLAUDE.md, docs/VENDOR.md,
+      docs/vendor/codex-team/]
+    except: [brand/codex/]
+  # Any laned vendor may also get a test file under this folder, but only as an exact file path in the work order.
+  exact_test_files_under: tests/
+  vendors:
+    codex: [tests/codex/, docs/dev/, docs/i18n/, brand/codex/,
+      src/freemyid/engine/matcher.py, src/freemyid/engine/nicknames.py, src/freemyid/engine/exposure.py,
+      src/freemyid/engine/exposure_score.py, src/freemyid/engine/listing_finder.py,
+      src/freemyid/engine/search_engines.py, src/freemyid/engine/law_matrix.py, src/freemyid/engine/letters.py,
+      src/freemyid/engine/htmlsel.py,
+      src/freemyid/monitor.py, src/freemyid/exposure_models.py, src/freemyid/checklists.py,
+      src/freemyid/checklist_state.py, src/freemyid/doctor.py]
+    grok: [tests/grok/, docs/user/, USER_GUIDE.md, docs/USER_GUIDE.md, FAMILY_QUICK_START.md, docs/CLI.md, distro/,
+      src/freemyid/engine/mail.py, src/freemyid/engine/mail_tls.py, src/freemyid/engine/outbox.py,
+      src/freemyid/engine/runner.py, src/freemyid/engine/tiers.py, src/freemyid/engine/handoff.py,
+      src/freemyid/engine/plugins.py, src/freemyid/engine/filler.py, src/freemyid/engine/fill_for_me.py,
+      src/freemyid/submitters/, src/freemyid/scheduler/,
+      src/freemyid/notify.py, src/freemyid/setup_config.py, src/freemyid/cli_json.py]
+
 # When a work order names no Kind:, guess it from its first allowed path (first match wins).
 infer_kind:
   - {prefix: tests/codex/, kind: tests}

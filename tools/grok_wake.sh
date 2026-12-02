@@ -67,7 +67,13 @@ case "${1:-status}" in
     fi
     s=$(newest) || { echo "no Grok session found (set GROK_CHANNEL_SESSION)" >&2; exit 3; }
     # GROK_WO=WO-NNN picks model/effort from tools/agent_routing.yaml (tools/route.py); plain words only.
-    r=""; [ -n "${GROK_WO:-}" ] && r=$("$ROOT/.venv/bin/python" "$ROOT/tools/route.py" "$GROK_WO" --vendor grok --format args 2>/dev/null || true)
+    # route.py exits 3 when the work order is in-house only or outside the Grok lane (CODEX-149 #4): refuse to send.
+    r=""
+    if [ -n "${GROK_WO:-}" ]; then
+      rc=0; r=$("$ROOT/.venv/bin/python" "$ROOT/tools/route.py" "$GROK_WO" --vendor grok --format args 2>/dev/null) || rc=$?
+      [ "$rc" = 3 ] && { echo "refusing $GROK_WO: in-house only or outside the Grok lane (tools/route.py $GROK_WO)" >&2; exit 5; }
+      [ "$rc" = 0 ] || r=""
+    fi
     # shellcheck disable=SC2086
     "$GROK" --resume "$s" --sandbox freemyid --no-subagents --disable-web-search $r \
       --output-format plain -p "$2" && echo "delivered to $s" ;;

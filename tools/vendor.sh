@@ -40,12 +40,17 @@ wo_check() { [[ "$1" =~ ^WO-[0-9]{3}$ ]] || { echo "work order id must look like
 wt_of() { echo "$SCRATCH/$(echo "$1" | tr 'A-Z' 'a-z')"; }
 branch_of() { echo "vendor/$(echo "$1" | tr 'A-Z' 'a-z')"; }
 
-# In-house only: no vendor change may touch these, whatever its work order says (docs/VENDOR.md).
-DENY_PREFIXES=(src/freemyid/crypto.py src/freemyid/secrets.py src/freemyid/secret_backends.py
-  src/freemyid/netpolicy.py src/freemyid/config.py src/freemyid/models.py src/freemyid/state.py
-  src/freemyid/consent.py src/freemyid/storage/ src/freemyid/engine/mail src/freemyid/wizard/server.py
-  .github/ packaging/ pyproject.toml tools/social/ tools/cloudflare tools/mail/ tools/vendor.sh tools/route.py tools/agent_routing.yaml .grok/
-  brokers/registry docs/research/ AGENTS.md GEMINI.md CLAUDE.md docs/VENDOR.md docs/vendor/codex-team/ .claude/ .codex/)
+# In-house only + per-vendor lanes: ONE list, `lanes:` in tools/agent_routing.yaml, enforced by tools/route.py
+# (CODEX-149 #4). No vendor change may touch an in-house-only path, whatever its work order says (deny wins), and
+# a laned vendor (codex, grok) only gets paths in its own lane. tools/copilot.sh reads the same list.
+lane_check() {   # lane_check VENDOR < paths: prints problems; non-zero if any, or if the check cannot run (fail closed)
+  local out rc=0
+  out="$("$ROOT/.venv/bin/python" "$ROOT/tools/route.py" lane-check --lane "$1")" || rc=$?
+  [ -n "$out" ] && echo "$out"
+  [ "$rc" = 0 ] && return 0
+  [ -n "$out" ] || echo "LANE CHECK DID NOT RUN (tools/route.py lane-check exit $rc): treating as out of lane"
+  return 1
+}
 
 allowed_paths() {   # lines under "## Allowed paths" in the work order, as path prefixes
   awk '/^## Allowed paths/{f=1;next} /^## /{f=0} f' "$1" | sed -nE 's/^[-*] *`?([^` ]+)`?.*/\1/p'
@@ -85,19 +90,22 @@ $2" --mode accept-edits --sandbox --print-timeout 3600s ${VENDOR_WATCH:+--remote
 }
 
 scope_report() {   # $1 WO id
-  local wo="$1" wt branch file bad=0
+  local wo="$1" wt branch file v bad=0
   wt="$(wt_of "$wo")"; branch="$(branch_of "$wo")"; file="$(wo_file "$wo")"
   mapfile -t allow < <(allowed_paths "$file")
   echo "== $wo on $branch"; [ -f "$wt/VENDOR_STATUS.md" ] && cat "$wt/VENDOR_STATUS.md"
   echo "== changed files"; git -C "$ROOT" diff --stat "main...$branch" | tail -20
-  while read -r f; do
+  mapfile -t changed < <(git -C "$ROOT" log --format= --no-renames --name-only --author='\[freemyid-\(codex\|vendor\)\]' "main..$branch" | sort -u | grep -v '^$')
+  # only VENDOR-authored commits are policed; in-house review edits on the branch are allowed
+  for f in "${changed[@]}"; do
     [ "$f" = "VENDOR_STATUS.md" ] && continue
     # SEC-110: an allowed file matches exactly; only an allowed entry ending in '/' covers what is under it
     ok=0; for a in "${allow[@]}"; do if [[ "$a" == */ ]]; then [[ "$f" == "$a"* ]] && ok=1; else [[ "$f" == "$a" ]] && ok=1; fi; done
-    for d in "${DENY_PREFIXES[@]}"; do [[ "$f" == "$d"* ]] && { echo "IN-HOUSE ONLY: $f"; bad=1; ok=1; }; done
     [ $ok = 1 ] || { echo "OUT OF SCOPE: $f"; bad=1; }
-  done < <(git -C "$ROOT" log --format= --no-renames --name-only --author='\[freemyid-\(codex\|vendor\)\]' "main..$branch" | sort -u | grep -v '^$')
-  # only VENDOR-authored commits are policed; in-house review edits on the branch are allowed
+  done
+  # in-house-only list and the vendor's lane (CODEX-149 #4), even if the work order was edited to allow more
+  v="$(vendor_of "$file")"
+  printf '%s\n' "${changed[@]}" | lane_check "${v:-agy}" || bad=1
   [ $bad = 0 ] && echo "scope check: OK" || { echo "scope check: FAILED (reject or ask the vendor to revert these)"; return 1; }
 }
 
@@ -112,6 +120,7 @@ case "$cmd" in
   start)
     wo_check "${1:-}"; wo="$1"; file="$(wo_file "$wo")"; wt="$(wt_of "$wo")"
     VENDOR="${VENDOR:-$(vendor_of "$file")}"; VENDOR="${VENDOR:-agy}"; AGENT="$(agent_of "$file")"; need_agy
+    allowed_paths "$file" | lane_check "$VENDOR" >&2 || { echo "refusing $wo: allowed paths are in-house only or outside the $VENDOR lane (tools/route.py check)" >&2; exit 2; }
     [ -e "$wt" ] && { echo "$wt exists: use checkin" >&2; exit 2; }
     git -C "$ROOT" fetch -q origin main
     git -C "$ROOT" worktree add -q -b "$(branch_of "$wo")" "$wt" origin/main   # always from current GitHub main
@@ -124,6 +133,7 @@ $(cat "$file")"
     wo_check "${1:-}"; wo="$1"; [ $# -ge 2 ] || { echo 'usage: checkin WO-NNN "notes"' >&2; exit 2; }
     file="$(wo_file "$wo")"; wt="$(wt_of "$wo")"
     VENDOR="${VENDOR:-$(vendor_of "$file")}"; VENDOR="${VENDOR:-agy}"; AGENT="$(agent_of "$file")"; need_agy; [ -d "$wt" ] || { echo "not started" >&2; exit 2; }
+    allowed_paths "$file" | lane_check "$VENDOR" >&2 || { echo "refusing $wo: allowed paths are in-house only or outside the $VENDOR lane (tools/route.py check)" >&2; exit 2; }
     run_vendor "$wt" "BUILDER mode, work order $wo, owner check-in. Re-read VENDOR_STATUS.md and the work order below,
 then act on the owner's notes. Change ONLY the allowed paths. Update VENDOR_STATUS.md at the end.
 
@@ -183,8 +193,8 @@ else. Then reply with one line per work order: id, agent, title." >/dev/null
       ag="$(agent_of "$f")"
       if [ "$(vendor_of "$f")" != codex ] || [ -z "$ag" ] || [ "$ag" = lead ] || [ ! -f "$TEAM_DIR/$ag.md" ]; then
         echo "skipping $id: bad Vendor/Agent line" >&2; continue; fi
-      bad=0; while read -r a; do for d in "${DENY_PREFIXES[@]}"; do [[ "$a" == "$d"* ]] && bad=1; done; done < <(allowed_paths "$f")
-      [ $bad = 1 ] && { echo "skipping $id: allowed paths include an in-house area" >&2; continue; }
+      if ! allowed_paths "$f" | lane_check codex >&2; then
+        echo "skipping $id: allowed paths are in-house only or outside the Codex lane" >&2; continue; fi
       cp "$f" "$ROOT/docs/vendor/$id.md"; new+=("$id")
     done
     [ ${#new[@]} -gt 0 ] || { echo "lead proposed no new work orders"; cat "$SCRATCH/lead-auto-reply.md"; exit 0; }
