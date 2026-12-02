@@ -126,14 +126,21 @@ COLORS = """(id) => { const cs = getComputedStyle(document.getElementById(id));
   return [cs.color, cs.backgroundColor, getComputedStyle(document.getElementById(id).closest('section')).backgroundColor]; }"""
 
 
+# Each brand band on a page that ships it: Section.astro's band on a plain page (/whats-coming/), and the
+# page-system band (PageSection tone="brand") inside <main class="fmi-page"> on home.
+BANDS = {"section-band": ("whats-coming/", BAND), "page-system-band": ("", "fmi-section fmi-section--brand")}
+
+
 @pytest.mark.browser
+@pytest.mark.parametrize("band", sorted(BANDS))
 @pytest.mark.parametrize("scheme", ["light", "dark"])
-def test_ca2_buttons_keep_their_colours_in_brand_band(browser: Browser, scheme: str) -> None:
+def test_ca2_buttons_keep_their_colours_in_brand_band(browser: Browser, scheme: str, band: str) -> None:
+    route, band_classes = BANDS[band]
     page = browser.new_page(color_scheme=scheme)
     try:
         page.route("**/*", serve)
-        page.goto(f"{ORIGIN}{BASE}")
-        page.evaluate(INJECT, [BAND, PRIMARY, ON_BRAND])
+        page.goto(f"{ORIGIN}{BASE}{route}")
+        page.evaluate(INJECT, [band_classes, PRIMARY, ON_BRAND])
         text, _, band = (rgb_hex(c) for c in page.evaluate(COLORS, "t-prose"))
         assert ratio(text, band) >= 7, ("prose link", scheme, text, band)
         for btn in ("t-onbrand", "t-primary"):

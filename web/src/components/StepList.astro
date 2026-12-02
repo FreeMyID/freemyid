@@ -1,0 +1,13 @@
+---
+// Ordered list of steps. Give each <li> visible text; number bubbles are decoration, never the only label.
+interface Props {
+  ariaLabel?: string;
+  class?: string;
+}
+
+const { ariaLabel, class: className } = Astro.props;
+---
+
+<ol class:list={["fmi-steps", className]} aria-label={ariaLabel}>
+  <slot />
+</ol>

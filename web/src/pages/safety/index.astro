@@ -2,14 +2,13 @@
 // /safety/ ("Is it safe?"), D2: replaces /privacy/. Keep the approved, sourced copy below.
 // Anchors used by the home trust bar: #local, #never-asks, #open-source, #uninstall.
 // Copy rule: never say "nothing leaves your computer"; removal requests carry details to the sites.
-import "@/styles/site-refresh.css";
 import Base from "@/layouts/Base.astro";
 import Crumbs from "@/components/Crumbs.astro";
 import CheckList from "@/components/CheckList.astro";
 import Icon from "@/components/Icon.astro";
-import RefreshCallout from "@/components/site-refresh/RefreshCallout.astro";
-import RefreshHero from "@/components/site-refresh/RefreshHero.astro";
-import RefreshSection from "@/components/site-refresh/RefreshSection.astro";
+import Callout from "@/components/Callout.astro";
+import PageHero from "@/components/PageHero.astro";
+import PageSection from "@/components/PageSection.astro";
 import Art from "@/components/Art.astro";
 import { pageProps, release, url } from "@/lib/site";
 
@@ -17,24 +16,23 @@ const p = pageProps("safety");
 const v = release.version;
 ---
 
-<Base {...p}>
-  <div class="site-refresh">
-    <div class="site-refresh__wrap site-refresh__wrap--narrow">
+<Base layout="page" {...p}>
+    <div class="fmi-wrap fmi-wrap--narrow">
       <Crumbs crumbs={p.crumbs} />
     </div>
 
-    <div class="site-refresh__wrap">
-      <RefreshHero
+    <div class="fmi-wrap">
+      <PageHero
         eyebrow="Privacy and safety"
         title="Is Free My ID safe?"
         lead="A privacy tool you have to trust with your information isn't much of a privacy tool. Free My ID is built so you can check our work."
       >
         {/* WO-102 approved art; alt from brand/README.md. Storage wording, never "stay on your computer". */}
         <Art slot="media" src="sections/safety-local" alt="Your details are stored on your computer, not in the cloud." />
-      </RefreshHero>
+      </PageHero>
     </div>
 
-    <RefreshSection
+    <PageSection
       id="local"
       width="narrow"
       eyebrow="Your information"
@@ -56,9 +54,9 @@ const v = release.version;
       <h3 id="updates" class="mt-l">Keeping the list of sites up to date</h3>
       {/* source: old privacy page "Keeping the list of sites up to date" (approved copy); configured registry URL, shared rule 4 */}
       <p class="mt-xs max-w-measure">People-search sites change their removal pages often. So Free My ID can download an updated list of sites and removal steps from the Free My ID project. That download sends nothing about you or the people you protect: it only fetches the list.</p>
-    </RefreshSection>
+    </PageSection>
 
-    <RefreshSection
+    <PageSection
       id="never-asks"
       width="narrow"
       tone="alt"
@@ -91,12 +89,12 @@ const v = release.version;
       </CheckList>
       {/* source: families.html Gmail step (separate free mailbox + app password); PLAN_V1 D2 (mailbox optional) */}
       <p class="mt-m max-w-measure">If you want Free My ID to send requests for you, you give it an app password for a separate removal mailbox. That's optional.</p>
-      <RefreshCallout tone="note">
+      <Callout tone="note">
         <p><strong>If anything claiming to be Free My ID asks you for these, it isn't us.</strong></p>
-      </RefreshCallout>
-    </RefreshSection>
+      </Callout>
+    </PageSection>
 
-    <RefreshSection
+    <PageSection
       id="open-source"
       width="narrow"
       eyebrow="Check the work"
@@ -112,12 +110,12 @@ const v = release.version;
       {/* WR-29: conditional wording until the first release (build.yml publishes SHA256SUMS.txt) */}
       <p class="mt-s max-w-measure">{v ? "Every release comes" : "Each release will come"} with a fingerprint (a long code) you can compare with the file you downloaded. <a href={url("download/#checksum")}>How to check the download's fingerprint</a></p>
       {/* source: teardown section 8 callout; faq.yaml "Why does Windows warn me"; installer ships unsigned */}
-      <RefreshCallout>
+      <Callout>
         <p>Windows may warn "unknown publisher" the first time, because the installer is not yet signed. <a href={url("download/#smartscreen")}>See exactly what the warning looks like and what to click</a>.</p>
-      </RefreshCallout>
-    </RefreshSection>
+      </Callout>
+    </PageSection>
 
-    <RefreshSection
+    <PageSection
       id="uninstall"
       width="narrow"
       tone="alt"
@@ -127,9 +125,9 @@ const v = release.version;
     >
       {/* source: download page "Removing it"; packaging/windows/freemyid.iss [UninstallRun] removes the daily task */}
       <p class="max-w-measure">Open Windows <strong>Settings → Apps</strong>, find <strong>Free My ID</strong>, and click <strong>Uninstall</strong>. That also removes the daily check. It asks whether to delete your saved records too.</p>
-    </RefreshSection>
+    </PageSection>
 
-    <RefreshSection
+    <PageSection
       id="limits"
       width="narrow"
       eyebrow="What this covers"
@@ -138,9 +136,9 @@ const v = release.version;
     >
       {/* source: teardown section 8 closing line; POSITIONING.md "Lines we do NOT cross" */}
       <p class="max-w-measure">Free My ID does not stop phone listening, wiretaps or government surveillance. It removes listings from people-search sites.</p>
-    </RefreshSection>
+    </PageSection>
 
-    <RefreshSection
+    <PageSection
       id="this-website"
       width="narrow"
       tone="alt"
@@ -149,11 +147,10 @@ const v = release.version;
       titleId="this-website-title"
     >
       {/* source: old privacy page "This website"; true of v3: strict CSP, no third-party requests */}
-      <div class="site-refresh__prose">
+      <div class="fmi-prose">
         <p>No cookies, no trackers, no analytics, no outside fonts or scripts. Every picture, icon and style on this site comes from this site itself, so visiting it doesn't tell any other company that you were here.</p>
         <p>That's also why you didn't see a cookie banner: there are no cookies to ask about. The site has no forms, so it can't collect anything you type.</p>
         <p>Links to other websites (such as a people-search site's removal page, or our code on GitHub) are ordinary links. Once you click one, that website's own privacy rules apply.</p>
       </div>
-    </RefreshSection>
-  </div>
+    </PageSection>
 </Base>

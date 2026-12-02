@@ -19,9 +19,10 @@ interface Props {
   ogImage?: string;         // site-relative path of a 1200x630 PNG (pageProps fills it from pages.yaml og_image)
   ogAlt?: string;
   ld?: object[];            // extra JSON-LD objects built by the page (e.g. Article on /protect/ pages)
+  layout?: "plain" | "page"; // "page": <main class="fmi-page">, the page system in global.css
 }
 const { title, description, out, nav = null, noindex = false, jsonldKinds = [], crumbs = [],
-  ogImage = `assets/${OG_DEFAULT}.png`, ogAlt = OG_DEFAULT_ALT, ld = [] } = Astro.props;
+  ogImage = `assets/${OG_DEFAULT}.png`, ogAlt = OG_DEFAULT_ALT, ld = [], layout = "plain" } = Astro.props;
 const blocks = [...jsonldKinds.map((k) => ldJson(jsonld(k, crumbs, renderPlain))), ...ld.map(ldJson)];
 const canon = canonical(out);
 ---
@@ -57,7 +58,7 @@ const canon = canonical(out);
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <Header nav={nav} />
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" class={layout === "page" ? "fmi-page" : undefined}>
 <slot />
 </main>
 <Footer />

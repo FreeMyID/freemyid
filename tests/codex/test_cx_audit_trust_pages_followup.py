@@ -30,13 +30,13 @@ class HeroGutterParser(HTMLParser):
         values = {key: value or "" for key, value in attrs}
         classes = set(values.get("class", "").split())
         ancestors = [parent_attrs for _, parent_attrs in self.stack]
-        if tag == "section" and "site-refresh__hero" in classes:
-            wrapped = any("site-refresh__wrap" in parent.get("class", "").split() for parent in ancestors)
+        if tag == "section" and "fmi-hero" in classes:
+            wrapped = any("fmi-wrap" in parent.get("class", "").split() for parent in ancestors)
             self.current_hero = {"wrapped": wrapped, "heading": False, "media": False}
             self.heroes.append(self.current_hero)
         elif self.current_hero is not None and tag == "h1":
             self.current_hero["heading"] = True
-        elif self.current_hero is not None and "site-refresh__hero-media" in classes:
+        elif self.current_hero is not None and "fmi-hero-media" in classes:
             self.current_hero["media"] = True
 
         if tag not in self._VOID:
@@ -59,6 +59,6 @@ def test_safety_and_families_hero_heading_and_art_have_phone_gutters() -> None:
 
         assert len(parser.heroes) == 1, route
         hero = parser.heroes[0]
-        assert hero["wrapped"], f"/{route}/ hero needs the shared site-refresh__wrap gutter"
+        assert hero["wrapped"], f"/{route}/ hero needs the shared fmi-wrap gutter"
         assert hero["heading"], route
         assert hero["media"], route

@@ -1,6 +1,7 @@
 """Protect the rebuilt safety page's sections, anchors, and navigation."""
 from __future__ import annotations
 
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -53,7 +54,7 @@ def _page() -> tuple[str, SafetyPageParser]:
 
 def test_built_safety_page_keeps_scoped_refresh_and_anchor_order() -> None:
     html, parsed = _page()
-    assert 'class="site-refresh"' in html
+    assert re.search(r'<main\b[^>]*\sclass="fmi-page"[^>]*>', html)
     assert parsed.headings[0] == "Is Free My ID safe?"
     anchors = [
         "local",

@@ -1,8 +1,7 @@
 ---
 import Base from "@/layouts/Base.astro";
-import "@/styles/site-refresh.css";
 import Crumbs from "@/components/Crumbs.astro";
-import Section from "@/components/site-refresh/RefreshSection.astro";
+import PageSection from "@/components/PageSection.astro";
 import { pageProps, type Crumb } from "@/lib/site";
 import commandData from "./_commands.json";
 
@@ -12,31 +11,30 @@ const crumbs: Crumb[] = [...parent.crumbs, [p.crumbs[1][0], p.out]];
 const source = (location: string) => `Source: ${location}`;
 ---
 
-<Base {...p} crumbs={crumbs}>
-<div class="site-refresh">
-  <header class="site-refresh__wrap site-refresh__section refresh-page-head">
+<Base layout="page" {...p} crumbs={crumbs}>
+  <header class="fmi-wrap fmi-section fmi-page-head">
 <Crumbs crumbs={crumbs} />
-<div class="refresh-page-intro"><div>
+<div class="fmi-page-intro"><div>
 <h1>Command line reference</h1>
-<p class="site-refresh__lead">Commands and options registered in the Free My ID command line, with source lines for each entry.</p>
+<p class="fmi-lead">Commands and options registered in the Free My ID command line, with source lines for each entry.</p>
 
   
 </div></div>
 </header>
 
-  <Section id="common-options" width="narrow" title="Common options" titleId="common-options-title">
+  <PageSection id="common-options" width="narrow" title="Common options" titleId="common-options-title">
     <p class="mt-s max-w-measure">Use <code>--help</code> to see the options for a command. The root command also provides these options. <small>(Source: {source(commandData.help_flag.source)}; root options are listed with their declarations.)</small></p>
     <ul class="mt-s grid max-w-measure list-disc gap-2xs ps-l">
       {commandData.help_flag.flags.map((flag) => <li><code>{flag}</code> — {commandData.help_flag.help} <small>({source(commandData.help_flag.source)})</small></li>)}
       {commandData.root_options.map((option) => <li><code>{option.flags.join(", ")}</code>{option.help && <> — {option.help}</>} <small>({source(option.source)})</small></li>)}
     </ul>
-  </Section>
+  </PageSection>
 
-  <Section id="commands" tone="alt" width="narrow" title="Commands" titleId="commands-title">
+  <PageSection id="commands" tone="alt" width="narrow" title="Commands" titleId="commands-title">
     <p class="mt-s max-w-measure">The command names, short descriptions, arguments, and options below come from the registered CLI tree. <small>(CLI app: {source("src/freemyid/cli.py:21")}; each entry has its own source line.)</small></p>
     <div class="mt-m grid max-w-measure gap-m">
       {commandData.commands.map((command) => (
-        <article class="site-refresh__card">
+        <article class="fmi-card">
           <h3><code>freemyid {command.path}</code></h3>
           {command.summary && <p class="mt-xs">{command.summary} <small>({source(command.summary_source)})</small></p>}
           <p class="mt-s"><strong>Command source:</strong> <code>{command.source}</code></p>
@@ -65,16 +63,15 @@ const source = (location: string) => `Source: ${location}`;
         </article>
       ))}
     </div>
-  </Section>
-</div>
+  </PageSection>
 </Base>
 
 <style is:global>
-  .site-refresh .refresh-page-intro { display: grid; gap: var(--fmi-space-l); align-items: center; }
-  .site-refresh .refresh-page-head h1 { max-width: 26ch; margin-block-start: var(--fmi-space-m); }
-  .site-refresh pre { font-size: 1.25rem; max-width: 100%; overflow-x: auto; white-space: pre; }
-  .site-refresh small { font-size: 1em; }
-  .site-refresh figure { margin: 0; min-width: 0; }
-  .site-refresh img { max-width: 100%; height: auto; }
-  @media (min-width: 56.25em) { .site-refresh .refresh-page-intro:has(figure) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+  .fmi-page .fmi-page-intro { display: grid; gap: var(--fmi-space-l); align-items: center; }
+  .fmi-page .fmi-page-head h1 { max-width: 26ch; margin-block-start: var(--fmi-space-m); }
+  .fmi-page pre { font-size: 1.25rem; max-width: 100%; overflow-x: auto; white-space: pre; }
+  .fmi-page small { font-size: 1em; }
+  .fmi-page figure { margin: 0; min-width: 0; }
+  .fmi-page img { max-width: 100%; height: auto; }
+  @media (min-width: 56.25em) { .fmi-page .fmi-page-intro:has(figure) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 </style>

@@ -1,0 +1,14 @@
+---
+// Semantic article card: an h3 and a body slot.
+interface Props {
+  title: string;
+  titleId?: string;
+}
+
+const { title, titleId } = Astro.props;
+---
+
+<article class="fmi-card">
+  <h3 class="fmi-card-title" id={titleId}>{title}</h3>
+  <slot />
+</article>

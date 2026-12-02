@@ -40,7 +40,7 @@ class FamiliesPageParser(HTMLParser):
                 }
             )
 
-        if tag == "li" and "site-refresh__step" in (attributes.get("class") or "").split():
+        if tag == "li" and "fmi-step" in (attributes.get("class") or "").split():
             self._step = []
             self._step_depth = 1
         elif tag == "li" and self._step is not None:
@@ -77,7 +77,7 @@ def _page() -> tuple[str, FamiliesPageParser]:
 
 def test_built_families_page_has_scoped_refresh_and_readable_heading_order() -> None:
     html, parsed = _page()
-    assert "site-refresh" in parsed.classes
+    assert "fmi-page" in parsed.classes
     assert parsed.headings[0] == "Helping a parent or grandparent use Free My ID"
 
     ordered = [
@@ -95,7 +95,7 @@ def test_built_families_page_has_scoped_refresh_and_readable_heading_order() -> 
     positions = [parsed.headings.index(heading) for heading in ordered]
     assert positions == sorted(positions)
 
-    assert '<ol class="site-refresh__steps"' in html
+    assert '<ol class="fmi-steps"' in html
     expected_steps = [
         "Download",
         "Open FreeMyIDSetup.exe",

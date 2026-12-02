@@ -5,7 +5,6 @@
 // (never timed, WR-27); "No genuine opt-out page needs..." narrowed to our guides (research doc, WR-61 other claims);
 // "details stay on their computer" replaced by the approved storage wording (WO-101/WO-107).
 import Base from "@/layouts/Base.astro";
-import "@/styles/site-refresh.css";
 import Crumbs from "@/components/Crumbs.astro";
 import Alert from "@/components/ui/Alert.astro";
 import Card from "@/components/ui/Card.astro";
@@ -15,17 +14,16 @@ import { pageProps, pages, popularGuides, url, type Crumb } from "@/lib/site";
 const p = pageProps("help-a-parent");
 const crumbs: Crumb[] = [["Home", ""], [pages.guides.label, pages.guides.out], [pages["help-a-parent"].label, p.out]];
 ---
-<Base {...p} crumbs={crumbs}>
-<div class="site-refresh">
-<header class="site-refresh__wrap site-refresh__section refresh-page-head">
+<Base layout="page" {...p} crumbs={crumbs}>
+<header class="fmi-wrap fmi-section fmi-page-head">
 <Crumbs crumbs={crumbs} />
-<div class="refresh-page-intro"><div>
+<div class="fmi-page-intro"><div>
 <h1>Help a parent get their details off people-search sites</h1>
-<p class="site-refresh__lead">If your mom, dad or grandparent's name, address and phone number show up on people-search sites, you can help them ask for it to be taken down. It's free, and you don't need to be technical.</p>
+<p class="fmi-lead">If your mom, dad or grandparent's name, address and phone number show up on people-search sites, you can help them ask for it to be taken down. It's free, and you don't need to be technical.</p>
 
   
 
-</div><figure class="site-refresh__figure"><picture>
+</div><figure class="fmi-figure"><picture>
     {/* source: brand/illustrations/help-a-parent-*.svg (graphic-designer), alt from brand/illustrations/README.md */}
     <source srcset={url("assets/art/help-a-parent-dark.svg")} media="(prefers-color-scheme: dark)" />
     <img src={url("assets/art/help-a-parent-light.svg")} width="320" height="250" class="h-auto w-full"
@@ -33,7 +31,7 @@ const crumbs: Crumb[] = [["Home", ""], [pages.guides.label, pages.guides.out], [
   </picture></figure></div>
 </header>
 {/* source: free opt-outs = our guides (brokers/registry.sample.yaml, never pay = shared rule 6) */}
-<div class="site-refresh__wrap site-refresh__wrap--narrow site-refresh__prose pb-2xl">
+<div class="fmi-wrap fmi-wrap--narrow fmi-prose pb-2xl">
   <h2 id="permission">Do I need their permission?</h2>
   {/* source: registry entries Spokeo, BeenVerified, PeopleConnect, TruePeopleSearch (confirmation email, browser-checked 2026-11-07);
      not every site (Whitepages uses a phone code) = research doc WR-61 other claims; removal mailbox = PLAN_V1 D2, USER_GUIDE section 2 */}
@@ -65,21 +63,20 @@ const crumbs: Crumb[] = [["Home", ""], [pages.guides.label, pages.guides.out], [
        sent to us" = netpolicy.py (D8); no account = ROADMAP principle 6; scope = POSITIONING.md rule 6 */}
     <p class="mt-s">Free My ID is a free, open-source Windows app that sends the removal requests for you and keeps checking. Their details are stored on their computer, and nothing is sent to us. There's no account. It works on people-search and data-broker sites only.</p>
     <div class="mt-s flex flex-wrap items-center gap-s">
-      <CtaDownload size="md" class="site-refresh__button" />
+      <CtaDownload size="md" class="fmi-button" />
       <a href={url("families/")}>Read our guide for families</a>
     </div>
   </Card>
 </div>
-</div>
 </Base>
 
 <style is:global>
-  .site-refresh [data-slot="badge"] { color: var(--fmi-color-text); }
-  .site-refresh .refresh-page-intro { display: grid; gap: var(--fmi-space-l); align-items: center; }
-  .site-refresh .refresh-page-head h1 { max-width: 26ch; margin-block-start: var(--fmi-space-m); }
-  .site-refresh pre { font-size: 1.25rem; max-width: 100%; overflow-x: auto; white-space: pre; }
-  .site-refresh small { font-size: 1em; }
-  .site-refresh figure { margin: 0; min-width: 0; }
-  .site-refresh img { max-width: 100%; height: auto; }
-  @media (min-width: 56.25em) { .site-refresh .refresh-page-intro:has(figure) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+  .fmi-page [data-slot="badge"] { color: var(--fmi-color-text); }
+  .fmi-page .fmi-page-intro { display: grid; gap: var(--fmi-space-l); align-items: center; }
+  .fmi-page .fmi-page-head h1 { max-width: 26ch; margin-block-start: var(--fmi-space-m); }
+  .fmi-page pre { font-size: 1.25rem; max-width: 100%; overflow-x: auto; white-space: pre; }
+  .fmi-page small { font-size: 1em; }
+  .fmi-page figure { margin: 0; min-width: 0; }
+  .fmi-page img { max-width: 100%; height: auto; }
+  @media (min-width: 56.25em) { .fmi-page .fmi-page-intro:has(figure) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 </style>

@@ -1,0 +1,24 @@
+---
+// Page hero: h1, short lead, text actions (slot "actions") and an optional media slot (use a real
+// product image for product proof). The default id is published (anchors, aria-labelledby): keep it.
+interface Props {
+  title: string;
+  lead: string;
+  eyebrow?: string;
+  note?: string;
+  id?: string;
+}
+
+const { title, lead, eyebrow, note, id = "site-refresh-hero-title" } = Astro.props;
+---
+
+<section class="fmi-hero" aria-labelledby={id}>
+  <div class="fmi-hero-copy">
+    {eyebrow && <p class="fmi-eyebrow">{eyebrow}</p>}
+    <h1 class="fmi-hero-title" id={id}>{title}</h1>
+    <p class="fmi-hero-lead">{lead}</p>
+    <div class="fmi-hero-actions"><slot name="actions" /></div>
+    {note && <p class="fmi-hero-note">{note}</p>}
+  </div>
+  <figure class="fmi-hero-media"><slot name="media" /></figure>
+</section>

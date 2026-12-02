@@ -91,7 +91,7 @@ def test_primary_download_action_preserves_d5_release_state(
         assert "Download opens soon" in page.text
         assert site["download_url"] not in {href for href, _ in page.links}
 
-    assert "site-refresh__button" in page.classes
+    assert "fmi-button" in page.classes
 
 
 @pytest.mark.web_dist

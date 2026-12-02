@@ -43,7 +43,7 @@ def page(route: str) -> Element:
     path = DIST / route / "index.html"
     assert path.is_file(), "Run pnpm build before these required built-output checks"
     root = Document(path.read_text()).root
-    assert any("site-refresh" in n.get("class", "").split() for n in root.iter())
+    assert [n.get("class") for n in root.iter("main")] == ["fmi-page"]
     assert len(list(root.iter("h1"))) == 1
     assert all("style" not in n.attrib for n in root.iter())
     assert all(n.get("type") == "application/ld+json" for n in root.iter("script"))
@@ -98,7 +98,7 @@ def test_offline_refresh_reflows_and_has_keyboard_targets(
         response = tab.goto(ORIGIN + BASE + route, wait_until="load")
         assert response is not None and response.status == 200
         assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-        scope = tab.locator(".site-refresh")
+        scope = tab.locator("main.fmi-page")
         assert scope.count() == 1
         summaries = scope.locator("summary")
         if summaries.count():

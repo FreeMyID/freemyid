@@ -54,7 +54,7 @@ class HomeOutput(HTMLParser):
             caption: list[str] = []
             self.captions.append(caption)
             self._active_captions.append(caption)
-        elif tag == "img" and "site-refresh__hero-media" in parent_classes:
+        elif tag == "img" and "fmi-hero-media" in parent_classes:
             self.hero_images.append(values)
 
         if tag not in self._VOID:

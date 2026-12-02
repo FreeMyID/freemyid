@@ -1,4 +1,5 @@
 ---
+// Centered page section with an optional eyebrow, h2 and lead. tone: plain | alt | brand.
 interface Props {
   id?: string;
   title?: string;
@@ -21,19 +22,19 @@ const {
   width = "wide",
 } = Astro.props;
 const classes = [
-  "site-refresh__section",
-  tone !== "plain" && `site-refresh__section--${tone}`,
-  spacing === "compact" && "site-refresh__section--compact",
+  "fmi-section",
+  tone !== "plain" && `fmi-section--${tone}`,
+  spacing === "compact" && "fmi-section--compact",
 ];
 ---
 
 <section id={id} class:list={classes} aria-labelledby={title ? titleId : undefined}>
-  <div class:list={["site-refresh__wrap", width === "narrow" && "site-refresh__wrap--narrow"]}>
+  <div class:list={["fmi-wrap", width === "narrow" && "fmi-wrap--narrow"]}>
     {(title || eyebrow || lead) && (
-      <header class="site-refresh__section-head">
-        {eyebrow && <p class="site-refresh__eyebrow">{eyebrow}</p>}
+      <header class="fmi-section-head">
+        {eyebrow && <p class="fmi-eyebrow">{eyebrow}</p>}
         {title && <h2 id={titleId}>{title}</h2>}
-        {lead && <p class="site-refresh__lead">{lead}</p>}
+        {lead && <p class="fmi-lead">{lead}</p>}
       </header>
     )}
     <slot />

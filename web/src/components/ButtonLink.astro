@@ -1,0 +1,14 @@
+---
+// Text link styled as a filled or secondary button. Never use it without visible text.
+interface Props {
+  href: string;
+  variant?: "primary" | "secondary";
+  download?: boolean;
+}
+
+const { href, variant = "primary", download } = Astro.props;
+---
+
+<a class:list={["fmi-button", variant === "secondary" && "fmi-button--secondary"]} href={href} download={download}>
+  <slot />
+</a>

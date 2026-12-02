@@ -25,7 +25,7 @@ class HowItWorksPage(HTMLParser):
         self.all_text: list[str] = []
         self.image_alts: list[str] = []
         self.links: list[str] = []
-        self.has_refresh_root = False
+        self.has_page_root = False
         self.step_list_label = ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -35,11 +35,11 @@ class HowItWorksPage(HTMLParser):
             self.in_main = True
         if not self.in_main:
             return
-        if "site-refresh" in classes:
-            self.has_refresh_root = True
-        if tag == "ol" and "site-refresh__steps" in classes:
+        if tag == "main" and "fmi-page" in classes:
+            self.has_page_root = True
+        if tag == "ol" and "fmi-steps" in classes:
             self.step_list_label = values.get("aria-label") or ""
-        if tag == "li" and "site-refresh__step" in classes:
+        if tag == "li" and "fmi-step" in classes:
             self.in_step = True
             self.step_title_parts = []
             self.step_text.append("")
@@ -89,7 +89,7 @@ def page() -> HowItWorksPage:
 
 
 def test_built_page_has_the_refresh_root_and_one_clear_title(page: HowItWorksPage) -> None:
-    assert page.has_refresh_root
+    assert page.has_page_root
     assert page.h1s == ["How Free My ID works"]
     assert page.step_list_label == "The four steps in the Free My ID process"
 

@@ -2,9 +2,8 @@
 // Questions. Same copy and source comments as site_src/templates/pages/faq.html; answers from
 // site_src/data/faq.yaml (per-entry source comments there).
 import Base from "@/layouts/Base.astro";
-import "@/styles/site-refresh.css";
 import Crumbs from "@/components/Crumbs.astro";
-import Section from "@/components/site-refresh/RefreshSection.astro";
+import PageSection from "@/components/PageSection.astro";
 import Icon from "@/components/Icon.astro";
 import RichText from "@/components/RichText.astro";
 import { rich } from "@/lib/rich";
@@ -21,46 +20,44 @@ const myths = [
    "People-search sites build listings from public records and purchased data. You can be listed, with address, age and relatives, without ever having a Facebook account."],
 ];
 ---
-<Base {...p}>
-<div class="site-refresh">
-<header class="site-refresh__wrap site-refresh__section refresh-page-head">
+<Base layout="page" {...p}>
+<header class="fmi-wrap fmi-section fmi-page-head">
 <Crumbs crumbs={p.crumbs} />
-<div class="refresh-page-intro"><div>
+<div class="fmi-page-intro"><div>
 <h1>Questions</h1>
-<p class="site-refresh__lead">Plain answers about Free My ID. Tap a question to see the answer.</p>
+<p class="fmi-lead">Plain answers about Free My ID. Tap a question to see the answer.</p>
 
 </div></div>
 </header>
 
-<Section id="myths" titleId="myths-title" width="narrow" title="Myth vs. fact">
+<PageSection id="myths" titleId="myths-title" width="narrow" title="Myth vs. fact">
   <div class="grid gap-m">
     {myths.map(([myth, fact]) => (
-      <div class="site-refresh__card">
+      <div class="fmi-card">
         <p class="flex gap-xs bg-surface p-m"><Icon name="x" class="mt-[0.25em] text-muted" /><span><strong class="text-heading">Myth:</strong> {myth}</span></p>
         <p class="flex gap-xs p-m"><Icon name="check" class="mt-[0.25em] text-ok" /><span><strong class="text-heading">Fact:</strong> {fact}</span></p>
       </div>
     ))}
   </div>
-</Section>
+</PageSection>
 
-<Section id="common" titleId="common-title" tone="alt" width="narrow" title="Common questions">
+<PageSection id="common" titleId="common-title" tone="alt" width="narrow" title="Common questions">
   {faq.map((q) => (
-    <details class="site-refresh__faq faq-item" id={`q-${q.id}`}>
+    <details class="fmi-faq faq-item" id={`q-${q.id}`}>
       <summary id={`question-${q.id}`} class="flex items-center justify-between gap-s"><span class="faq-question">{q.q}</span><Icon name="chevron-down" class="faq-chevron size-6 shrink-0" /></summary>
-      <div class="site-refresh__faq-answer" role="region" aria-labelledby={`question-${q.id}`}><RichText nodes={rich(q.a)} /></div>
+      <div class="fmi-faq-answer" role="region" aria-labelledby={`question-${q.id}`}><RichText nodes={rich(q.a)} /></div>
     </details>
   ))}
-  <div class="mt-l"><CtaDownload  class="site-refresh__button" /></div>
-</Section>
-</div>
+  <div class="mt-l"><CtaDownload  class="fmi-button" /></div>
+</PageSection>
 </Base>
 
 <style is:global>
-  .site-refresh .refresh-page-intro { display: grid; gap: var(--fmi-space-l); align-items: center; }
-  .site-refresh .refresh-page-head h1 { max-width: 26ch; margin-block-start: var(--fmi-space-m); }
-  .site-refresh pre { font-size: 1.25rem; max-width: 100%; overflow-x: auto; white-space: pre; }
-  .site-refresh small { font-size: 1em; }
-  .site-refresh figure { margin: 0; min-width: 0; }
-  .site-refresh img { max-width: 100%; height: auto; }
-  @media (min-width: 56.25em) { .site-refresh .refresh-page-intro:has(figure) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+  .fmi-page .fmi-page-intro { display: grid; gap: var(--fmi-space-l); align-items: center; }
+  .fmi-page .fmi-page-head h1 { max-width: 26ch; margin-block-start: var(--fmi-space-m); }
+  .fmi-page pre { font-size: 1.25rem; max-width: 100%; overflow-x: auto; white-space: pre; }
+  .fmi-page small { font-size: 1em; }
+  .fmi-page figure { margin: 0; min-width: 0; }
+  .fmi-page img { max-width: 100%; height: auto; }
+  @media (min-width: 56.25em) { .fmi-page .fmi-page-intro:has(figure) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 </style>

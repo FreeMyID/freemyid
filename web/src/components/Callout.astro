@@ -1,4 +1,5 @@
 ---
+// Calm info or note callout (an <aside>).
 interface Props {
   title?: string;
   tone?: "info" | "note";
@@ -7,7 +8,7 @@ interface Props {
 const { title, tone = "info" } = Astro.props;
 ---
 
-<aside class:list={["site-refresh__callout", tone === "note" && "site-refresh__callout--note"]}>
+<aside class:list={["fmi-callout", tone === "note" && "fmi-callout--note"]}>
   {title && <h3>{title}</h3>}
   <slot />
 </aside>

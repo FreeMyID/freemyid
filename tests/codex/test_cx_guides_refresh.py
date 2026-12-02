@@ -43,7 +43,7 @@ def page(route: str) -> Element:
     path = DIST / route / "index.html"
     assert path.is_file(), "Run pnpm build before these required built-output checks"
     root = Document(path.read_text()).root
-    assert any("site-refresh" in n.get("class", "").split() for n in root.iter())
+    assert [n.get("class") for n in root.iter("main")] == ["fmi-page"]
     assert len(list(root.iter("h1"))) == 1
     assert all("style" not in n.attrib for n in root.iter())
     assert all(n.get("type") == "application/ld+json" for n in root.iter("script"))
@@ -60,7 +60,7 @@ def links(root: Element) -> set[str]:
 
 def test_guides_index_links_to_every_built_guide_with_readable_cards() -> None:
     root = page("guides")
-    cards = [n for n in root.iter("a") if "refresh-guide-link" in n.get("class", "").split()]
+    cards = [n for n in root.iter("a") if "fmi-guide-link" in n.get("class", "").split()]
     assert len(cards) > 5
     for card in cards:
         assert text(card)
@@ -85,7 +85,7 @@ def test_all_articles_keep_navigation_sources_headings_and_ordered_steps() -> No
             assert "https://creativecommons.org/licenses/by-nc/4.0/" in links(root)
             assert by_id(root, "fmid") is not None
             assert by_id(root, "more-guides") is not None
-            steps = [n for n in root.iter("ol") if "refresh-guide-steps" in n.get("class", "").split()]
+            steps = [n for n in root.iter("ol") if "fmi-guide-steps" in n.get("class", "").split()]
             for sequence in steps:
                 assert list(sequence.iter("li"))
                 assert all(text(n) for n in sequence.iter("li"))
@@ -120,7 +120,7 @@ def test_offline_refresh_reflows_and_has_keyboard_targets(
         response = tab.goto(ORIGIN + BASE + route, wait_until="load")
         assert response is not None and response.status == 200
         assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-        scope = tab.locator(".site-refresh")
+        scope = tab.locator("main.fmi-page")
         assert scope.count() == 1
         summaries = scope.locator("summary")
         if summaries.count():
