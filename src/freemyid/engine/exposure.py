@@ -30,7 +30,7 @@ import string
 import time
 import zlib
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urljoin, urlsplit
@@ -107,6 +107,14 @@ class Fetched:
 
 
 Fetcher = Callable[[Broker, str], Fetched]
+
+
+@dataclass
+class _ScanPace:
+    fetched: bool = False
+    rate_limited_hosts: set[str] = field(default_factory=set)
+    slow_responses: int = 0
+    stop_reason: str | None = None
 
 
 # --------------------------------------------------------------------------- fetching
@@ -431,6 +439,8 @@ def _read(profile: Profile, broker: Broker, url: str, fetch: Fetcher,
     scored by value, BL-IN-08). Raises FetchFailed."""
     from .browser import detect_challenge
     page = fetch(broker, url)
+    if page.status in (429, 503):
+        raise FetchFailed("rate_limited")
     if detect_challenge(page.html, status=page.status):
         raise FetchFailed("challenge")
     if page.status >= 400:
@@ -459,6 +469,8 @@ def _read_extra(profile: Profile, broker: Broker, url: str, fetch: Fetcher, now:
     try:
         return _read(profile, broker, url, fetch, now)
     except FetchFailed as e:
+        if e.reason in {"rate_limited", "too_slow"}:
+            raise
         log.info("exposure: %s %s search skipped (%s)", broker.id, what, e.reason)
     except Exception as e:  # noqa: BLE001 - the main answer still counts
         log.warning("exposure: %s %s search failed (%s)", broker.id, what, type(e).__name__)
@@ -469,7 +481,8 @@ def _check_one(store: Store, profile: Profile, broker: Broker, url: str, fetch: 
                now: datetime, old_url: str | None = None,
                before_old: Callable[[], None] | None = None,
                name_url: str | None = None,
-               value_urls: list[str] | None = None) -> ExposureEntry:
+               value_urls: list[str] | None = None,
+               on_throttle: Callable[[str, str], None] | None = None) -> ExposureEntry:
     """Read the search page (plus, if given, one old-address page `old_url` and one
     previous-name page `name_url`), then save the listings with ONE merge so an extra page
     never marks the main page's listings gone. A failed extra page is ignored: the main
@@ -480,6 +493,7 @@ def _check_one(store: Store, profile: Profile, broker: Broker, url: str, fetch: 
     found = _read(profile, broker, url, fetch, now)
     seen = {li.url for li in found}
     unread = False
+    throttle_reason: str | None = None
     extras = [("old-address", old_url), ("previous-name", name_url),
               *(("other-value", u) for u in value_urls or [])]
     for what, extra in extras:
@@ -487,7 +501,16 @@ def _check_one(store: Store, profile: Profile, broker: Broker, url: str, fetch: 
             continue
         if before_old is not None:
             before_old()
-        more = _read_extra(profile, broker, extra, fetch, now, what)
+        try:
+            more = _read_extra(profile, broker, extra, fetch, now, what)
+        except FetchFailed as e:
+            if e.reason not in {"rate_limited", "too_slow"}:
+                raise
+            throttle_reason = e.reason
+            if on_throttle is not None:
+                on_throttle(e.reason, extra)
+            unread = True
+            break
         if more is None:
             unread = True
             continue
@@ -506,6 +529,9 @@ def _check_one(store: Store, profile: Profile, broker: Broker, url: str, fetch: 
     if possible and not any(li.match_level == MatchLevel.CONFIRMED for li in saved):
         review_todo(store, profile, broker, possible[0], len(possible))
     entry.status = "found" if saved else "not_found"
+    if throttle_reason is not None:
+        entry.status = "check_by_hand"
+        entry.reason = throttle_reason
     return _fill(entry, saved)
 
 
@@ -602,7 +628,7 @@ def scan_exposure(store: Store, profile_id: str, *, registry: Registry | None = 
                                      _EMPTY).entries} if not refresh else {}
     fast = bool(fixture) or cfg.max_delay_s <= 0
     entries: list[ExposureEntry] = []
-    pace = {"fetched": False}
+    pace = _ScanPace()
     try:
         for broker in scan_brokers(registry, profile):
             if broker_ids and broker.id not in broker_ids:
@@ -627,7 +653,7 @@ def scan_exposure(store: Store, profile_id: str, *, registry: Registry | None = 
 def _scan_broker(store: Store, profile: Profile, broker: Broker, now: datetime, offline: bool,
                  prev: ExposureEntry | None, fetch: Fetcher | None,
                  browser_fetch: Fetcher | None, cfg: cfgmod.Config, fast: bool,
-                 sleep: Callable[[float], None], pace: dict[str, bool],
+                 sleep: Callable[[float], None], pace: _ScanPace,
                  old_addresses: bool = False,
                  previous_names: bool = False) -> ExposureEntry:
     urls = _main_urls(broker, profile)
@@ -640,13 +666,20 @@ def _scan_broker(store: Store, profile: Profile, broker: Broker, now: datetime, 
         # what earlier runs already know about this site still counts
         _fill(e, store.list_listings(profile.id, broker.id))
         if e.listings:
-            e.status, e.from_store = "found", True
+            e.from_store = True
+            if reason not in {"rate_limited", "too_slow"}:
+                e.status = "found"
         return e
 
     if url is None:
         return hand("missing_details")
     if offline:
         return hand("offline")
+    host = (urlsplit(url).hostname or "").lower()
+    if pace.stop_reason is not None:
+        return hand(pace.stop_reason)
+    if host in pace.rate_limited_hosts:
+        return hand("rate_limited")
     if prev is not None and prev.status in ("found", "not_found") and not prev.from_store \
             and now - prev.checked_at < timedelta(hours=CACHE_HOURS):
         # one request per broker per day: reuse the recent answer (listings re-read)
@@ -667,15 +700,25 @@ def _scan_broker(store: Store, profile: Profile, broker: Broker, now: datetime, 
             sleep(random.uniform(max(0.0, cfg.min_delay_s),
                                  max(cfg.min_delay_s, cfg.max_delay_s)))
 
-    if pace["fetched"]:
+    def record_throttle(reason: str, request_url: str) -> None:
+        pace.slow_responses += 1
+        request_host = (urlsplit(request_url).hostname or "").lower()
+        if reason == "rate_limited":
+            pace.rate_limited_hosts.add(request_host)
+        if pace.slow_responses >= 3:
+            pace.stop_reason = reason
+
+    if pace.fetched:
         gap()
-    pace["fetched"] = True
+    pace.fetched = True
     old_url = old_address_url(broker, profile) if old_addresses else None
     name_url = previous_name_url(broker, profile) if previous_names else None
     try:
         entry = _check_one(store, profile, broker, url, fetcher, now, old_url, gap, name_url,
-                           value_urls=urls[1:])
+                           value_urls=urls[1:], on_throttle=record_throttle)
     except FetchFailed as e:
+        if e.reason in {"rate_limited", "too_slow"}:
+            record_throttle(e.reason, url)
         entry = hand(e.reason)
     except RecursionError:
         # SEC-92: a hostile page, not the network

@@ -35,6 +35,7 @@ HAND_REASONS = {
     "offline": "Offline mode: nothing was fetched.",
     "too_large": "The page was too large to read safely.",
     "too_slow": "The site took too long to answer.",
+    "rate_limited": "The site asked us to slow down. Try again tomorrow.",
     "missing_details": "This site's search needs details we do not have for you.",
 }
 
