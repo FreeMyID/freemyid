@@ -33,7 +33,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from . import __version__
 
@@ -323,6 +323,18 @@ def compare(current: list[BrokerHealth], previous: dict[str, Any] | None,
 
 _HEALTHS = frozenset({"ok", "moved", "form_changed", "blocked", "unreachable", "unknown"})
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_DATE_TIME = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}")
+
+
+def _clean_prev_generated_at(value: Any) -> str | None:
+    """Keep only bounded extended ISO date-times from the untrusted previous file."""
+    if not isinstance(value, str) or len(value) > 40 or not _DATE_TIME.match(value):
+        return None
+    try:
+        datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return value
 
 
 def _clean_prev(b: dict[str, Any]) -> dict[str, Any]:
@@ -376,7 +388,9 @@ def run_monitor(registry: Any, *, requester: Requester | None = None,
     return {
         "schema": SCHEMA,
         "generated_at": now.isoformat(timespec="seconds"),
-        "previous_generated_at": (previous or {}).get("generated_at") if prev_ok else None,
+        "previous_generated_at": (
+            _clean_prev_generated_at((previous or {}).get("generated_at")) if prev_ok else None
+        ),
         "counts": counts,
         "changed": [h.broker_id for h in out if h.changed],
         "demote_suggested": [h.broker_id for h in out if h.demote_suggested],
@@ -440,3 +454,102 @@ def browser_page_loader(policy: Any, cfg: Any) -> tuple[PageLoader, Callable[[],
             raise
         return got.status, got.url, got.html
     return load, bf.close
+
+
+# Helper-local listing snapshots; deliberately not part of monitor/1 or its CLI.
+
+def _relist_url(value: str) -> str | None:
+    """Normalize identity, retaining meaningful query parameters and removing tracking."""
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        return None
+    try:
+        url = urlsplit(value)
+        if url.scheme.lower() not in {"http", "https"} or not url.hostname:
+            return None
+        if url.username is not None or url.password is not None:
+            return None
+        host = url.hostname.lower()
+        if ":" in host:
+            host = f"[{host}]"
+        port = url.port
+        if port is not None and (url.scheme.lower(), port) not in {("http", 80), ("https", 443)}:
+            host += f":{port}"
+        query = sorted((k.casefold(), v.casefold()) for k, v in parse_qsl(
+            url.query, keep_blank_values=True
+        ) if not k.casefold().startswith("utm_") and
+            k.casefold() not in {"gclid", "fbclid", "msclkid"})
+        return urlunsplit((url.scheme.lower(), host, url.path.casefold().rstrip("/"),
+                           urlencode(query), ""))
+    except ValueError:
+        return None
+
+
+def _relist_records(snapshot: Any) -> list[dict[str, Any]] | None:
+    """Reject malformed snapshots rather than infer absence from missing evidence."""
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get("listings"), list):
+        return None
+    records = snapshot["listings"]
+    states = {"unknown", "not_found", "found", "submitted", "awaiting_verification",
+              "confirmed", "removed", "reappeared", "needs_human", "error"}
+    for record in records:
+        if not isinstance(record, dict):
+            return None
+        if any(not isinstance(record.get(key), str) or not record[key].strip()
+               for key in ("broker_id", "url", "state")):
+            return None
+        if record["state"] not in states or _relist_url(record["url"]) is None:
+            return None
+        if "id" in record and (not isinstance(record["id"], str) or not record["id"].strip()):
+            return None
+    return records
+
+
+def relisted_listings(previous: Any, current: Any) -> list[dict[str, Any]]:
+    """Return current listings explicitly absent before and observed present now.
+
+    This unwired pure helper accepts helper-local dictionaries with a ``listings``
+    list. Each record uses Listing's ``id`` (optional), ``broker_id`` and ``url``,
+    plus a separate ``state`` using ListingState values. Existing monitor/1 docs
+    contain only broker health, so yield no relists; no persisted schema is added.
+    Only removed/not_found -> found/reappeared proves a relist. A new listing with
+    no prior observation, a request acknowledgment or a failed check proves none.
+
+    IDs take priority within a broker. Otherwise a normalized URL identifies it;
+    conflicting duplicate observations suppress a relist. Results are fresh shallow
+    record copies sorted by broker, id and normalized URL. No input is changed.
+    """
+    before, after = _relist_records(previous), _relist_records(current)
+    if not before or not after:
+        return []
+    by_id: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    by_url: dict[tuple[str, str | None], list[dict[str, Any]]] = {}
+    for record in before:
+        broker = record["broker_id"]
+        if record.get("id"):
+            by_id.setdefault((broker, record["id"]), []).append(record)
+        by_url.setdefault((broker, _relist_url(record["url"])), []).append(record)
+    current_states: dict[tuple[str, str, str], set[str]] = {}
+    current_records: dict[tuple[str, str, str], dict[str, Any]] = {}
+    conflicting: set[tuple[str, str, str]] = set()
+    for record in after:
+        identity = (record["broker_id"], "id" if record.get("id") else "url",
+                    record.get("id") or _relist_url(record["url"]) or "")
+        current_states.setdefault(identity, set()).add(record["state"])
+        if identity in current_records and current_records[identity] != record:
+            conflicting.add(identity)
+        current_records[identity] = record
+    out: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for record in after:
+        if record["state"] not in {"found", "reappeared"}:
+            continue
+        broker, listing_id = record["broker_id"], record.get("id", "")
+        url = _relist_url(record["url"])
+        identity = (broker, "id" if listing_id else "url", listing_id or url or "")
+        if identity in conflicting or not current_states[identity] <= {"found", "reappeared"}:
+            continue
+        matches = by_id.get((broker, listing_id)) if listing_id else None
+        if matches is None:
+            matches = by_url.get((broker, url), [])
+        if matches and all(item["state"] in {"removed", "not_found"} for item in matches):
+            out.setdefault((broker, listing_id, url or ""), dict(record))
+    return [out[key] for key in sorted(out)]
