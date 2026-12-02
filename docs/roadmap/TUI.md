@@ -1,8 +1,17 @@
 # Terminal console plan (`freemyid console`)
 
-Status: **proposed** (2026-11-30), in-house. Nothing here is built. It follows the workspace's
-terminal design system (`~/Documents/CODE/TUI-DESIGN-SYSTEM.md`, "the design system" below) at the
-**CLI + TUI** tier, and `docs/POSITIONING.md` for every word on screen.
+Status: **built in source** (2026-11-30). The menu is `src/freemyid/console/`, with tests in
+`tests/console/`. It follows the workspace's terminal design system
+(`~/Documents/CODE/TUI-DESIGN-SYSTEM.md`, "the design system" below) at the **CLI + TUI** tier,
+and `docs/POSITIONING.md` for every word on screen.
+
+Not wired yet: the `console` command on the `freemyid` program, the `tui` extra, adding
+`console` to `paths.OWNED_ENTRIES`, the Windows build skipping `freemyid.console` and
+excluding Textual, and the Linux test job installing that extra with `FMID_REQUIRE_TUI`.
+Those files were blocked when this was built. Until the command exists, do not document
+`freemyid console` in `docs/CLI.md`, `README.md`, or `docs/USER_GUIDE.md`. Open the menu
+from a checkout with `python -m freemyid.console` once Textual is installed. The Windows
+installer still must not ship Textual.
 
 ## 1. Why, and for whom
 
@@ -47,8 +56,12 @@ keeps it in-house (front end) and out of the vendors' lanes (§7).
 
 ```
 freemyid console            the TUI (optional extra: pip install 'freemyid[tui]')
-freemyid console status     open straight to a view (status, todo, outbox, exposure, registry)
+freemyid console status     open straight to a view
 ```
+
+Views: status, todo, outbox, exposure, checklists, registry, doctor. The Typer command
+above is the intended entry and is not registered yet. `python -m freemyid.console` is
+the entry that exists in this tree.
 
 - If Textual is missing: print `pip install 'freemyid[tui]'` and exit 2. Without a TTY: exit 2 and
   name `freemyid status --json`.
@@ -67,27 +80,42 @@ Textual, on the design system's layers: `engine` (snapshots built from the `--js
 ### Dashboard monitor
 
 ```
-Free My ID 0.3.1 · 2 people · practice mode · 18:35:44
-people    Jane Q Testperson · 31 requested · 12 confirmed · ▲ 3 need you
-          Robert Testperson · 18 requested · 4 confirmed
-next run  ● running now (site 14 of 52) · daily at 09:00 · schedule installed ✓
-outbox    ○ 2 emails waiting for your OK
-key       ✓ kept in the system keychain
+Free My ID 0.3.1 · 1 person · practice mode · 18:35:44
+Practice run. Free My ID is looking for your listings, but no removal requests go out until you say so.
+Jane Q Testperson · 2 requested · 1 confirmed · 1 needs you
+schedule · systemd timer: active, enabled
+outbox · 1 email waiting for your OK
+key · kept in the system keychain
+No saved monitor report.
 ```
 
-- **Practice mode is loud.** When real submissions are off, the summary says `practice mode` in the
-  warning color on every screen, and the run confirm says "Practice run: nothing is sent to any
-  site".
+There is no live "site N of M", and no saved monitor report. The schedule line is the
+real `detail` string from `schedule/1`, not an invented clock time.
+
+- **Practice mode is loud.** When real submissions are off, the summary says `practice mode` and
+  the line under it is the same sentence as the window: "Practice run. Free My ID is looking
+  for your listings, but no removal requests go out until you say so." Keep "practice mode" and
+  that full sentence in separate strings. A practice run still looks people up.
 - Counts use POSITIONING words: "requested", "confirmed", "need you". Never "removed",
   "erased", "deleted from the internet", "guaranteed" or "100%".
 
 ### Menu (design system §5 order)
 
 ```
-Watch people and requests    Watch what needs you     Watch the outbox
-See exposure scores          Run a check now…         Approve an email…
-Mark a to-do done…           Check this computer (doctor)
-Broker list (maintainers)    Theme…    Keys and help    Quit
+Watch people and requests
+Watch what needs you
+Watch the outbox
+See exposure scores
+Watch checklists
+Broker list
+Run a check now…
+Approve an email…
+Mark a to-do done…
+Open a filled form…
+Check this computer
+Theme
+Keys and help…
+Quit
 ```
 
 ### Live views
@@ -95,9 +123,9 @@ Broker list (maintainers)    Theme…    Keys and help    Quit
 | View | Rows | Row actions |
 | --- | --- | --- |
 | People and requests | One card per person: sites by state word (requested, confirmed, needs you, listed again, can't reach), last checked | `enter` per-site list for that person |
-| Needs you | To-dos with the site and the plain step ("Tick the box and press Submit") | `f` open the site's form filled in (`fill BROKER`, a visible browser window), `d` mark done (confirm) |
-| Outbox | Waiting emails: site, person, reason | `enter` read the email, `a` approve and send (confirm states the address it goes to) |
-| Exposure | Score 0–100 per person, the drivers, the change since the last scan | `r` scan again (reads only) |
+| Needs you | To-dos with the site and the plain step ("Tick the box and press Submit") | `o` open the site's form filled in (`fill BROKER`, a visible browser window), `d` mark done (confirm). `f` is refresh on every screen |
+| Outbox | Waiting emails: site, person, reason | `enter` read that one email (the letter is loaded only then), `a` approve and send. The confirm names the site and says "This sends one email from your mailbox". It does not show the address. Focus starts on Cancel |
+| Exposure | Score per person and the drivers. No score is not shown as 0 | `r` updates the score from listings already saved (`exposure --offline`) |
 | Checklists | Identity-safety checklists and progress | `enter` steps, `d` done / `u` undo |
 | Broker list | Registry source, broker count, the last `monitor` result per site | maintainers only; read-only |
 

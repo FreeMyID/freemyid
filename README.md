@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/window-today.png" alt="The Free My ID window on Today. The menu is Today, Protect yourself, Emails, and Settings. A practice-mode note says Free My ID is looking, and no removal requests go out until you say so. The next step is the made-up person Jane Q Testperson finishing a PeopleFinders page. Under the card: 3 requests sent, 2 confirmed, 1 needs you." width="760">
+</p>
+
 # Free My ID
 
 **Take your name off the websites that sell it.**
@@ -10,13 +14,56 @@ It runs on your own computer. There is no AI or cloud service at runtime: every 
 
 It works on people-search and data-broker sites only. It does not change what Facebook or Google does with your account.
 
-**[Download for Windows](https://freemyid.org/download/)** | **[Website and plain-English guide](https://freemyid.org/)** | **[Version 0.1.0 on GitHub](https://github.com/FreeMyID/freemyid/releases/tag/v0.1.0)**
+The picture above is the window. Its menu is **Today**, **Protect yourself**, **Emails**, and **Settings**. That menu is part of the window. A separate full-screen menu for the terminal is under [The command line](#the-command-line).
 
-> **Status:** early release (0.1.0) for Windows 10 and 11. It is new, so expect rough edges, and please tell us what confuses you. The installer is not code-signed yet, so Windows shows a blue SmartScreen box the first time; the download page shows what to click. Each release lists a SHA256 checksum so you can confirm your download.
+The same progress is available as a command. This is `freemyid status` for the made-up person in the picture:
+
+![freemyid status for Jane. Rows for BeenVerified, FastPeopleSearch, PeopleFinders, Spokeo, TruePeopleSearch, and Whitepages, with the program's state names.](docs/assets/cli-status.svg)
+
+> **Status:** 0.3.1 for Windows 10 and 11. It is still early, so expect rough edges, and please tell us what confuses you. The installer is not code-signed yet, so Windows shows a blue SmartScreen box the first time; the [download page](https://freemyid.org/download/) shows what to click. Each release lists a SHA256 checksum so you can confirm your download.
+
+**[Download for Windows](https://freemyid.org/download/)** | **[Website and plain-English guide](https://freemyid.org/)** | **[Releases](https://github.com/FreeMyID/freemyid/releases)**
 
 Not a developer? You can stop reading here and use the [website](https://freemyid.org/) or the [User Guide](docs/USER_GUIDE.md).
 
 **Helping a parent or grandparent?** Install it with them, sit beside them for the six setup screens, and use the website's plain-English guide. Most of the rest of this page is for developers.
+
+## Contents
+
+- [The window](#the-window)
+- [The command line](#the-command-line)
+- [What it does, and what it doesn't](#what-it-does-and-what-it-doesnt)
+- [Install](#install)
+- [Commands](#commands)
+- [Where your details are kept](#security-and-privacy-model)
+
+## The window
+
+Setup is six screens. The person in these pictures is made up: Jane Q Testperson, Springfield, IL.
+
+![Setup, step 2 of 6, asking for the person's name. The boxes say Jane, Q, and Testperson.](docs/assets/window-name.png)
+
+After setup, the window opens on **Today**. One card shows the next thing that needs a person. The line under it counts requests sent, sites that confirmed, and steps that need you. **Protect yourself** is the safety checklists. **Emails** is where a removal email waits until you approve it. **Settings** is where real requests are turned on.
+
+## The command line
+
+```sh
+freemyid doctor --offline
+freemyid status
+freemyid todo list
+```
+
+`freemyid status` prints one row per site. The words in that table are the program's own state names. The window says the same facts in plainer words: a step that needs a person says "needs you", and a listing that is gone from that one site says "not listed now".
+
+`freemyid --help` lists every command. Exit codes and `--json` are in [docs/CLI.md](docs/CLI.md).
+
+This source tree also has a full-screen terminal menu. The pictures use the made-up person Jane Q Testperson, and the clock is frozen at 18:35:44. The top line says practice mode. The note under it is the same one as the window: Free My ID is looking for listings, and no removal requests go out until you say so. Addresses, phone numbers, and email addresses stay off these screens.
+
+![The Free My ID terminal menu. The top line says Free My ID 0.3.1, 1 person, practice mode, 18:35:44. Under it, Jane Q Testperson has 2 requested, 1 confirmed, and 1 needs you. The schedule line says systemd timer: active, enabled. The menu starts with Watch people and requests.](docs/assets/console-menu.svg)
+
+![People and requests for Jane Q Testperson. Spokeo and BeenVerified say requested. PeopleFinders says needs you. Whitepages says confirmed. Radaris says listed again. Intelius says can't reach.](docs/assets/console-people.svg)
+
+That menu is not part of the 0.3.1 install, and the Windows installer does not include it. The notes are in [docs/roadmap/TUI.md](docs/roadmap/TUI.md). What you can use from an install today is the window and the commands above.
 
 ## About the broker list
 
