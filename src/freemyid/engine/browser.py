@@ -86,18 +86,57 @@ class BlockedByPolicy(Exception):
     """Navigation target is not on the allowlist."""
 
 
+#: SEC-621-3: page text is stripped and matched on at most this many characters. Markup and
+#: frame patterns (linear) look at this much from the start AND from the end of the page.
+MAX_SCAN_CHARS = 512 * 1024
+
+
+def visible_text(html: str, cap: int = MAX_SCAN_CHARS) -> str:
+    """Page text without tags, <script> or <style> bodies, in ONE linear pass (SEC-621-3:
+    the old lazy-regex strip was quadratic on unclosed tags). Only the first `cap`
+    characters are read; an unclosed tag or script ends the text."""
+    html = html[:cap]
+    low = html.lower()
+    n = len(html)
+    out: list[str] = []
+    i = 0
+    while i < n:
+        j = html.find("<", i)
+        if j < 0:
+            out.append(html[i:])
+            break
+        out.append(html[i:j])
+        out.append(" ")
+        body = next((t for t in ("script", "style") if low.startswith(t, j + 1)), None)
+        if body is not None:
+            close = low.find("</" + body, j + 1)
+            end = low.find(">", close) if close >= 0 else -1
+        else:
+            end = html.find(">", j + 1)
+        if end < 0:
+            break
+        i = end + 1
+    return "".join(out)
+
+
+def _scan_window(html: str, cap: int = MAX_SCAN_CHARS) -> str:
+    """The head and the tail of a big page (a widget can sit near either end)."""
+    return html if len(html) <= 2 * cap else html[:cap] + "\n" + html[-cap:]
+
+
 def detect_challenge(html: str, frame_urls: list[str] | None = None,
                      status: int | None = None) -> str | None:
-    """Pure function: return a challenge label or None. Tested against fixtures."""
+    """Pure function: return a challenge label or None. Tested against fixtures.
+    Bounded work on any input (SEC-621-3)."""
     for u in frame_urls or []:
-        if _CHALLENGE_FRAME.search(u):
+        if _CHALLENGE_FRAME.search(u[:4096]):
             return "captcha_frame"
-    if _CHALLENGE_FRAME.search(html) and re.search(r"<iframe|<script", html, re.IGNORECASE):
+    win = _scan_window(html)
+    if _CHALLENGE_FRAME.search(win) and re.search(r"<iframe|<script", win, re.IGNORECASE):
         return "captcha_frame"
-    if _CHALLENGE_MARKUP.search(html):
+    if _CHALLENGE_MARKUP.search(win):
         return "captcha_widget"
-    # body text check (strip tags crudely; keep it cheap)
-    text = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", html, flags=re.DOTALL | re.IGNORECASE)
+    text = visible_text(html)
     if _CHALLENGE_TEXT.search(text):
         return "challenge_text"
     if status in (403, 429, 503):
