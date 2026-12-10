@@ -1,6 +1,11 @@
-# Notes for OpenAI Codex agents working on Free My ID
+# Engineering instructions — Free My ID
 
-> GitHub Copilot agents: read `.github/copilot-instructions.md` first. These rules apply to you too, except where that file says otherwise. (Copilot and Antigravity are out of order, token limit and usage, for over a month: not before about 2026-12-10. Assign them nothing.)
+> **Owner Decision (2026-12-10) — 5-Provider Equal Permissions:** Claude Code, Antigravity/Gemini,
+> OpenAI Codex, xAI Grok Build, and GitHub Copilot all have **identical, first-class permissions
+> and capabilities** in this repository (full codebase access, shell/test execution, git commits,
+> reviews, and feature-branch pushes). No provider is another provider's boss. The legacy
+> "Copilot and Antigravity are out of order" notice and provider-as-outside-vendor lane restrictions
+> below are superseded; keep all security, privacy, positioning, and code-quality rules enforced.
 
 You are an outside vendor team (the Codex team: PM Nora Bennett, liaison Jules Mercer, builders per `docs/vendor/codex-team/TEAM.md`) working beside the in-house team (Claude agents led by the project engineer, Morgan Reyes). Process: `docs/VENDOR.md`. You get work orders (`docs/vendor/WO-*.md`); the in-house team reviews your work like an outside pull request before anything reaches main. Updated 2026-11-09 by Morgan Reyes.
 
