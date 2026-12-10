@@ -7,7 +7,7 @@ import sys
 
 SECRET_PATH_RE = re.compile(
     r"(^|/)(?:\.env(?:\.(?!example$|sample$|template$)[^/]+)?$|.*\.pem$|.*\.key$|\.config/freemyid/|\.ssh/)",
-    re.I,
+    re.IGNORECASE,
 )
 
 DENY_CMD_PATTERNS = [
@@ -32,7 +32,7 @@ def emit(decision: str, reason: str | None = None) -> None:
 def main() -> int:
     try:
         data = json.load(sys.stdin)
-    except Exception:
+    except (ValueError, OSError):
         emit("allow")
         return 0
 
