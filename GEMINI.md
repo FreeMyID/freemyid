@@ -20,3 +20,7 @@ You are an outside vendor engineering team building and continuing development o
 5. **Code standards.** Python 3.11+, typed, ruff-clean, tests in tests/ with fake data only. Facts need a source URL or a plain "not sure".
 
 Context: docs/ROADMAP.md, docs/POSITIONING.md, docs/VENDOR.md, docs/PLAN_V1.md, README.md.
+
+## Antigravity runtime hooks
+- `.agents/hooks.json` enforces Free My ID's destructive-command and secret/PII-path guards (`PreToolUse`, mirroring `.claude/settings.json`).
+- Keep `.claude/`, `.codex/`, `.grok/`, and `CLAUDE.md` intact when updating shared rules.
